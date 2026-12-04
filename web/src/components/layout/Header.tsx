@@ -1,0 +1,58 @@
+import Form from "next/form";
+import Link from "next/link";
+import { Search } from "lucide-react";
+import { CartButton } from "@/components/cart/CartButton";
+import { getStore } from "@/lib/catalog";
+import { navData } from "@/lib/nav";
+import { cn } from "@/lib/format";
+import { AccountButton } from "./AccountButton";
+import { DesktopNav } from "./DesktopNav";
+import { Logo } from "./Logo";
+import { MobileMenu } from "./MobileMenu";
+
+export async function Header() {
+  const store = await getStore();
+  return (
+    <header className="sticky top-0 z-40 bg-brand-600 text-white shadow-lg shadow-brand-950/10">
+      <div className="container-page flex items-center gap-2 py-3 md:gap-8">
+        <MobileMenu nav={navData} />
+        <Link href="/" aria-label={`${store.name}, ir al inicio`} className="shrink-0">
+          <Logo name={store.name} />
+        </Link>
+        <SearchBar className="mx-auto hidden max-w-xl md:flex" />
+        <div className="ml-auto flex items-center gap-1 md:ml-0">
+          <AccountButton />
+          <CartButton />
+        </div>
+      </div>
+      <div className="px-4 pb-3 md:hidden">
+        <SearchBar />
+      </div>
+      <DesktopNav nav={navData} />
+    </header>
+  );
+}
+
+function SearchBar({ className }: { className?: string }) {
+  return (
+    <Form action="/buscar" role="search" className={cn("relative flex w-full", className)}>
+      <Search
+        className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-brand-700/60"
+        aria-hidden="true"
+      />
+      <input
+        name="q"
+        type="search"
+        placeholder="Buscá alimentos, marcas, juguetes…"
+        aria-label="Buscar productos"
+        className="h-11 w-full rounded-full bg-white pl-12 pr-24 text-[15px] text-ink outline-none ring-3 ring-transparent transition placeholder:text-gray-400 focus:ring-mango-300"
+      />
+      <button
+        type="submit"
+        className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-full bg-mango-400 px-4 py-2 text-sm font-extrabold text-ink transition hover:bg-mango-300"
+      >
+        Buscar
+      </button>
+    </Form>
+  );
+}

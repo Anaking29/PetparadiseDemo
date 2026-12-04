@@ -1,0 +1,134 @@
+# Pet Paradise · tienda online (prototipo)
+
+Prototipo de diseño de la tienda, armado con **datos de ejemplo**. Todavía no vende de verdad: los pedidos se mandan por WhatsApp y las cuentas y los puntos son una demo que se guarda en el navegador.
+
+## Cómo verla en tu compu
+
+1. Instalá [Node.js](https://nodejs.org) (la versión LTS).
+2. Abrí una terminal en esta carpeta (`web`) y corré, solo la primera vez:
+
+   ```
+   npm install
+   ```
+
+3. Para prender la tienda:
+
+   ```
+   npm run dev
+   ```
+
+4. Entrá a http://localhost:3000 en el navegador.
+
+## Qué tiene
+
+- **Inicio**: carrusel de destacados, accesos a Perros y Gatos, promos de la semana, más vendidos, marcas y tienda de puntos.
+- **Perros** y **Gatos**: categorías (alimento seco y húmedo, snacks, juguetes, accesorios, piedras sanitarias), filtros y orden por precio.
+- **Marcas**, **Promociones**, buscador y ficha de cada producto, con precio por kilo, cuotas y puntos.
+- **Carrito**: pide nombre, celular y dirección de entrega (la dirección, solo si es envío) y manda el pedido por WhatsApp con todos esos datos. El pago con Mercado Pago figura como "Próximamente".
+- **Tienda de puntos** y **Mi cuenta**: sumar puntos, canjearlos por cupones y ver el historial.
+- **Contacto**: formulario que arma el mensaje de WhatsApp, datos del local, envíos y retiro.
+- **Botón de arrepentimiento** (Ley 24.240), página 404 y botón flotante de WhatsApp en todas las páginas.
+- Se adapta al celular.
+- Los productos, precios, stock, promos, banners, premios y datos del local (WhatsApp, dirección, horarios, envíos, cuotas y puntos) salen de una planilla: se cambian sin tocar código.
+
+## La planilla
+
+La página lee todo de una planilla con estas pestañas. Mientras no esté conectada la planilla de Google, usa el archivo `datos/productos.xlsx` de esta carpeta. La pestaña **Cómo usar** explica qué va en cada columna, y **Listas** tiene las opciones de las listas desplegables.
+
+| Pestaña | Qué tiene |
+| --- | --- |
+| **Productos** | Un producto por fila: nombre, marca, categoría, precio, stock, promo y foto. |
+| **Datos del local** | Nombre del local, WhatsApp, teléfono, email, dirección, horarios, redes, envío gratis, cuotas sin interés y reglas de puntos. Una fila por dato: se completa la columna Valor. |
+| **Banners** | Los banners grandes del inicio: título, texto, botón, a dónde lleva y foto (elegida de una lista). |
+| **Premios** | Los premios de la tienda de puntos: nombre, descripción, puntos e ícono. |
+
+Solo **Productos** es obligatoria. Si falta otra pestaña, o no tiene nada para publicar, la página usa los datos de ejemplo para esa parte.
+
+- **Cambiar un precio o el stock**: lo cambiás en la planilla. Con el archivo de esta carpeta se ve al guardar y recargar la página; con la planilla de Google, en unos minutos.
+- **Poner un producto en promoción**: completá **Precio anterior** con el precio de antes (más alto). La página calcula el descuento y lo muestra en Promociones. Para sacar la promo, borralo.
+- **Ocultar un producto, banner o premio sin borrarlo**: poné **No** en **Publicar**.
+- **Fotos de productos**: guardalas en `public/productos` con el código como nombre (por ejemplo `PER-0001.jpg`), o escribí el nombre del archivo en la columna **Foto**. Si no hay foto, aparece "Foto próximamente".
+- **Textos de los banners**: se publican tal cual. Si un banner nombra un precio, un descuento o una fecha, hay que cambiarlo (o ponerle No en Publicar) cuando termine la promo.
+- **Nada de costos ni proveedores**: la planilla publicada en Google la puede ver cualquiera que tenga el enlace. Las columnas que la página no conoce no aparecen en la tienda, pero sí en la planilla publicada.
+
+Si una fila tiene un problema, por ejemplo una categoría que no existe o un precio vacío, esa fila no se publica (o ese dato se reemplaza por el de ejemplo) y el resto sí. En la terminal donde corre `npm run dev`, o en los registros del hosting, aparece un resumen con cada problema, su pestaña y su número de fila:
+
+```
+Planilla (datos/productos.xlsx, guardada 4/12/2026, 15:35:24): 25 productos publicados, 0 ocultos, 0 sin foto · 4 banners · 6 premios · 1 aviso.
+Planilla: Banners, fila 5 (Llegó Dogui a precio de fábrica): no tengo la foto "Perro y gato". Elegí una de la lista: Promos, Gatos, Puntos, Perros, Local.
+```
+
+## Conectar la planilla de Google
+
+Con la tienda online, la planilla se edita en Google y la página la lee sola. Se configura una sola vez:
+
+1. Subí `datos/productos.xlsx` a Google Drive, abrilo y guardalo como planilla de Google (**Archivo → Guardar como Hojas de cálculo de Google**). Tiene que quedar con todas las pestañas y sus nombres tal cual (Productos, Datos del local, Banners, Premios).
+2. Compartila (para editar) solo con quienes la van a cambiar.
+3. **Archivo → Compartir → Publicar en la Web**: elegí **Documento completo**, publicá y copiá el enlace. Si publicás una sola pestaña, la página solo ve esa.
+4. Poné ese enlace en la variable `PLANILLA_GOOGLE_URL`:
+   - En el hosting: en las variables de entorno del proyecto. Después hay que volver a publicar la página.
+   - Para probar en la compu: creá en esta carpeta el archivo `.env.local` con la línea `PLANILLA_GOOGLE_URL=<el enlace>` y volvé a prender `npm run dev`.
+5. Listo. Los cambios aparecen en la página en unos minutos: Google tarda hasta 5 en actualizar lo publicado y la página vuelve a mirar la planilla una vez por minuto.
+
+Para volver a usar el archivo de esta carpeta, borrá la variable (o el `.env.local`) y volvé a prender `npm run dev`: si no, Next no se da cuenta.
+
+Si algo falla:
+
+- Si Google no responde o la planilla queda rota (por ejemplo, sin la fila de títulos o sin ningún producto), la página sigue mostrando la última versión que pudo leer, y en los registros aparece qué pasó. Cuando se arregla, vuelve sola y avisa: "Planilla de Google: se volvió a leer bien."
+- Si el servidor recién arranca justo mientras Google no responde, no hay una versión anterior para mostrar: las páginas ya armadas siguen andando, pero el buscador puede dar error hasta que Google vuelva.
+
+## Dónde se cambia cada cosa
+
+| Qué | Dónde |
+| --- | --- |
+| Productos: nombre, precio, stock, promos y fotos | Planilla, pestaña Productos (fotos en `public/productos`) |
+| Nombre del local, WhatsApp, email, teléfono, dirección, horarios, redes, envío gratis, cuotas y reglas de puntos | Planilla, pestaña Datos del local |
+| Banners del inicio | Planilla, pestaña Banners |
+| Premios de la tienda de puntos | Planilla, pestaña Premios |
+| Datos de ejemplo, los que se usan si la planilla no trae ese dato | `src/config/store.ts`, `src/data/banners.ts` y `src/data/rewards.ts` |
+| Franja "Versión de prueba" y año del pie de página | `src/config/store.ts` (`demoMode` y `copyrightYear`) |
+| Fotos que se pueden elegir para los banners | `src/data/banners.ts` (y la hoja Listas) |
+| Categorías | `src/data/categories.ts` |
+| Marcas | `src/data/brands.ts` |
+| Fotos de animales | `src/data/images.ts` |
+| Colores y tipografías | `src/app/globals.css` |
+
+Una marca nueva hay que sumarla en `src/data/brands.ts` (y en la hoja Listas). Hasta entonces, sus productos se publican sin marca.
+
+## Qué es de ejemplo y hay que reemplazar
+
+- Número de WhatsApp, dirección, horarios, redes y email (pestaña Datos del local).
+- Productos, precios, stock, banners, premios y reglas de puntos.
+- Zonas, costos y plazos de envío.
+- Fotos de productos: son provisorias. Las definitivas tienen que ser las que dan las marcas o distribuidoras, o fotos propias.
+- Las cuentas no tienen contraseña y todo queda guardado en el navegador de quien prueba: el local no las ve.
+- Los pedidos no se guardan en la página: llegan al WhatsApp del local.
+- El texto del botón de arrepentimiento conviene revisarlo con el contador o el abogado del local.
+
+## Próximos pasos
+
+1. Cargar los datos reales del local en la planilla (WhatsApp, dirección, horarios y redes) y el logo.
+2. Conectar la planilla de Google: falta el enlace de "Publicar en la Web" y pasar los productos del Excel real de stock, sin costos ni proveedores.
+3. Dominio y hosting a nombre del local.
+4. Cuentas de verdad (email y contraseña, o Google) y pago online con Mercado Pago, con la cuenta a nombre del local. Los clientes, los puntos y los pedidos se guardan en una base de datos privada, nunca en la planilla publicada.
+5. Panel privado para el local: los pedidos con los datos de entrega y si están pagados, y los clientes con sus puntos.
+
+## Créditos de las fotos
+
+- Animales y banners: [Unsplash](https://unsplash.com) (licencia Unsplash).
+- Fotos provisorias de productos: [Open Pet Food Facts](https://world.openpetfoodfacts.org) (CC BY-SA). El crédito figura al pie de la página.
+
+## Para quien programe
+
+Next.js 16 (App Router con Cache Components), React 19, TypeScript y Tailwind CSS 4.
+
+- `npm run build`: compila la versión de producción.
+- `npm run lint`: revisa el código.
+
+Cómo se lee la planilla:
+
+- `src/lib/planilla-source.ts` decide de dónde sale: de la planilla de Google si está `PLANILLA_GOOGLE_URL`, o de `datos/productos.xlsx`. La lectura queda en caché (`"use cache"`). La del archivo usa la fecha de modificación como parte de la clave: si se guarda la planilla, se vuelve a leer. La de Google se vuelve a pedir como mucho una vez por minuto; si falla, se sigue usando la última lectura buena, que queda en la memoria del servidor. Next.js tiene que correr desde esta carpeta (`process.cwd()`), porque las rutas se arman desde ahí.
+- `src/lib/google-sheets.ts` convierte el enlace que pega el local (el de "Publicar en la Web" o el de compartir) en el de descarga en `.xlsx`.
+- `src/lib/planilla-workbook.ts` reparte las pestañas entre `planilla.ts` (productos), `planilla-local.ts` (datos del local), `planilla-banners.ts` y `planilla-premios.ts`. Ninguno lee archivos, así que sirven igual para el Excel de esta carpeta o la planilla de Google. Aceptan varios títulos de columna para cada dato (por ejemplo "Precio", "Precio de venta" o "PVP"), y montos escritos como `38.900` o `$ 38.900,50`.
+- `src/lib/catalog.ts` es lo único que usa el resto de la página para pedir los datos: `getProducts()`, `getStore()`, `getBanners()` y `getRewards()`, desde los componentes del servidor. Los componentes del cliente leen los datos del local con `useStore()`, de `src/components/layout/StoreProvider.tsx`, que se carga en `src/app/layout.tsx`.
+- `src/config/store.ts`, `src/data/banners.ts` y `src/data/rewards.ts` tienen los datos de ejemplo, que se usan cuando la planilla no trae ese dato.

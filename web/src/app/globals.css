@@ -1,0 +1,73 @@
+@import "tailwindcss";
+
+/* Paleta de Pet Paradise: verde laguna + mango + coral (distinta del naranja de Crazypet). */
+@theme {
+  --color-brand-50: #eefbf9;
+  --color-brand-100: #d3f4ef;
+  --color-brand-200: #a8e8df;
+  --color-brand-300: #72d5ca;
+  --color-brand-400: #3dbcb0;
+  --color-brand-500: #1fa196;
+  --color-brand-600: #12837a;
+  --color-brand-700: #116962;
+  --color-brand-800: #12544f;
+  --color-brand-900: #133f3c;
+  --color-brand-950: #062625;
+
+  --color-mango-100: #fff3d6;
+  --color-mango-200: #ffe3a3;
+  --color-mango-300: #ffd06b;
+  --color-mango-400: #ffbb33;
+  --color-mango-500: #f9a10b;
+  --color-mango-700: #8a5200;
+
+  --color-coral-100: #ffe5df;
+  --color-coral-400: #ff7d60;
+  --color-coral-500: #f45d3d;
+  --color-coral-600: #d9431f;
+
+  --color-cream: #fbf8f3;
+  --color-ink: #1c2b2d;
+  --color-whatsapp: #25d366;
+  --color-whatsapp-dark: #1da851;
+
+  --radius-card: 1.25rem;
+}
+
+@theme inline {
+  --font-sans: var(--font-nunito), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-fredoka), ui-rounded, system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-cream font-sans text-ink antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-display;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@utility container-page {
+  @apply mx-auto w-full max-w-7xl px-4 sm:px-6;
+}

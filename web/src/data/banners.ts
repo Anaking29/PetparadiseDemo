@@ -1,0 +1,55 @@
+// Banners del carrusel del inicio. Los reales se cargan en la pestaña "Banners" de la planilla;
+// los de acá se muestran si la planilla no tiene esa pestaña o no tiene ningún banner para publicar.
+import type { Banner } from "@/lib/types";
+import { photos, unsplash } from "./images";
+
+type BannerPhoto = { label: string; image: string; position?: string };
+
+/**
+ * Fotos que se pueden elegir en la columna Foto de la pestaña Banners. La clave es el nombre
+ * sin tildes y en minúscula; la lista desplegable de la planilla (hoja Listas) usa los label.
+ */
+export const bannerPhotos = {
+  promos: { label: "Promos", image: photos.heroPromo, position: "65% 30%" },
+  gatos: { label: "Gatos", image: photos.heroCat, position: "65% center" },
+  puntos: { label: "Puntos", image: photos.heroPoints, position: "75% center" },
+  perros: {
+    label: "Perros",
+    image: unsplash("photo-1693615775129-f2004d6e3e0b", 1800, 1100, { x: 0.55, y: 0.25 }),
+    position: "60% 30%",
+  },
+  local: { label: "Local", image: unsplash("photo-1780859037342-45befe40367a", 1800, 1100), position: "70% center" },
+} satisfies Record<string, BannerPhoto>;
+
+export type BannerPhotoName = keyof typeof bannerPhotos;
+
+export function bannerPhoto(name: BannerPhotoName) {
+  const photo = bannerPhotos[name];
+  return { image: photo.image, imagePosition: photo.position };
+}
+
+// Los textos no nombran montos (como los pesos por punto): copiados a la planilla quedan fijos,
+// y no cambiarían si después se cambia ese dato en "Datos del local".
+export const defaultBanners: Banner[] = [
+  {
+    ...bannerPhoto("promos"),
+    eyebrow: "Promos de fin de año",
+    title: "Hasta 15% off en alimentos",
+    text: "Las marcas que tu mascota ama, con descuentos que te van a encantar.",
+    cta: { label: "Ver promociones", href: "/promociones" },
+  },
+  {
+    ...bannerPhoto("gatos"),
+    eyebrow: "Mundo gato",
+    title: "Mimos para tu gato",
+    text: "Alimentos, snacks, piedras sanitarias y rascadores, con envío a domicilio.",
+    cta: { label: "Comprar para gatos", href: "/gatos" },
+  },
+  {
+    ...bannerPhoto("puntos"),
+    eyebrow: "Tienda de puntos",
+    title: "Cada compra suma puntos",
+    text: "Sumás puntos con cada compra y los canjeás por snacks, juguetes y descuentos.",
+    cta: { label: "Conocé la tienda de puntos", href: "/puntos" },
+  },
+];

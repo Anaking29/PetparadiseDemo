@@ -1,0 +1,192 @@
+// Lee la pestaña "Datos del local": una fila por dato, con el nombre del dato en una columna
+// y el valor en la de al lado (Dato | Valor). Lo que falte o esté mal escrito se completa
+// con los datos de ejemplo de config/store.ts, así la página nunca queda sin WhatsApp o sin dirección.
+import { clean, findHeader, isBlankRow, parseAmount, parseYesNo, text, type SheetRow } from "./planilla";
+import type { StoreSettings } from "./types";
+
+type Key =
+  | "name"
+  | "whatsapp"
+  | "whatsappMessage"
+  | "phone"
+  | "email"
+  | "address"
+  | "hours"
+  | "instagram"
+  | "facebook"
+  | "freeShippingFrom"
+  | "shippingZone"
+  | "installments"
+  | "pesosPerPoint"
+  | "welcomeBonus";
+
+// Cómo se puede llamar cada dato en la planilla (sin tildes y en minúscula).
+const KEY_NAMES: Record<Key, string[]> = {
+  name: ["nombre del local", "nombre", "nombre de la tienda", "local"],
+  whatsapp: ["whatsapp", "numero de whatsapp", "whatsapp del local", "celular"],
+  whatsappMessage: ["mensaje de whatsapp", "mensaje", "mensaje del whatsapp"],
+  phone: ["telefono", "tel", "telefono del local"],
+  email: ["email", "mail", "e-mail", "correo", "correo electronico"],
+  address: ["direccion", "direccion del local"],
+  hours: ["horarios", "horario", "horario de atencion", "horarios de atencion"],
+  instagram: ["instagram"],
+  facebook: ["facebook"],
+  freeShippingFrom: ["envio gratis desde", "envio gratis", "envios gratis desde"],
+  shippingZone: ["zona de envio", "zona de envios", "zonas de envio", "zona"],
+  installments: ["cuotas sin interes", "cuotas"],
+  pesosPerPoint: ["pesos por punto", "cada cuantos pesos se suma un punto"],
+  welcomeBonus: ["puntos de regalo al crear la cuenta", "puntos de regalo", "puntos de bienvenida", "bono de bienvenida"],
+};
+
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function findKey(label: string): Key | null {
+  const name = clean(label.replace(/\(.*?\)/g, ""));
+  return (Object.keys(KEY_NAMES) as Key[]).find((key) => KEY_NAMES[key].includes(name)) ?? null;
+}
+
+/**
+ * Pasa un celular argentino al formato de WhatsApp: 549 + código de área + número.
+ * Acepta "11 2345-6789", "011 2345-6789", "+54 9 11 2345-6789" o "+54 11 2345-6789".
+ * Devuelve null si no tiene 10 cifras entre código de área y número (por ejemplo, si tiene el 15).
+ */
+export function parseWhatsApp(raw: string): string | null {
+  let digits = raw.replace(/\D/g, "");
+  if (digits.startsWith("00")) digits = digits.slice(2);
+  if (digits.startsWith("549") && digits.length === 13) return digits;
+  if (digits.startsWith("54") && digits.length === 12) return `549${digits.slice(2)}`;
+  if (digits.startsWith("0")) digits = digits.slice(1);
+  if (digits.length === 10 && !digits.startsWith("15")) return `549${digits}`;
+  return null;
+}
+
+/** Acepta el usuario ("@petparadise" o "petparadise") o el enlace completo. */
+function socialUrl(raw: string, site: "instagram.com" | "facebook.com"): string | null {
+  if (/^https?:\/\/\S+$/i.test(raw)) return raw;
+  if (/^(www\.)?(instagram|facebook)\.com\/\S+$/i.test(raw)) return `https://${raw}`;
+  const user = raw.replace(/^@/, "");
+  return /^[\w.-]+$/.test(user) ? `https://${site}/${user}` : null;
+}
+
+export function parseStoreRows(rows: SheetRow[], defaults: StoreSettings): { store: StoreSettings; warnings: string[] } {
+  const header = findHeader(
+    rows,
+    { key: ["dato", "datos", "que dato"], value: ["valor", "completar", "dato del local"] },
+    (columns) => columns.key !== undefined && columns.value !== undefined,
+  );
+  // Sin títulos, se toma la primera columna como el nombre del dato y la segunda como el valor.
+  const keyColumn = header?.columns.key ?? 0;
+  const valueColumn = header?.columns.value ?? 1;
+  const firstRow = header ? header.headerIndex + 1 : 0;
+
+  const store = structuredClone(defaults);
+  const warnings: string[] = [];
+  const used = new Set<Key>();
+  const hours: string[] = [];
+
+  rows.slice(firstRow).forEach((row, offset) => {
+    if (isBlankRow(row)) return;
+    const rowNumber = firstRow + offset + 1; // Número de fila como lo muestra Excel.
+    const label = text(row[keyColumn]);
+    const cell = row[valueColumn];
+    const value = text(cell);
+    // Un dato sin completar se deja como está en los datos de ejemplo.
+    if (!label || !value) return;
+
+    const where = `Fila ${rowNumber} (${label})`;
+    const key = findKey(label);
+    if (!key) {
+      warnings.push(`${where}: no conozco ese dato, así que no se usa.`);
+      return;
+    }
+    if (key !== "hours" && used.has(key)) {
+      warnings.push(`${where}: el dato está repetido, así que se usa el de más arriba.`);
+      return;
+    }
+    used.add(key);
+    const keepDefault = (problem: string) => warnings.push(`${where}: ${problem}, así que se usa el de ejemplo.`);
+
+    switch (key) {
+      case "name":
+        store.name = value;
+        break;
+      case "whatsapp": {
+        const number = parseWhatsApp(value);
+        if (number) store.whatsapp.number = number;
+        else keepDefault(`"${value}" no es un celular con código de área (sin el 0 y sin el 15, por ejemplo 11 2345-6789)`);
+        break;
+      }
+      case "whatsappMessage":
+        store.whatsapp.defaultMessage = value;
+        break;
+      case "phone":
+        if (value.replace(/\D/g, "").length >= 6) store.contact.phone = value;
+        else keepDefault(`"${value}" no parece un teléfono`);
+        break;
+      case "email":
+        if (EMAIL.test(value)) store.contact.email = value;
+        else keepDefault(`"${value}" no parece un email`);
+        break;
+      case "address":
+        store.contact.address = value;
+        store.contact.mapsQuery = value;
+        break;
+      case "hours":
+        // Un horario por fila, o varios en la misma celda separados por renglones.
+        hours.push(...value.split(/\r?\n/).map((line) => line.trim()).filter(Boolean));
+        break;
+      case "instagram":
+      case "facebook": {
+        const url = socialUrl(value, key === "instagram" ? "instagram.com" : "facebook.com");
+        if (url) store.contact[key] = url;
+        else keepDefault(`"${value}" no es un usuario ni un enlace`);
+        break;
+      }
+      case "freeShippingFrom": {
+        if (parseYesNo(cell) === false) {
+          store.shipping.freeFrom = null;
+          break;
+        }
+        const amount = parseAmount(cell);
+        if (amount === null || amount < 0) keepDefault(`"${value}" no es un monto (para no tener envío gratis, poné No)`);
+        else store.shipping.freeFrom = Math.round(amount);
+        break;
+      }
+      case "shippingZone":
+        store.shipping.zone = value;
+        break;
+      case "installments": {
+        if (parseYesNo(cell) === false) {
+          store.installments = null;
+          break;
+        }
+        const count = parseAmount(cell);
+        if (count === null || !Number.isInteger(count) || count < 1 || count > 24) {
+          keepDefault(`"${value}" no es una cantidad de cuotas (para no mostrarlas, poné No)`);
+        } else {
+          store.installments = count === 1 ? null : { count };
+        }
+        break;
+      }
+      case "pesosPerPoint": {
+        const amount = parseAmount(cell);
+        if (amount === null || amount < 1) keepDefault(`"${value}" no es un monto en pesos`);
+        else store.points.pesosPerPoint = Math.round(amount);
+        break;
+      }
+      case "welcomeBonus": {
+        const amount = parseYesNo(cell) === false ? 0 : parseAmount(cell);
+        if (amount === null || amount < 0) keepDefault(`"${value}" no es una cantidad de puntos`);
+        else store.points.welcomeBonus = Math.round(amount);
+        break;
+      }
+    }
+  });
+
+  if (hours.length > 0) store.contact.hours = hours;
+  // Si cambia el nombre y no hay un mensaje propio, el mensaje de WhatsApp usa el nombre nuevo.
+  if (used.has("name") && !used.has("whatsappMessage")) {
+    store.whatsapp.defaultMessage = `¡Hola ${store.name}! Quería hacer una consulta.`;
+  }
+  return { store, warnings };
+}

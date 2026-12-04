@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 900" role="img" aria-label="Foto próximamente">
+  <rect width="900" height="900" fill="#f4f1ea"/>
+  <g fill="#12837a" opacity="0.22">
+    <ellipse cx="450" cy="470" rx="112" ry="96"/>
+    <ellipse cx="328" cy="362" rx="42" ry="56" transform="rotate(-22 328 362)"/>
+    <ellipse cx="404" cy="312" rx="43" ry="59" transform="rotate(-7 404 312)"/>
+    <ellipse cx="496" cy="312" rx="43" ry="59" transform="rotate(7 496 312)"/>
+    <ellipse cx="572" cy="362" rx="42" ry="56" transform="rotate(22 572 362)"/>
+  </g>
+  <text x="450" y="660" text-anchor="middle" font-family="Nunito, Arial, sans-serif" font-size="46" font-weight="700" fill="#0e6a63">Foto próximamente</text>
+</svg>
