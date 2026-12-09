@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ChevronDown, Sparkles, Tag } from "lucide-react";
 import { CategoryIcon } from "@/components/icons";
+import { useStore } from "@/components/layout/StoreProvider";
 import { photos } from "@/data/images";
 import { cn } from "@/lib/format";
 import type { NavData, NavLink } from "@/lib/nav";
@@ -12,6 +13,7 @@ import type { NavData, NavLink } from "@/lib/nav";
 type MenuKey = "perros" | "gatos" | "marcas";
 
 export function DesktopNav({ nav }: { nav: NavData }) {
+  const store = useStore();
   const [open, setOpen] = useState<MenuKey | null>(null);
   const close = () => setOpen(null);
 
@@ -86,12 +88,14 @@ export function DesktopNav({ nav }: { nav: NavData }) {
             </Link>
           </div>
         </MenuItem>
-        <li>
-          <Link href="/puntos" className={topLinkClass}>
-            <Sparkles className="size-4 text-mango-300" aria-hidden="true" />
-            Tienda de puntos
-          </Link>
-        </li>
+        {store.onlineShop && (
+          <li>
+            <Link href="/puntos" className={topLinkClass}>
+              <Sparkles className="size-4 text-mango-300" aria-hidden="true" />
+              Tienda de puntos
+            </Link>
+          </li>
+        )}
         <li>
           <Link href="/contacto" className={topLinkClass}>
             Contacto

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { Gift, ShoppingBag, Sparkles, UserRound } from "lucide-react";
+import { ShopComingSoon } from "@/components/layout/ShopComingSoon";
 import { PointsBalance, RewardsGrid } from "@/components/points/Rewards";
 import { Breadcrumbs, SectionHeading } from "@/components/ui/Section";
 import { photos } from "@/data/images";
@@ -52,6 +53,15 @@ function faqsFor({ points }: StoreSettings) {
 
 export default async function PuntosPage() {
   const [store, rewards] = await Promise.all([getStore(), getRewards()]);
+  // Los puntos se suman comprando en la página: sin compras, la tienda de puntos no se muestra.
+  if (!store.onlineShop) {
+    return (
+      <section className="container-page pt-6">
+        <Breadcrumbs items={[{ label: "Tienda de puntos" }]} />
+        <ShopComingSoon title="Próximamente: tienda de puntos" />
+      </section>
+    );
+  }
   return (
     <>
       <section className="container-page pt-6">

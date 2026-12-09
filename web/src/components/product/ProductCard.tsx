@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { Check, Truck } from "lucide-react";
+import { WhatsAppIcon } from "@/components/icons";
 import { useStore } from "@/components/layout/StoreProvider";
 import { QuantityStepper } from "@/components/ui/QuantityStepper";
 import { cart, cartDrawer } from "@/lib/cart";
@@ -18,6 +19,7 @@ import {
   pricePerKg,
 } from "@/lib/product";
 import type { Product } from "@/lib/types";
+import { productQuestion, whatsappLink } from "@/lib/whatsapp";
 
 export function ProductCard({ product, eager = false }: { product: Product; eager?: boolean }) {
   const store = useStore();
@@ -94,9 +96,11 @@ export function ProductCard({ product, eager = false }: { product: Product; eage
           <p className="h-5 text-sm text-gray-400 line-through">{product.listPrice ? formatARS(product.listPrice) : ""}</p>
           <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
             <span className="font-display text-[1.6rem] font-semibold leading-none text-brand-700">{formatARS(product.price)}</span>
-            <span className="whitespace-nowrap rounded-full bg-mango-100 px-2 py-0.5 text-[11px] font-extrabold text-mango-700" title="Puntos que sumás">
-              +{formatNumber(pointsFor(product.price, store.points))} pts
-            </span>
+            {store.onlineShop && (
+              <span className="whitespace-nowrap rounded-full bg-mango-100 px-2 py-0.5 text-[11px] font-extrabold text-mango-700" title="Puntos que sumás">
+                +{formatNumber(pointsFor(product.price, store.points))} pts
+              </span>
+            )}
           </div>
           <p className="mt-1.5 space-x-1 text-xs leading-relaxed text-gray-500">
             {perKg !== null && <span className="font-semibold">{formatARS(perKg)} el kg</span>}
@@ -109,38 +113,53 @@ export function ProductCard({ product, eager = false }: { product: Product; eage
           </p>
         </div>
 
-        {/* En tarjetas angostas (celular) la cantidad y el botón van uno arriba del otro. */}
-        <div className="mt-auto flex flex-col gap-2 pt-4 @min-[15rem]:flex-row @min-[15rem]:items-center">
-          {!outOfStock && <QuantityStepper value={qty} onChange={setQty} max={product.stock} />}
-          <button
-            type="button"
-            onClick={handleAdd}
-            disabled={outOfStock}
-            className={cn(
-              "flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-xl px-3 text-sm font-extrabold transition @min-[15rem]:flex-1",
-              outOfStock
-                ? "cursor-not-allowed bg-gray-100 text-gray-400"
-                : added
-                  ? "bg-brand-800 text-white"
-                  : "bg-brand-600 text-white hover:bg-brand-700 active:scale-[0.98]",
-            )}
-          >
-            {outOfStock ? (
-              <>
-                Sin stock<span className="sr-only">: {product.name}</span>
-              </>
-            ) : added ? (
-              <>
-                <Check className="size-4" aria-hidden="true" /> Agregado
-                <span className="sr-only"> al carrito: {product.name}</span>
-              </>
-            ) : (
-              <>
-                Comprar<span className="sr-only"> {product.name}</span>
-              </>
-            )}
-          </button>
-        </div>
+        {/* Con compras en la página: la cantidad y el botón Comprar (en tarjetas angostas, como en el celular,
+            van uno arriba del otro). Sin compras: un botón para consultar por WhatsApp. */}
+        {store.onlineShop ? (
+          <div className="mt-auto flex flex-col gap-2 pt-4 @min-[15rem]:flex-row @min-[15rem]:items-center">
+            {!outOfStock && <QuantityStepper value={qty} onChange={setQty} max={product.stock} />}
+            <button
+              type="button"
+              onClick={handleAdd}
+              disabled={outOfStock}
+              className={cn(
+                "flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-xl px-3 text-sm font-extrabold transition @min-[15rem]:flex-1",
+                outOfStock
+                  ? "cursor-not-allowed bg-gray-100 text-gray-400"
+                  : added
+                    ? "bg-brand-800 text-white"
+                    : "bg-brand-600 text-white hover:bg-brand-700 active:scale-[0.98]",
+              )}
+            >
+              {outOfStock ? (
+                <>
+                  Sin stock<span className="sr-only">: {product.name}</span>
+                </>
+              ) : added ? (
+                <>
+                  <Check className="size-4" aria-hidden="true" /> Agregado
+                  <span className="sr-only"> al carrito: {product.name}</span>
+                </>
+              ) : (
+                <>
+                  Comprar<span className="sr-only"> {product.name}</span>
+                </>
+              )}
+            </button>
+          </div>
+        ) : (
+          <div className="mt-auto pt-4">
+            <a
+              href={whatsappLink(store.whatsapp, productQuestion(store.name, product))}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex h-10 items-center justify-center gap-1.5 rounded-xl border-2 border-whatsapp px-3 text-sm font-extrabold text-ink transition hover:bg-whatsapp/10"
+            >
+              <WhatsAppIcon className="size-4 text-whatsapp-dark" />
+              Consultar<span className="sr-only"> por {product.name} por WhatsApp</span>
+            </a>
+          </div>
+        )}
       </div>
     </article>
   );

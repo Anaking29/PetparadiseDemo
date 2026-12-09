@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Clock, Mail, MapPin, Phone, Undo2 } from "lucide-react";
 import { FacebookIcon, InstagramIcon, WhatsAppIcon } from "@/components/icons";
 import { getStore } from "@/lib/catalog";
+import { isShopLink } from "@/lib/shop";
 import { whatsappLink } from "@/lib/whatsapp";
 import { Logo } from "./Logo";
 
@@ -25,6 +26,9 @@ const payments = ["Mercado Pago", "Tarjetas de crédito y débito", "Transferenc
 
 export async function Footer() {
   const store = await getStore();
+  // Sin compras en la página, no hay enlaces a la cuenta ni a la tienda de puntos.
+  const visible = (links: { href: string; label: string }[]) =>
+    store.onlineShop ? links : links.filter((link) => !isShopLink(link.href));
   return (
     <footer className="mt-20 bg-brand-950 text-brand-100">
       <div className="container-page grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1.3fr]">
@@ -33,8 +37,10 @@ export async function Footer() {
             <Logo name={store.name} />
           </Link>
           <p className="mt-4 max-w-xs text-sm leading-relaxed text-brand-100/80">
-            Alimentos, snacks, juguetes y accesorios para perros y gatos. Comprá online, retirá en el local o
-            recibilo en tu casa.
+            Alimentos, snacks, juguetes y accesorios para perros y gatos.{" "}
+            {store.onlineShop
+              ? "Comprá online, retirá en el local o recibilo en tu casa."
+              : "Mirá precios y promos, y consultanos por WhatsApp o visitanos en el local."}
           </p>
           <div className="mt-5 flex gap-2">
             <a href={store.contact.instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="grid size-10 place-items-center rounded-full bg-white/10 transition hover:bg-white/20">
@@ -49,8 +55,8 @@ export async function Footer() {
           </div>
         </div>
 
-        <FooterColumn title="Comprar" links={shopLinks} />
-        <FooterColumn title="Ayuda" links={helpLinks} />
+        <FooterColumn title={store.onlineShop ? "Comprar" : "Productos"} links={visible(shopLinks)} />
+        <FooterColumn title="Ayuda" links={visible(helpLinks)} />
 
         <div>
           <h2 className="font-display text-lg font-semibold text-white">Visitanos</h2>
@@ -114,11 +120,11 @@ export async function Footer() {
           </div>
         </div>
         <p className="container-page pb-6 text-[11px] text-brand-100/50">
-          Fotos de animales:{" "}
+          Fotos de animales y de algunos productos:{" "}
           <a href="https://unsplash.com" target="_blank" rel="noopener noreferrer" className="underline hover:text-white">
             Unsplash
           </a>
-          . Fotos de productos (provisorias):{" "}
+          . Fotos provisorias de alimentos envasados:{" "}
           <a href="https://world.openpetfoodfacts.org" target="_blank" rel="noopener noreferrer" className="underline hover:text-white">
             Open Pet Food Facts
           </a>
@@ -126,7 +132,7 @@ export async function Footer() {
           <a href="https://creativecommons.org/licenses/by-sa/3.0/deed.es" target="_blank" rel="noopener noreferrer" className="underline hover:text-white">
             CC BY-SA
           </a>
-          .
+          , retocadas (fondo y luz) y compartidas con la misma licencia.
         </p>
       </div>
     </footer>

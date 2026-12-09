@@ -25,7 +25,8 @@ import { formatARS, formatNumber } from "@/lib/format";
 import type { StoreSettings } from "@/lib/types";
 import { whatsappLink } from "@/lib/whatsapp";
 
-function benefitsFor({ shipping, installments }: StoreSettings) {
+function benefitsFor({ shipping, installments, onlineShop }: StoreSettings) {
+  const advice = { icon: MessageCircle, title: "Te asesoramos", text: "Escribinos por WhatsApp" };
   return [
     shipping.freeFrom !== null
       ? { icon: Truck, title: "Envío gratis", text: `En compras desde ${formatARS(shipping.freeFrom)}` }
@@ -33,8 +34,11 @@ function benefitsFor({ shipping, installments }: StoreSettings) {
     { icon: Store, title: "Retiro en el local", text: "Sin cargo, listo en el día" },
     installments
       ? { icon: CreditCard, title: `${installments.count} cuotas sin interés`, text: "Con tarjetas de crédito" }
-      : { icon: MessageCircle, title: "Te asesoramos", text: "Escribinos por WhatsApp" },
-    { icon: Sparkles, title: "Sumá puntos", text: "Canjealos por premios" },
+      : onlineShop
+        ? advice
+        : { icon: CreditCard, title: "Medios de pago", text: "Tarjeta, transferencia o efectivo" },
+    // Los puntos se suman comprando en la página: sin compras, va el asesoramiento por WhatsApp.
+    onlineShop ? { icon: Sparkles, title: "Sumá puntos", text: "Canjealos por premios" } : advice,
   ];
 }
 
@@ -112,50 +116,52 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* Tienda de puntos */}
-      <section className="container-page mt-16">
-        <div className="grid overflow-hidden rounded-[2rem] bg-brand-700 text-white md:grid-cols-[1.15fr_1fr]">
-          <div className="p-8 sm:p-12">
-            <span className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-xs font-extrabold uppercase tracking-wider">
-              <Sparkles className="size-4 text-mango-300" aria-hidden="true" /> Tienda de puntos
-            </span>
-            <h2 className="mt-4 text-4xl font-semibold leading-tight sm:text-5xl">Cada compra suma. Canjeá tus puntos por premios.</h2>
-            <p className="mt-4 max-w-lg text-white/85">
-              Sumás 1 punto cada {formatARS(store.points.pesosPerPoint)} que gastás, online o en el local.
-              {store.points.welcomeBonus > 0 &&
-                ` Y al crear tu cuenta te regalamos ${formatNumber(store.points.welcomeBonus)} puntos.`}
-            </p>
-            <ol className="mt-7 grid gap-3 sm:grid-cols-3">
-              {[
-                { icon: UserRound, text: "Creá tu cuenta gratis" },
-                { icon: ShoppingBag, text: "Comprá y sumá puntos" },
-                { icon: Gift, text: "Canjealos por premios" },
-              ].map(({ icon: Icon, text }, i) => (
-                <li key={text} className="flex items-center gap-3 rounded-2xl bg-white/10 p-3 text-sm font-bold">
-                  <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-mango-400 text-ink">
-                    <Icon className="size-5" aria-hidden="true" />
-                  </span>
-                  <span>
-                    <span className="block text-xs text-mango-200">Paso {i + 1}</span>
-                    {text}
-                  </span>
-                </li>
-              ))}
-            </ol>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/cuenta" className="rounded-2xl bg-mango-400 px-6 py-3.5 font-extrabold text-ink transition hover:bg-mango-300">
-                Crear mi cuenta
-              </Link>
-              <Link href="/puntos" className="rounded-2xl bg-white/10 px-6 py-3.5 font-extrabold transition hover:bg-white/20">
-                Ver premios
-              </Link>
+      {/* Tienda de puntos (solo si se puede comprar en la página) */}
+      {store.onlineShop && (
+        <section className="container-page mt-16">
+          <div className="grid overflow-hidden rounded-[2rem] bg-brand-700 text-white md:grid-cols-[1.15fr_1fr]">
+            <div className="p-8 sm:p-12">
+              <span className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-xs font-extrabold uppercase tracking-wider">
+                <Sparkles className="size-4 text-mango-300" aria-hidden="true" /> Tienda de puntos
+              </span>
+              <h2 className="mt-4 text-4xl font-semibold leading-tight sm:text-5xl">Cada compra suma. Canjeá tus puntos por premios.</h2>
+              <p className="mt-4 max-w-lg text-white/85">
+                Sumás 1 punto cada {formatARS(store.points.pesosPerPoint)} que gastás, online o en el local.
+                {store.points.welcomeBonus > 0 &&
+                  ` Y al crear tu cuenta te regalamos ${formatNumber(store.points.welcomeBonus)} puntos.`}
+              </p>
+              <ol className="mt-7 grid gap-3 sm:grid-cols-3">
+                {[
+                  { icon: UserRound, text: "Creá tu cuenta gratis" },
+                  { icon: ShoppingBag, text: "Comprá y sumá puntos" },
+                  { icon: Gift, text: "Canjealos por premios" },
+                ].map(({ icon: Icon, text }, i) => (
+                  <li key={text} className="flex items-center gap-3 rounded-2xl bg-white/10 p-3 text-sm font-bold">
+                    <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-mango-400 text-ink">
+                      <Icon className="size-5" aria-hidden="true" />
+                    </span>
+                    <span>
+                      <span className="block text-xs text-mango-200">Paso {i + 1}</span>
+                      {text}
+                    </span>
+                  </li>
+                ))}
+              </ol>
+              <div className="mt-8 flex flex-wrap gap-3">
+                <Link href="/cuenta" className="rounded-2xl bg-mango-400 px-6 py-3.5 font-extrabold text-ink transition hover:bg-mango-300">
+                  Crear mi cuenta
+                </Link>
+                <Link href="/puntos" className="rounded-2xl bg-white/10 px-6 py-3.5 font-extrabold transition hover:bg-white/20">
+                  Ver premios
+                </Link>
+              </div>
+            </div>
+            <div className="relative min-h-72">
+              <Image src={photos.dogAndCat} alt="Un perro y un gato abrazados en el pasto" fill sizes="(min-width: 768px) 45vw, 100vw" className="object-cover" />
             </div>
           </div>
-          <div className="relative min-h-72">
-            <Image src={photos.dogAndCat} alt="Un perro y un gato abrazados en el pasto" fill sizes="(min-width: 768px) 45vw, 100vw" className="object-cover" />
-          </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* Más vendidos */}
       <section className="container-page mt-16">

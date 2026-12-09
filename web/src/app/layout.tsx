@@ -19,8 +19,9 @@ export async function generateMetadata(): Promise<Metadata> {
       default: `${store.name} | Pet shop online`,
       template: `%s | ${store.name}`,
     },
-    description:
-      "Alimentos, snacks, juguetes y accesorios para perros y gatos. Envíos a domicilio, retiro en el local y tienda de puntos.",
+    description: store.onlineShop
+      ? "Alimentos, snacks, juguetes y accesorios para perros y gatos. Envíos a domicilio, retiro en el local y tienda de puntos."
+      : "Alimentos, snacks, juguetes y accesorios para perros y gatos. Mirá precios y promos, y consultanos por WhatsApp.",
   };
 }
 
@@ -36,7 +37,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           <main className="flex-1">{children}</main>
           <Footer />
           <WhatsAppButton />
-          <CartDrawer />
+          {store.onlineShop && <CartDrawer />}
         </StoreProvider>
       </body>
     </html>

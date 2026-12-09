@@ -68,6 +68,11 @@ export type StoreSettings = {
   name: string;
   /** Muestra la franja "Versión de prueba" arriba de todo. */
   demoMode: boolean;
+  /**
+   * Si se puede comprar en la página: carrito, cuentas y tienda de puntos.
+   * Con false la página es un catálogo: muestra productos y precios, y las consultas van por WhatsApp.
+   */
+  onlineShop: boolean;
   copyrightYear: number;
   /** number: formato internacional sin "+" ni espacios (ej: 5491123456789). */
   whatsapp: { number: string; defaultMessage: string };

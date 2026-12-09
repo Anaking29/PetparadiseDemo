@@ -20,6 +20,10 @@
 # production
 /build
 
+# fotos originales de productos: quedan en la compu (las listas van a public/productos)
+/fotos-originales/
+__pycache__/
+
 # misc
 .DS_Store
 *.pem

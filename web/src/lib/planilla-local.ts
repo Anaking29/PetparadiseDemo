@@ -6,6 +6,7 @@ import type { StoreSettings } from "./types";
 
 type Key =
   | "name"
+  | "onlineShop"
   | "whatsapp"
   | "whatsappMessage"
   | "phone"
@@ -23,6 +24,17 @@ type Key =
 // Cómo se puede llamar cada dato en la planilla (sin tildes y en minúscula).
 const KEY_NAMES: Record<Key, string[]> = {
   name: ["nombre del local", "nombre", "nombre de la tienda", "local"],
+  onlineShop: [
+    "compras en la pagina",
+    "compras por la pagina",
+    "comprar en la pagina",
+    "compras online",
+    "ventas online",
+    "venta online",
+    "tienda online",
+    "carrito",
+    "carrito de compras",
+  ],
   whatsapp: ["whatsapp", "numero de whatsapp", "whatsapp del local", "celular"],
   whatsappMessage: ["mensaje de whatsapp", "mensaje", "mensaje del whatsapp"],
   phone: ["telefono", "tel", "telefono del local"],
@@ -110,6 +122,12 @@ export function parseStoreRows(rows: SheetRow[], defaults: StoreSettings): { sto
       case "name":
         store.name = value;
         break;
+      case "onlineShop": {
+        const enabled = parseYesNo(cell);
+        if (enabled === null) keepDefault(`"${value}" tiene que ser Sí o No`);
+        else store.onlineShop = enabled;
+        break;
+      }
       case "whatsapp": {
         const number = parseWhatsApp(value);
         if (number) store.whatsapp.number = number;

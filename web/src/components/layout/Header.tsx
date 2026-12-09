@@ -20,10 +20,13 @@ export async function Header() {
           <Logo name={store.name} />
         </Link>
         <SearchBar className="mx-auto hidden max-w-xl md:flex" />
-        <div className="ml-auto flex items-center gap-1 md:ml-0">
-          <AccountButton />
-          <CartButton />
-        </div>
+        {/* La cuenta y el carrito, solo si se puede comprar en la página. */}
+        {store.onlineShop && (
+          <div className="ml-auto flex items-center gap-1 md:ml-0">
+            <AccountButton />
+            <CartButton />
+          </div>
+        )}
       </div>
       <div className="px-4 pb-3 md:hidden">
         <SearchBar />

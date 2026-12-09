@@ -6,6 +6,11 @@ export const storeDefaults: StoreSettings = {
   name: "Pet Paradise",
   /** Muestra la franja "Versión de prueba" arriba de todo. Apagar al publicar. */
   demoMode: true,
+  /**
+   * Por ahora la página es un catálogo, sin carrito ni cuentas. Para vender por la página se prende
+   * desde la planilla: "Compras en la página: Sí" en la pestaña "Datos del local".
+   */
+  onlineShop: false,
   copyrightYear: 2026,
 
   whatsapp: {

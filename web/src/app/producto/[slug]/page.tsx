@@ -10,7 +10,7 @@ import { Breadcrumbs, SectionHeading } from "@/components/ui/Section";
 import { getCategory, getProductBySlug, getProducts, getRelatedProducts, getStore } from "@/lib/catalog";
 import { formatARS, formatPoints } from "@/lib/format";
 import { discountPercent, getBrand, installmentValue, largeImage, pointsFor, pricePerKg } from "@/lib/product";
-import { whatsappLink } from "@/lib/whatsapp";
+import { productQuestion, whatsappLink } from "@/lib/whatsapp";
 
 export async function generateStaticParams() {
   const products = await getProducts();
@@ -109,22 +109,38 @@ export default async function ProductPage({ params }: PageProps<"/producto/[slug
 
             <StockStatus stock={product.stock} />
 
-            <p className="mt-4 flex items-center gap-2 rounded-xl bg-mango-100 px-4 py-2.5 text-sm font-bold text-mango-700">
-              <Sparkles className="size-4 shrink-0" aria-hidden="true" />
-              Con este producto sumás {formatPoints(pointsFor(product.price, store.points))}
-            </p>
-
-            <div className="mt-5">
-              <AddToCart product={product} />
-            </div>
-            <a
-              href={whatsappLink(store.whatsapp, `¡Hola ${store.name}! Quería consultar por ${product.name} (código ${product.sku}).`)}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-3 flex items-center justify-center gap-2 rounded-2xl border-2 border-whatsapp py-3 font-extrabold text-ink transition hover:bg-whatsapp/10"
-            >
-              <WhatsAppIcon className="size-5 text-whatsapp-dark" /> Consultar por WhatsApp
-            </a>
+            {store.onlineShop ? (
+              <>
+                <p className="mt-4 flex items-center gap-2 rounded-xl bg-mango-100 px-4 py-2.5 text-sm font-bold text-mango-700">
+                  <Sparkles className="size-4 shrink-0" aria-hidden="true" />
+                  Con este producto sumás {formatPoints(pointsFor(product.price, store.points))}
+                </p>
+                <div className="mt-5">
+                  <AddToCart product={product} />
+                </div>
+                <a
+                  href={whatsappLink(store.whatsapp, productQuestion(store.name, product))}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-3 flex items-center justify-center gap-2 rounded-2xl border-2 border-whatsapp py-3 font-extrabold text-ink transition hover:bg-whatsapp/10"
+                >
+                  <WhatsAppIcon className="size-5 text-whatsapp-dark" /> Consultar por WhatsApp
+                </a>
+              </>
+            ) : (
+              // Sin compras en la página, consultar por WhatsApp es el botón principal.
+              <>
+                <a
+                  href={whatsappLink(store.whatsapp, productQuestion(store.name, product))}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-5 flex h-12 items-center justify-center gap-2 rounded-2xl bg-whatsapp text-base font-extrabold text-ink transition hover:bg-whatsapp-dark active:scale-[0.99]"
+                >
+                  <WhatsAppIcon className="size-5" /> Consultar por WhatsApp
+                </a>
+                <p className="mt-2 text-center text-sm text-gray-500">Te respondemos por stock, envíos y formas de pago.</p>
+              </>
+            )}
           </div>
 
           <ul className="mt-6 grid gap-3 sm:grid-cols-3">

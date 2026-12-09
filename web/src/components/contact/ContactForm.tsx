@@ -6,13 +6,15 @@ import { WhatsAppIcon } from "@/components/icons";
 import { useStore } from "@/components/layout/StoreProvider";
 import { whatsappLink } from "@/lib/whatsapp";
 
-const topics = ["Consulta sobre un producto", "Quiero hacer un pedido", "Envíos y retiros", "Tienda de puntos", "Otro tema"];
+const allTopics = ["Consulta sobre un producto", "Quiero hacer un pedido", "Envíos y retiros", "Tienda de puntos", "Otro tema"];
 
 const fieldClass =
   "mt-1.5 w-full rounded-xl bg-cream px-4 py-3 ring-1 ring-black/10 outline-none focus:ring-2 focus:ring-brand-400";
 
 export function ContactForm() {
   const store = useStore();
+  // La tienda de puntos existe solo si se puede comprar en la página.
+  const topics = store.onlineShop ? allTopics : allTopics.filter((topic) => topic !== "Tienda de puntos");
   const [name, setName] = useState("");
   const [topic, setTopic] = useState(topics[0]);
   const [message, setMessage] = useState("");

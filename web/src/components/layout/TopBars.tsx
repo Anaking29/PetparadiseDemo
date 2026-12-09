@@ -1,4 +1,4 @@
-import { Sparkles, Store, Truck } from "lucide-react";
+import { MessageCircle, Sparkles, Store, Truck } from "lucide-react";
 import { getStore } from "@/lib/catalog";
 import { formatARS } from "@/lib/format";
 
@@ -11,7 +11,7 @@ export function DemoBar() {
 }
 
 export async function AnnouncementBar() {
-  const { shipping } = await getStore();
+  const { shipping, onlineShop } = await getStore();
   return (
     <div className="bg-brand-950 text-brand-100">
       <ul className="container-page flex items-center justify-center gap-6 py-2 text-xs font-semibold sm:text-[13px]">
@@ -24,8 +24,17 @@ export async function AnnouncementBar() {
           Retiro sin cargo en el local
         </li>
         <li className="hidden items-center gap-1.5 md:flex">
-          <Sparkles className="size-4 text-mango-300" aria-hidden="true" />
-          Sumá puntos con cada compra
+          {onlineShop ? (
+            <>
+              <Sparkles className="size-4 text-mango-300" aria-hidden="true" />
+              Sumá puntos con cada compra
+            </>
+          ) : (
+            <>
+              <MessageCircle className="size-4 text-mango-300" aria-hidden="true" />
+              Consultas y pedidos por WhatsApp
+            </>
+          )}
         </li>
       </ul>
     </div>
