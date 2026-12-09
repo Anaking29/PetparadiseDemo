@@ -14,19 +14,28 @@ export async function Header() {
   const store = await getStore();
   return (
     <header className="sticky top-0 z-40 bg-brand-600 text-white shadow-lg shadow-brand-950/10">
-      <div className="container-page flex items-center gap-2 py-3 md:gap-8">
-        <MobileMenu nav={navData} />
-        <Link href="/" aria-label={`${store.name}, ir al inicio`} className="shrink-0">
-          <Logo name={store.name} />
-        </Link>
-        <SearchBar className="mx-auto hidden max-w-xl md:flex" />
-        {/* La cuenta y el carrito, solo si se puede comprar en la página. */}
-        {store.onlineShop && (
-          <div className="ml-auto flex items-center gap-1 md:ml-0">
-            <AccountButton />
-            <CartButton />
-          </div>
-        )}
+      {/*
+        A lo ancho de la pantalla: el logo contra la izquierda y el buscador en el centro, alineado con el menú.
+        Los costados ocupan lo mismo (flex-1 desde 0) para que el buscador quede centrado haya o no carrito.
+      */}
+      <div className="flex items-center gap-2 px-4 py-3 sm:px-6 md:gap-8 lg:px-8">
+        <div className="flex flex-1 items-center gap-2 md:basis-0">
+          <MobileMenu nav={navData} />
+          <Link href="/" aria-label={`${store.name}, ir al inicio`} className="shrink-0">
+            <Logo name={store.name} />
+          </Link>
+        </div>
+        {/* En pantallas medianas, más angosto: así entra centrado al lado del logo. */}
+        <SearchBar className="hidden md:flex lg:max-w-lg xl:max-w-xl" />
+        <div className="flex items-center justify-end gap-1 md:flex-1 md:basis-0">
+          {/* La cuenta y el carrito, solo si se puede comprar en la página. */}
+          {store.onlineShop && (
+            <>
+              <AccountButton />
+              <CartButton />
+            </>
+          )}
+        </div>
       </div>
       <div className="px-4 pb-3 md:hidden">
         <SearchBar />
