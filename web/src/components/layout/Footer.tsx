@@ -33,8 +33,9 @@ export async function Footer() {
     <footer className="mt-20 bg-brand-950 text-brand-100">
       <div className="container-page grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1.3fr]">
         <div>
-          <Link href="/" className="inline-block text-white" aria-label={`${store.name}, ir al inicio`}>
-            <Logo name={store.name} />
+          {/* Sobre el verde oscuro del pie el cartel negro del logo se pierde: va sobre su beige, como en Instagram. */}
+          <Link href="/" className="inline-block rounded-2xl bg-sand px-4 py-3" aria-label={`${store.name}, ir al inicio`}>
+            <Logo name={store.name} className="h-16" />
           </Link>
           <p className="mt-4 max-w-xs text-sm leading-relaxed text-brand-100/80">
             Alimentos, snacks, juguetes y accesorios para perros y gatos.{" "}

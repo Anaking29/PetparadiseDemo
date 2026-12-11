@@ -27,6 +27,8 @@
   --color-coral-600: #d9431f;
 
   --color-cream: #fbf8f3;
+  /* El beige del fondo original del logo: el pie lo usa detrás del logo, como en Instagram. */
+  --color-sand: #f5e3cd;
   --color-ink: #1c2b2d;
   --color-whatsapp: #25d366;
   --color-whatsapp-dark: #1da851;

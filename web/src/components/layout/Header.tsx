@@ -18,15 +18,18 @@ export async function Header() {
         A lo ancho de la pantalla: el logo contra la izquierda y el buscador en el centro, alineado con el menú.
         Los costados ocupan lo mismo (flex-1 desde 0) para que el buscador quede centrado haya o no carrito.
       */}
-      <div className="flex items-center gap-2 px-4 py-3 sm:px-6 md:gap-8 lg:px-8">
+      <div className="flex items-center gap-2 px-4 py-2 sm:px-6 md:gap-8 lg:px-8">
         <div className="flex flex-1 items-center gap-2 md:basis-0">
           <MobileMenu nav={navData} />
           <Link href="/" aria-label={`${store.name}, ir al inicio`} className="shrink-0">
-            <Logo name={store.name} />
+            <Logo name={store.name} loading="eager" className="h-12 md:h-16" />
           </Link>
         </div>
-        {/* En pantallas medianas, más angosto: así entra centrado al lado del logo. */}
-        <SearchBar className="hidden md:flex lg:max-w-lg xl:max-w-xl" />
+        {/*
+          Más angosto que la fila, para que entre centrado. En tablet deja de cada lado el lugar del logo
+          (unos 100 px) y el espacio de 32 px (16,5rem en total); desde lg, un ancho fijo.
+        */}
+        <SearchBar className="hidden md:flex md:max-w-[calc(100%-16.5rem)] lg:max-w-lg xl:max-w-xl" />
         <div className="flex items-center justify-end gap-1 md:flex-1 md:basis-0">
           {/* La cuenta y el carrito, solo si se puede comprar en la página. */}
           {store.onlineShop && (

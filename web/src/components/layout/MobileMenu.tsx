@@ -68,7 +68,7 @@ export function MobileMenu({ nav }: { nav: NavData }) {
           )}
         >
           <div className="flex items-center justify-between bg-brand-600 px-4 py-3 text-white">
-            <Logo name={store.name} />
+            <Logo name={store.name} className="h-11" />
             <button ref={closeButton} type="button" onClick={close} className="rounded-full p-2 hover:bg-white/10" aria-label="Cerrar menú">
               <X className="size-6" aria-hidden="true" />
             </button>

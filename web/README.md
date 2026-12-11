@@ -123,9 +123,10 @@ Si algo falla:
 | Cómo quedan las fotos de productos (tamaño, margen, luz y sombra) | `scripts/recortar_fotos.py` |
 | Si se puede comprar en la página (carrito, cuentas y puntos) | Planilla, pestaña Datos del local (Compras en la página) |
 | Nombre del local, WhatsApp, email, teléfono, dirección, horarios, redes, envío gratis, cuotas y reglas de puntos | Planilla, pestaña Datos del local |
+| Logo del local (PNG sin fondo; va en el encabezado, el menú del celular y el pie) | `src/assets/logo.png`: se reemplaza por otro con el mismo nombre y el ancho se ajusta solo |
 | Banners del inicio | Planilla, pestaña Banners |
 | Premios de la tienda de puntos | Planilla, pestaña Premios |
-| Datos de ejemplo, los que se usan si la planilla no trae ese dato | `src/config/store.ts`, `src/data/banners.ts` y `src/data/rewards.ts` |
+| Datos de respaldo, los que se usan si la planilla no trae ese dato (los de contacto ya son los del local) | `src/config/store.ts`, `src/data/banners.ts` y `src/data/rewards.ts` |
 | Franja "Versión de prueba" y año del pie de página | `src/config/store.ts` (`demoMode` y `copyrightYear`) |
 | Fotos que se pueden elegir para los banners | `src/data/banners.ts` (y la hoja Listas) |
 | Categorías | `src/data/categories.ts` |
@@ -137,7 +138,7 @@ Una marca nueva hay que sumarla en `src/data/brands.ts` (y en la hoja Listas). H
 
 ## Qué es de ejemplo y hay que reemplazar
 
-- Número de WhatsApp, dirección, horarios, redes y email (pestaña Datos del local).
+- Email y Facebook del local (pestaña Datos del local). El WhatsApp, el teléfono, la dirección, los horarios, el Instagram y el logo ya son los del local.
 - Productos, precios, stock, banners, premios y reglas de puntos.
 - Zonas, costos y plazos de envío.
 - Fotos de productos: son provisorias (pasadas por el recortador, para mostrar cómo quedan). Las definitivas tienen que ser las que dan las marcas o distribuidoras, o fotos propias sacadas con la caja de luz.
@@ -147,7 +148,7 @@ Una marca nueva hay que sumarla en `src/data/brands.ts` (y en la hoja Listas). H
 
 ## Próximos pasos
 
-1. Cargar los datos reales del local en la planilla (WhatsApp, dirección, horarios y redes) y el logo.
+1. Completar el email y el Facebook del local en la planilla.
 2. Conectar la planilla de Google: falta el enlace de "Publicar en la Web" y pasar los productos del Excel real de stock, sin costos ni proveedores.
 3. Dominio y hosting a nombre del local.
 4. Cuentas de verdad (email y contraseña, o Google) y pago online con Mercado Pago, con la cuenta a nombre del local. Los clientes, los puntos y los pedidos se guardan en una base de datos privada, nunca en la planilla publicada.
@@ -173,5 +174,5 @@ Cómo se lee la planilla:
 - `src/lib/planilla-workbook.ts` reparte las pestañas entre `planilla.ts` (productos), `planilla-local.ts` (datos del local), `planilla-banners.ts` y `planilla-premios.ts`. Ninguno lee archivos, así que sirven igual para el Excel de esta carpeta o la planilla de Google. Aceptan varios títulos de columna para cada dato (por ejemplo "Precio", "Precio de venta" o "PVP"), y montos escritos como `38.900` o `$ 38.900,50`.
 - `src/lib/catalog.ts` es lo único que usa el resto de la página para pedir los datos: `getProducts()`, `getStore()`, `getBanners()` y `getRewards()`, desde los componentes del servidor. Los componentes del cliente leen los datos del local con `useStore()`, de `src/components/layout/StoreProvider.tsx`, que se carga en `src/app/layout.tsx`.
 - `store.onlineShop` (de "Compras en la página") prende el carrito, la cuenta y los puntos. Con `false`, el encabezado, los menús, el pie, el inicio, las tarjetas y la ficha no los muestran; `/carrito`, `/cuenta` y `/puntos` muestran `ShopComingSoon`, y `planilla-workbook.ts` saca los banners que llevan ahí (`isShopLink`, en `src/lib/shop.ts`).
-- `src/config/store.ts`, `src/data/banners.ts` y `src/data/rewards.ts` tienen los datos de ejemplo, que se usan cuando la planilla no trae ese dato.
+- `src/config/store.ts`, `src/data/banners.ts` y `src/data/rewards.ts` tienen los datos de respaldo, que se usan cuando la planilla no trae ese dato. Los de contacto de `store.ts` ya son los del local; el email, el Facebook, los banners y los premios siguen siendo de ejemplo.
 - `scripts/recortar_fotos.py` (Python, aparte de Next): saca el fondo con ISNet por ONNX Runtime, corrige el balance de blancos, el contraste y la luz, saca el color del fondo de los bordes y arma un `.webp` de 1200 × 1200 con transparencia, el producto al 84 % y una sombra suave. Anota lo que ya procesó en `fotos-originales/.procesadas.json` (tamaño y fecha del archivo, y si va entera).
