@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { cacheLife } from "next/cache";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CircleCheck, CreditCard, Info, Sparkles, Store, Truck } from "lucide-react";
@@ -14,6 +15,10 @@ import { discountPercent, getBrand, installmentValue, largeImage, photoNote, poi
 import { speciesLabels } from "@/lib/species";
 import type { Product } from "@/lib/types";
 import { productQuestion, whatsappLink } from "@/lib/whatsapp";
+
+// Un producto que se agrega a la planilla después de publicar el sitio todavía no tiene su página armada.
+// Con esto, el primer cliente que entra espera a que se arme, en vez de ver "Producto no encontrado".
+export const ensureStatic = "navigation";
 
 export async function generateStaticParams() {
   const products = await getProducts();
@@ -31,7 +36,10 @@ export async function generateMetadata({ params }: PageProps<"/producto/[slug]">
 export default async function ProductPage({ params }: PageProps<"/producto/[slug]">) {
   const { slug } = await params;
   const product = await getProductBySlug(slug);
-  if (!product) notFound();
+  if (!product) {
+    await keepNotFoundBriefly();
+    notFound();
+  }
 
   const store = await getStore();
   const brand = getBrand(product.brand);
@@ -177,6 +185,15 @@ export default async function ProductPage({ params }: PageProps<"/producto/[slug
       )}
     </div>
   );
+}
+
+/**
+ * "Producto no encontrado" se guarda como mucho 5 minutos (las demás páginas, hasta una semana). Si no, al volver
+ * a publicar un producto que estaba oculto, el primer cliente que entra lo seguiría viendo como no encontrado.
+ */
+async function keepNotFoundBriefly() {
+  "use cache";
+  cacheLife({ stale: 30, revalidate: 60, expire: 300 });
 }
 
 /** Sin dato de stock en la planilla no se dice nada: el producto está disponible. */
