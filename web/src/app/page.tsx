@@ -18,50 +18,91 @@ import { WhatsAppIcon } from "@/components/icons";
 import { ProductCarousel } from "@/components/product/ProductCarousel";
 import { ProductGrid } from "@/components/product/ProductGrid";
 import { SectionHeading } from "@/components/ui/Section";
-import { brands } from "@/data/brands";
+import { payments } from "@/config/store";
 import { photos } from "@/data/images";
-import { getBanners, getBestSellers, getPromoProducts, getStore } from "@/lib/catalog";
-import { formatARS, formatNumber } from "@/lib/format";
-import type { StoreSettings } from "@/lib/types";
+import {
+  getBanners,
+  getBestSellers,
+  getBrandsInUse,
+  getProductsByCategory,
+  getProductsBySpecies,
+  getPromoProducts,
+  getStore,
+} from "@/lib/catalog";
+import { cn, formatARS, formatNumber } from "@/lib/format";
+import type { Species, StoreSettings } from "@/lib/types";
 import { whatsappLink } from "@/lib/whatsapp";
 
+// Sin envío gratis ni cuotas, los textos dicen solo lo que se sabe del local ("Envíos con compra mínima" es de su Instagram).
 function benefitsFor({ shipping, installments, onlineShop }: StoreSettings) {
   const advice = { icon: MessageCircle, title: "Te asesoramos", text: "Escribinos por WhatsApp" };
   return [
     shipping.freeFrom !== null
       ? { icon: Truck, title: "Envío gratis", text: `En compras desde ${formatARS(shipping.freeFrom)}` }
-      : { icon: Truck, title: "Envíos a domicilio", text: "Te lo llevamos a tu casa" },
+      : { icon: Truck, title: "Envíos a domicilio", text: "Con compra mínima" },
     { icon: Store, title: "Retiro en el local", text: "Sin cargo, listo en el día" },
     installments
       ? { icon: CreditCard, title: `${installments.count} cuotas sin interés`, text: "Con tarjetas de crédito" }
       : onlineShop
         ? advice
-        : { icon: CreditCard, title: "Medios de pago", text: "Tarjeta, transferencia o efectivo" },
+        : { icon: CreditCard, title: "Medios de pago", text: payments.summary },
     // Los puntos se suman comprando en la página: sin compras, va el asesoramiento por WhatsApp.
     onlineShop ? { icon: Sparkles, title: "Sumá puntos", text: "Canjealos por premios" } : advice,
   ];
 }
 
-const categoryTiles = [
-  { label: "Alimento para perros", href: "/perros/alimento-seco", image: photos.catDogFood },
-  { label: "Alimento para gatos", href: "/gatos/alimento-seco", image: photos.catCatFood },
-  { label: "Snacks y premios", href: "/perros/snacks", image: photos.catDogSnacks },
-  { label: "Juguetes", href: "/perros/juguetes", image: photos.catDogToys },
-  { label: "Accesorios", href: "/perros/accesorios", image: photos.catDogAccessories },
-  { label: "Piedras sanitarias", href: "/gatos/sanitarios", image: photos.catLitter },
+// Las tarjetas de "Comprá por categoría". Se muestran las que tienen productos, hasta 6
+// (Otras mascotas va última: si sobra, igual está en las tarjetas por mascota).
+const categoryTiles: { label: string; species: Species; category?: string; image: string }[] = [
+  { label: "Alimento para perros", species: "perros", category: "alimento-seco", image: photos.catDogFood },
+  { label: "Alimento para gatos", species: "gatos", category: "alimento-seco", image: photos.catCatFood },
+  { label: "Snacks y premios", species: "perros", category: "snacks", image: photos.catDogSnacks },
+  { label: "Juguetes", species: "perros", category: "juguetes", image: photos.catDogToys },
+  { label: "Accesorios", species: "perros", category: "accesorios", image: photos.catDogAccessories },
+  { label: "Piedras sanitarias", species: "gatos", category: "sanitarios", image: photos.catLitter },
+  { label: "Otras mascotas", species: "otras-mascotas", image: photos.otherPetsTile },
 ];
 
+const tileColumns: Record<number, string> = {
+  1: "lg:grid-cols-4",
+  2: "lg:grid-cols-4",
+  3: "lg:grid-cols-3",
+  4: "lg:grid-cols-4",
+  5: "lg:grid-cols-5",
+  6: "lg:grid-cols-6",
+};
+
+const speciesTiles: { species: Species; label: string; image: string; alt: string; tone: string }[] = [
+  { species: "perros", label: "Perros", image: photos.dogTile, alt: "Golden retriever sonriendo", tone: "bg-brand-200" },
+  { species: "gatos", label: "Gatos", image: photos.catTile, alt: "Gato tricolor sentado", tone: "bg-mango-200" },
+  { species: "otras-mascotas", label: "Otras mascotas", image: photos.otherPetsTile, alt: "Conejo blanco en el jardín", tone: "bg-coral-100" },
+];
+
+/** Cuántas marcas entran en "Marcas que amamos": las que tienen más productos. */
+const HOME_BRANDS = 9;
+
 export default async function HomePage() {
-  const [promos, bestSellers, banners, store] = await Promise.all([
+  const [promos, bestSellers, banners, store, brandsInUse, tileCounts, speciesCounts] = await Promise.all([
     getPromoProducts(),
     getBestSellers(),
     getBanners(),
     getStore(),
+    getBrandsInUse(),
+    Promise.all(
+      categoryTiles.map(async (tile) =>
+        (tile.category ? await getProductsByCategory(tile.species, tile.category) : await getProductsBySpecies(tile.species))
+          .length,
+      ),
+    ),
+    Promise.all(speciesTiles.map(async (tile) => (await getProductsBySpecies(tile.species)).length)),
   ]);
+  const tiles = categoryTiles.filter((_, i) => tileCounts[i] > 0).slice(0, 6);
+  const pets = speciesTiles.filter((_, i) => speciesCounts[i] > 0);
+  const homeBrands = brandsInUse.slice(0, HOME_BRANDS).sort((a, b) => a.name.localeCompare(b.name, "es"));
 
   return (
     <>
-      <h1 className="sr-only">{store.name}: pet shop online con alimentos, snacks y accesorios para perros y gatos</h1>
+      <h1 className="sr-only">{store.name}: pet shop online con alimentos, snacks y accesorios para perros, gatos y otras mascotas</h1>
       <HeroCarousel slides={banners} />
 
       {/* Beneficios */}
@@ -81,24 +122,50 @@ export default async function HomePage() {
         </ul>
       </section>
 
-      {/* Perros / Gatos */}
-      <section className="container-page mt-12 grid gap-4 sm:grid-cols-2" aria-label="Comprar por mascota">
-        <SpeciesTile href="/perros" label="Perros" image={photos.dogTile} alt="Golden retriever sonriendo" tone="bg-brand-200" />
-        <SpeciesTile href="/gatos" label="Gatos" image={photos.catTile} alt="Gato tricolor sentado" tone="bg-mango-200" />
+      {/* Perros / Gatos / Otras mascotas (las que tienen productos) */}
+      <section
+        className={cn("container-page mt-12 grid gap-4 sm:grid-cols-2", pets.length === 3 && "lg:grid-cols-3")}
+        aria-label="Comprar por mascota"
+      >
+        {pets.map((pet, i) => (
+          <SpeciesTile
+            key={pet.species}
+            href={`/${pet.species}`}
+            label={pet.label}
+            image={pet.image}
+            alt={pet.alt}
+            tone={pet.tone}
+            // La tercera ocupa todo el ancho en tablet, para que no quede un hueco al lado.
+            className={i === 2 ? "sm:col-span-2 lg:col-span-1" : undefined}
+            sizes={
+              pets.length < 3
+                ? undefined
+                : i === 2
+                  ? "(min-width: 1024px) 33vw, 100vw"
+                  : "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+            }
+          />
+        ))}
       </section>
 
       {/* Promos */}
-      <section className="container-page mt-16">
-        <SectionHeading title="Promos de la semana" subtitle="Precios especiales por tiempo limitado." href="/promociones" linkLabel="Ver todas" />
-        <ProductCarousel products={promos} label="Promos de la semana" />
-      </section>
+      {promos.length > 0 && (
+        <section className="container-page mt-16">
+          <SectionHeading title="Promos de la semana" subtitle="Precios especiales por tiempo limitado." href="/promociones" linkLabel="Ver todas" />
+          <ProductCarousel products={promos} label="Promos de la semana" />
+        </section>
+      )}
 
       {/* Categorías */}
       <section className="container-page mt-12">
         <SectionHeading title="Comprá por categoría" />
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-6">
-          {categoryTiles.map((tile) => (
-            <Link key={tile.href} href={tile.href} className="group relative aspect-[4/5] overflow-hidden rounded-3xl bg-brand-100">
+        <div className={cn("grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4", tileColumns[tiles.length])}>
+          {tiles.map((tile) => (
+            <Link
+              key={tile.label}
+              href={tile.category ? `/${tile.species}/${tile.category}` : `/${tile.species}`}
+              className="group relative aspect-[4/5] overflow-hidden rounded-3xl bg-brand-100"
+            >
               <Image
                 src={tile.image}
                 alt=""
@@ -163,17 +230,19 @@ export default async function HomePage() {
         </section>
       )}
 
-      {/* Más vendidos */}
-      <section className="container-page mt-16">
-        <SectionHeading title="Los más vendidos" subtitle="Lo que más eligen nuestros clientes." />
-        <ProductGrid products={bestSellers.slice(0, 8)} />
-      </section>
+      {/* Más vendidos (los que tienen "Sí" en la columna Más vendido de la planilla) */}
+      {bestSellers.length > 0 && (
+        <section className="container-page mt-16">
+          <SectionHeading title="Los más vendidos" subtitle="Lo que más eligen nuestros clientes." />
+          <ProductGrid products={bestSellers.slice(0, 8)} />
+        </section>
+      )}
 
       {/* Marcas */}
       <section className="container-page mt-16">
         <SectionHeading title="Marcas que amamos" href="/marcas" linkLabel="Ver marcas" />
         <div className="grid grid-cols-3 gap-3 sm:grid-cols-5 lg:grid-cols-9">
-          {brands.map((brand) => (
+          {homeBrands.map((brand) => (
             <Link
               key={brand.slug}
               href={`/marcas/${brand.slug}`}
@@ -236,10 +305,26 @@ export default async function HomePage() {
   );
 }
 
-function SpeciesTile({ href, label, image, alt, tone }: { href: string; label: string; image: string; alt: string; tone: string }) {
+function SpeciesTile({
+  href,
+  label,
+  image,
+  alt,
+  tone,
+  className,
+  sizes = "(min-width: 640px) 50vw, 100vw",
+}: {
+  href: string;
+  label: string;
+  image: string;
+  alt: string;
+  tone: string;
+  className?: string;
+  sizes?: string;
+}) {
   return (
-    <Link href={href} className={`group relative flex h-64 overflow-hidden rounded-[2rem] sm:h-80 ${tone}`}>
-      <Image src={image} alt={alt} fill sizes="(min-width: 640px) 50vw, 100vw" className="object-cover transition duration-700 group-hover:scale-105" />
+    <Link href={href} className={cn("group relative flex h-64 overflow-hidden rounded-[2rem] sm:h-80", tone, className)}>
+      <Image src={image} alt={alt} fill sizes={sizes} className="object-cover transition duration-700 group-hover:scale-105" />
       <span className="absolute inset-0 bg-linear-to-t from-brand-950/80 via-brand-950/10 to-transparent" />
       <span className="relative mt-auto p-6 text-white sm:p-8">
         <span className="block text-sm font-extrabold uppercase tracking-widest text-mango-300">Comprá para</span>

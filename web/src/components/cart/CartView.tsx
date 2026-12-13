@@ -1,11 +1,11 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { ArrowLeft, CreditCard, ShoppingBag, Sparkles, Store, Trash, Truck } from "lucide-react";
 import { WhatsAppIcon } from "@/components/icons";
 import { useStore } from "@/components/layout/StoreProvider";
+import { ProductPhoto } from "@/components/product/ProductPhoto";
 import { QuantityStepper } from "@/components/ui/QuantityStepper";
 import { cart, cartSummary, useCartItems, type CartItem } from "@/lib/cart";
 import { useDemoUser } from "@/lib/demo-auth";
@@ -112,7 +112,7 @@ export function CartView() {
           {items.map((item) => (
             <li key={item.sku} className="flex gap-4 p-5">
               <Link href={`/producto/${item.slug}`} className="relative size-24 shrink-0 overflow-hidden rounded-2xl bg-white ring-1 ring-black/5">
-                <Image src={item.image} alt={item.name} fill sizes="96px" className="object-contain p-2" />
+                <ProductPhoto src={item.image} alt={item.name} sizes="96px" className="object-contain p-2" />
               </Link>
               <div className="flex min-w-0 flex-1 flex-col gap-1 sm:flex-row sm:items-center sm:gap-6">
                 <div className="min-w-0 flex-1">

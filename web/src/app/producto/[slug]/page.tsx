@@ -1,15 +1,18 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CircleCheck, CreditCard, Info, Sparkles, Store, Truck } from "lucide-react";
 import { WhatsAppIcon } from "@/components/icons";
 import { AddToCart } from "@/components/product/AddToCart";
 import { ProductGrid } from "@/components/product/ProductGrid";
+import { ProductPhoto } from "@/components/product/ProductPhoto";
 import { Breadcrumbs, SectionHeading } from "@/components/ui/Section";
+import { payments } from "@/config/store";
 import { getCategory, getProductBySlug, getProducts, getRelatedProducts, getStore } from "@/lib/catalog";
 import { formatARS, formatPoints } from "@/lib/format";
-import { discountPercent, getBrand, installmentValue, largeImage, pointsFor, pricePerKg } from "@/lib/product";
+import { discountPercent, getBrand, installmentValue, largeImage, photoNote, pointsFor, pricePerKg } from "@/lib/product";
+import { speciesLabels } from "@/lib/species";
+import type { Product } from "@/lib/types";
 import { productQuestion, whatsappLink } from "@/lib/whatsapp";
 
 export async function generateStaticParams() {
@@ -34,26 +37,28 @@ export default async function ProductPage({ params }: PageProps<"/producto/[slug
   const brand = getBrand(product.brand);
   const category = getCategory(product.category);
   const related = await getRelatedProducts(product);
-  const speciesLabel = product.species === "perros" ? "Perros" : "Gatos";
+  // Un producto para perros y gatos se muestra dentro de la primera (Perros).
+  const species = product.species[0];
   const discount = discountPercent(product);
   const perKg = pricePerKg(product);
   const installment = installmentValue(product.price, store.installments);
+  const note = photoNote(product);
   const perks = [
     store.shipping.freeFrom !== null
       ? { icon: Truck, title: "Envío gratis", text: `Desde ${formatARS(store.shipping.freeFrom)}` }
-      : { icon: Truck, title: "Envío a domicilio", text: "Costo según la zona" },
+      : { icon: Truck, title: "Envío a domicilio", text: "Con compra mínima" },
     { icon: Store, title: "Retiro en el local", text: "Sin cargo" },
     store.installments
       ? { icon: CreditCard, title: "Cuotas sin interés", text: "Con tarjeta de crédito" }
-      : { icon: CreditCard, title: "Medios de pago", text: "Tarjeta, transferencia o efectivo" },
+      : { icon: CreditCard, title: "Medios de pago", text: payments.summary },
   ];
 
   return (
     <div className="container-page pt-6">
       <Breadcrumbs
         items={[
-          { label: speciesLabel, href: `/${product.species}` },
-          { label: category?.name ?? "Productos", href: `/${product.species}/${product.category}` },
+          { label: speciesLabels[species], href: `/${species}` },
+          { label: category?.name ?? "Productos", href: `/${species}/${product.category}` },
           { label: product.name },
         ]}
       />
@@ -61,13 +66,12 @@ export default async function ProductPage({ params }: PageProps<"/producto/[slug
       <div className="mt-6 grid gap-8 lg:grid-cols-2 lg:gap-12">
         <div>
           <div className="relative aspect-square overflow-hidden rounded-[2rem] bg-white shadow-sm ring-1 ring-black/5">
-            <Image
+            <ProductPhoto
               src={largeImage(product)}
-              alt={product.name}
-              fill
+              alt={product.illustrativePhoto ? `Foto ilustrativa de ${product.name}` : product.name}
               preload
               sizes="(min-width: 1280px) 600px, (min-width: 1024px) 50vw, 100vw"
-              className="object-contain p-8"
+              className={product.illustrativePhoto ? "object-cover" : "object-contain p-8"}
             />
             {discount > 0 && (
               <span className="absolute left-5 top-5 rounded-full bg-coral-500 px-3.5 py-1.5 text-sm font-extrabold text-white shadow">
@@ -75,6 +79,7 @@ export default async function ProductPage({ params }: PageProps<"/producto/[slug
               </span>
             )}
           </div>
+          {note && <p className="mt-3 px-1 text-sm text-gray-500">{note}</p>}
           {product.imageCredit && <p className="mt-2 text-xs text-gray-400">Foto: {product.imageCredit}</p>}
         </div>
 
@@ -107,7 +112,7 @@ export default async function ProductPage({ params }: PageProps<"/producto/[slug
               )}
             </p>
 
-            <StockStatus stock={product.stock} />
+            <StockStatus product={product} />
 
             {store.onlineShop ? (
               <>
@@ -174,7 +179,9 @@ export default async function ProductPage({ params }: PageProps<"/producto/[slug
   );
 }
 
-function StockStatus({ stock }: { stock: number }) {
+/** Sin dato de stock en la planilla no se dice nada: el producto está disponible. */
+function StockStatus({ product: { stock } }: { product: Pick<Product, "stock"> }) {
+  if (stock === undefined) return null;
   if (stock <= 0) {
     return (
       <p className="mt-4 flex items-center gap-2 text-sm font-bold text-gray-500">

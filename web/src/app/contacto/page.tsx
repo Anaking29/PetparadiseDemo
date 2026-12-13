@@ -23,7 +23,7 @@ function shippingInfoFor({ shipping }: StoreSettings) {
       text:
         shipping.freeFrom !== null
           ? `Gratis en compras desde ${formatARS(shipping.freeFrom)} ${shipping.zone}. Para compras menores, el costo depende de la zona y te lo confirmamos antes de pagar.`
-          : `Hacemos envíos ${shipping.zone}. El costo depende de la zona y te lo confirmamos antes de pagar.`,
+          : `Hacemos envíos ${shipping.zone}, con compra mínima. Escribinos y te confirmamos el mínimo y el costo.`,
     },
     {
       icon: Store,
@@ -73,11 +73,13 @@ export default async function ContactoPage() {
                 {store.contact.phone}
               </a>
             </InfoRow>
-            <InfoRow icon={Mail} title="Email">
-              <a href={`mailto:${store.contact.email}`} className="[overflow-wrap:anywhere] hover:text-brand-700">
-                {store.contact.email}
-              </a>
-            </InfoRow>
+            {store.contact.email && (
+              <InfoRow icon={Mail} title="Email">
+                <a href={`mailto:${store.contact.email}`} className="[overflow-wrap:anywhere] hover:text-brand-700">
+                  {store.contact.email}
+                </a>
+              </InfoRow>
+            )}
             <InfoRow icon={MapPin} title="Dirección">
               {store.contact.address}
               <a
@@ -107,15 +109,17 @@ export default async function ContactoPage() {
               >
                 <InstagramIcon className="size-5" />
               </a>
-              <a
-                href={store.contact.facebook}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Facebook"
-                className="grid size-11 place-items-center rounded-full bg-brand-50 text-brand-700 transition hover:bg-brand-100"
-              >
-                <FacebookIcon className="size-5" />
-              </a>
+              {store.contact.facebook && (
+                <a
+                  href={store.contact.facebook}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Facebook"
+                  className="grid size-11 place-items-center rounded-full bg-brand-50 text-brand-700 transition hover:bg-brand-100"
+                >
+                  <FacebookIcon className="size-5" />
+                </a>
+              )}
             </li>
           </ul>
         </div>
@@ -124,7 +128,7 @@ export default async function ContactoPage() {
       </section>
 
       <section id="envios" className="container-page mt-16 scroll-mt-40">
-        <SectionHeading title="Envíos y retiros" subtitle="Zonas, costos y plazos de ejemplo: los completa el local." />
+        <SectionHeading title="Envíos y retiros" />
         <ul className="grid gap-4 md:grid-cols-3">
           {shippingInfoFor(store).map(({ icon: Icon, title, text }) => (
             <li key={title} className="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-black/5">

@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Página no encontrada" };
 const links = [
   { href: "/perros", label: "Perros" },
   { href: "/gatos", label: "Gatos" },
-  { href: "/promociones", label: "Promociones" },
+  { href: "/otras-mascotas", label: "Otras mascotas" },
   { href: "/contacto", label: "Contacto" },
 ];
 

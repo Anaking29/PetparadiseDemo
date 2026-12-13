@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { Check, Truck } from "lucide-react";
@@ -15,11 +14,15 @@ import {
   getCategoryName,
   hasFreeShipping,
   installmentValue,
+  isOutOfStock,
+  maxQuantity,
   pointsFor,
   pricePerKg,
+  unitsLeft,
 } from "@/lib/product";
 import type { Product } from "@/lib/types";
 import { productQuestion, whatsappLink } from "@/lib/whatsapp";
+import { ProductPhoto } from "./ProductPhoto";
 
 export function ProductCard({ product, eager = false }: { product: Product; eager?: boolean }) {
   const store = useStore();
@@ -29,8 +32,10 @@ export function ProductCard({ product, eager = false }: { product: Product; eage
   const discount = discountPercent(product);
   const perKg = pricePerKg(product);
   const installment = installmentValue(product.price, store.installments);
-  const outOfStock = product.stock <= 0;
-  const lowStock = !outOfStock && product.stock <= 5;
+  const outOfStock = isOutOfStock(product);
+  const left = unitsLeft(product);
+  const freeShipping = hasFreeShipping(product.price, store.shipping) && !outOfStock;
+  const hasTopLabel = discount > 0 || freeShipping;
   const href = `/producto/${product.slug}`;
 
   function handleAdd() {
@@ -44,13 +49,19 @@ export function ProductCard({ product, eager = false }: { product: Product; eage
   return (
     <article className="group @container relative flex h-full flex-col overflow-hidden rounded-card bg-white shadow-sm ring-1 ring-black/5 transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-brand-900/10">
       <Link href={href} className="relative block aspect-square overflow-hidden bg-white" tabIndex={-1} aria-hidden="true">
-        <Image
+        <ProductPhoto
           src={product.image}
           alt=""
-          fill
           sizes="(min-width: 1280px) 280px, (min-width: 768px) 30vw, 50vw"
           loading={eager ? "eager" : "lazy"}
-          className={cn("object-contain p-5 transition duration-500 group-hover:scale-105", outOfStock && "opacity-50 grayscale")}
+          className={cn(
+            "transition duration-500 group-hover:scale-105",
+            // La ilustrativa llena el cuadro. La del producto va entera, con lugar arriba para los carteles.
+            product.illustrativePhoto
+              ? "object-cover"
+              : cn("object-contain p-3 @min-[15rem]:p-5", hasTopLabel && "pt-10 @min-[15rem]:pt-11"),
+            outOfStock && "opacity-50 grayscale",
+          )}
         />
         <div className="absolute inset-x-3 top-3 flex items-start justify-between gap-2">
           {discount > 0 ? (
@@ -58,22 +69,25 @@ export function ProductCard({ product, eager = false }: { product: Product; eage
           ) : (
             <span />
           )}
-          {hasFreeShipping(product.price, store.shipping) && !outOfStock && (
+          {freeShipping && (
             <span className="flex items-center gap-1 rounded-full bg-brand-600 px-2.5 py-1 text-[11px] font-extrabold text-white shadow-sm">
               <Truck className="size-3.5" aria-hidden="true" /> Envío gratis
             </span>
           )}
         </div>
-        {outOfStock && (
-          <span className="absolute inset-x-0 bottom-0 bg-ink/80 py-1.5 text-center text-xs font-extrabold uppercase tracking-wider text-white">
-            Sin stock
-          </span>
-        )}
-        {lowStock && (
-          <span className="absolute inset-x-0 bottom-0 bg-mango-300/95 py-1.5 text-center text-xs font-extrabold text-ink">
-            {product.stock === 1 ? "¡Última unidad!" : `¡Últimas ${product.stock} unidades!`}
-          </span>
-        )}
+        <div className="absolute inset-x-0 bottom-0 flex flex-col items-start">
+          {product.illustrativePhoto && (
+            <span className="m-2 rounded-full bg-white/90 px-2 py-0.5 text-[11px] font-bold text-gray-600 shadow-sm">Foto ilustrativa</span>
+          )}
+          {outOfStock && (
+            <span className="w-full bg-ink/80 py-1.5 text-center text-xs font-extrabold uppercase tracking-wider text-white">Sin stock</span>
+          )}
+          {left !== null && (
+            <span className="w-full bg-mango-300/95 py-1.5 text-center text-xs font-extrabold text-ink">
+              {left === 1 ? "¡Última unidad!" : `¡Últimas ${left} unidades!`}
+            </span>
+          )}
+        </div>
       </Link>
 
       <div className="flex flex-1 flex-col p-4 pt-3">
@@ -86,7 +100,8 @@ export function ProductCard({ product, eager = false }: { product: Product; eage
             {getCategoryName(product.category)}
           </span>
         )}
-        <h3 className="mt-1 line-clamp-2 min-h-10 text-sm font-bold leading-snug">
+        {/* El nombre va completo: el tamaño está al final, y es lo que distingue a dos productos con la misma foto. */}
+        <h3 className="mt-1 min-h-10 text-sm font-bold leading-snug">
           <Link href={href} className="hover:text-brand-700">
             {product.name}
           </Link>
@@ -117,7 +132,7 @@ export function ProductCard({ product, eager = false }: { product: Product; eage
             van uno arriba del otro). Sin compras: un botón para consultar por WhatsApp. */}
         {store.onlineShop ? (
           <div className="mt-auto flex flex-col gap-2 pt-4 @min-[15rem]:flex-row @min-[15rem]:items-center">
-            {!outOfStock && <QuantityStepper value={qty} onChange={setQty} max={product.stock} />}
+            {!outOfStock && <QuantityStepper value={qty} onChange={setQty} max={maxQuantity(product)} />}
             <button
               type="button"
               onClick={handleAdd}

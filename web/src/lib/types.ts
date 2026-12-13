@@ -1,9 +1,11 @@
-export type Species = "perros" | "gatos";
+/** Las secciones por mascota. Cada una es también la dirección de su página (/perros, /otras-mascotas). */
+export type Species = "perros" | "gatos" | "otras-mascotas";
 
 export type Category = {
   slug: string;
   name: string;
-  description: string;
+  /** El texto del encabezado de su página. Uno por sección cuando no tienen los mismos productos. */
+  description: string | Partial<Record<Species, string>>;
   species: Species[];
   image: Partial<Record<Species, string>>;
   /** Qué parte de la foto se ve en el encabezado ancho (CSS object-position). Por defecto, el centro. */
@@ -24,17 +26,21 @@ export type Product = {
   name: string;
   /** Slug de la marca. Vacío para productos sin marca. */
   brand?: string;
-  species: Species;
+  /** Para qué mascotas es. Casi siempre una; las camas y colchonetas, por ejemplo, son para perros y gatos. */
+  species: Species[];
   category: string;
   /** Peso en kg, para mostrar el precio por kilo. */
   weightKg?: number;
   price: number;
   /** Precio anterior (si está en promoción). */
   listPrice?: number;
-  stock: number;
+  /** Unidades disponibles. Sin dato (vacío en la planilla), el producto está disponible y no se dice cuántas quedan. */
+  stock?: number;
   image: string;
   /** Quién sacó la foto, cuando hay que darle crédito (fotos provisorias). */
   imageCredit?: string;
+  /** La foto muestra algo parecido, no este producto: la página lo aclara con "Foto ilustrativa". */
+  illustrativePhoto?: boolean;
   /** Texto de la ficha. Puede estar vacío. */
   description: string;
   bestSeller?: boolean;
@@ -77,14 +83,16 @@ export type StoreSettings = {
   /** number: formato internacional sin "+" ni espacios (ej: 5491123456789). */
   whatsapp: { number: string; defaultMessage: string };
   contact: {
-    email: string;
+    /** null mientras falte el del local: no se muestra, y los formularios van solo por WhatsApp. */
+    email: string | null;
     phone: string;
     address: string;
     /** Lo que se busca en Google Maps con el botón "Cómo llegar". */
     mapsQuery: string;
     hours: string[];
     instagram: string;
-    facebook: string;
+    /** null mientras falte el del local: no se muestra el ícono. */
+    facebook: string | null;
   };
   /** freeFrom: monto desde el que el envío es gratis, o null si no hay envío gratis. */
   shipping: { freeFrom: number | null; zone: string };

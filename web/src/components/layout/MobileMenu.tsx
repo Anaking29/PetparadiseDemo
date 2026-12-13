@@ -5,7 +5,9 @@ import { useEffect, useRef, useState } from "react";
 import { ChevronDown, Menu, MessageCircle, Sparkles, Tag, User, X } from "lucide-react";
 import { CategoryIcon, WhatsAppIcon } from "@/components/icons";
 import { cn } from "@/lib/format";
-import type { NavData } from "@/lib/nav";
+import type { NavData, NavLink } from "@/lib/nav";
+import { allSpecies, speciesLabels } from "@/lib/species";
+import type { Species } from "@/lib/types";
 import { whatsappLink } from "@/lib/whatsapp";
 import { Logo } from "./Logo";
 import { useStore } from "./StoreProvider";
@@ -13,7 +15,7 @@ import { useStore } from "./StoreProvider";
 export function MobileMenu({ nav }: { nav: NavData }) {
   const store = useStore();
   const [open, setOpen] = useState(false);
-  const [section, setSection] = useState<keyof NavData | null>(null);
+  const [section, setSection] = useState<Species | "marcas" | null>(null);
   const close = () => setOpen(false);
   const closeButton = useRef<HTMLButtonElement>(null);
 
@@ -34,10 +36,12 @@ export function MobileMenu({ nav }: { nav: NavData }) {
     };
   }, [open]);
 
-  const sections: { key: keyof NavData; label: string; all: string }[] = [
-    { key: "perros", label: "Perros", all: "/perros" },
-    { key: "gatos", label: "Gatos", all: "/gatos" },
-    { key: "marcas", label: "Marcas", all: "/marcas" },
+  // Las mascotas que tienen productos y las marcas (en el menú, las que tienen más productos).
+  const sections: { key: Species | "marcas"; label: string; all: string; items: NavLink[] }[] = [
+    ...allSpecies
+      .filter((key) => nav.species[key].length > 0)
+      .map((key) => ({ key, label: speciesLabels[key], all: `/${key}`, items: nav.species[key] })),
+    { key: "marcas", label: "Marcas", all: "/marcas", items: nav.brands },
   ];
 
   return (
@@ -75,16 +79,18 @@ export function MobileMenu({ nav }: { nav: NavData }) {
           </div>
 
           <nav className="flex-1 overflow-y-auto p-3" aria-label="Menú móvil">
-            <Link
-              href="/promociones"
-              onClick={close}
-              className="flex items-center gap-3 rounded-2xl bg-coral-100 px-4 py-3 font-extrabold text-coral-600"
-            >
-              <Tag className="size-5" aria-hidden="true" /> Promociones
-            </Link>
+            {nav.promos && (
+              <Link
+                href="/promociones"
+                onClick={close}
+                className="mb-2 flex items-center gap-3 rounded-2xl bg-coral-100 px-4 py-3 font-extrabold text-coral-600"
+              >
+                <Tag className="size-5" aria-hidden="true" /> Promociones
+              </Link>
+            )}
 
-            <ul className="mt-2 divide-y divide-black/5">
-              {sections.map(({ key, label, all }) => {
+            <ul className="divide-y divide-black/5">
+              {sections.map(({ key, label, all, items }) => {
                 const expanded = section === key;
                 return (
                   <li key={key}>
@@ -99,7 +105,7 @@ export function MobileMenu({ nav }: { nav: NavData }) {
                     </button>
                     {expanded && (
                       <ul className="grid gap-1 pb-3">
-                        {nav[key].map((item) => (
+                        {items.map((item) => (
                           <li key={item.href}>
                             <Link
                               href={item.href}

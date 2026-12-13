@@ -1,7 +1,7 @@
 """Deja las fotos de productos listas para la página: sin fondo, con la luz pareja y todas iguales.
 
 Para cada foto: saca el fondo (con el modelo isnet-general-use), corrige un poco el balance de
-blancos, el contraste y la luz, y la pone en un cuadrado de 1200 x 1200 con el producto centrado,
+blancos, el contraste y la luz, y la pone en un cuadrado de 900 x 900 con el producto centrado,
 el mismo margen en todas y una sombra suave abajo. Se guarda como .webp con fondo transparente.
 
 Las originales van en la carpeta web/fotos-originales, con el código del producto como nombre (por
@@ -40,7 +40,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageOps
 WEB = Path(__file__).resolve().parent.parent
 MODELO = Path.home() / "PetParadise-herramientas" / "recorte-de-fotos" / "modelos" / "isnet-general-use.onnx"
 EXTENSIONES = {".jpg", ".jpeg", ".png", ".webp"}
-LADO = 1200  # Tamaño de la foto final, en píxeles.
+LADO = 900  # Tamaño de la foto final, en píxeles. La página la muestra tal cual, así que tiene que ser liviana.
 MAXIMO = 2000  # Las originales más grandes se achican a este tamaño antes de procesarlas.
 OCUPA = 0.84  # Cuánto del cuadrado ocupa el producto, por su lado más largo.
 CELDA = 300  # Tamaño de cada foto en la imagen de antes y después.
@@ -275,7 +275,7 @@ def main() -> int:
                     sesion = cargar_modelo(opciones.modelo)
                 alfa = limpiar(mascara(sesion, foto))
             lista = armar(foto, alfa)
-            lista.save(destino, "WEBP", quality=86, method=6)
+            lista.save(destino, "WEBP", quality=82, method=6)
         except Exception as error:  # Una foto que falla no frena a las demás.
             print(f"  {original.name}: no se pudo ({error}).")
             errores += 1

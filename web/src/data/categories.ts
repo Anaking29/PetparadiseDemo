@@ -36,15 +36,48 @@ export const categories: Category[] = [
   {
     slug: "accesorios",
     name: "Accesorios",
-    description: "Correas, arneses, camas, rascadores y más.",
+    description: {
+      perros: "Correas, arneses, camas y más.",
+      gatos: "Camas, colchonetas y más.",
+    },
     species: ["perros", "gatos"],
     image: { perros: photos.catDogAccessories, gatos: photos.catCatAccessories },
   },
   {
     slug: "sanitarios",
     name: "Piedras sanitarias",
-    description: "Piedras, bandejas y todo para la higiene de tu gato.",
+    description: "Piedras de varias marcas y tamaños para la higiene de tu gato.",
     species: ["gatos"],
     image: { gatos: photos.catLitter },
+  },
+  // Las que no tienen foto propia usan la de su sección (SpeciesPage).
+  {
+    slug: "antiparasitarios",
+    name: "Antiparasitarios",
+    description: "Para protegerlo de pulgas, garrapatas y otros parásitos.",
+    species: ["perros", "gatos"],
+    image: {},
+  },
+  // Otras mascotas: una categoría por animal.
+  {
+    slug: "aves",
+    name: "Aves",
+    description: "Alpiste, mijo, girasol y mezclas de semillas para canarios y cardenales.",
+    species: ["otras-mascotas"],
+    image: {},
+  },
+  {
+    slug: "conejos-y-roedores",
+    name: "Conejos y roedores",
+    description: "Alimento para conejos, y viruta y pellets de madera para la jaula.",
+    species: ["otras-mascotas"],
+    image: {},
+  },
+  {
+    slug: "granja",
+    name: "Animales de granja",
+    description: "Alimento para gallinas y otros animales de granja.",
+    species: ["otras-mascotas"],
+    image: {},
   },
 ];

@@ -1,4 +1,4 @@
-import { Bed, Bone, Package, Soup, Sparkles, Volleyball } from "lucide-react";
+import { Bed, Bird, Bone, Egg, Package, Rabbit, ShieldPlus, Soup, Sparkles, Volleyball } from "lucide-react";
 import type { SVGProps } from "react";
 
 type IconProps = SVGProps<SVGSVGElement>;
@@ -36,6 +36,10 @@ const categoryIcons = {
   juguetes: Volleyball,
   accesorios: Bed,
   sanitarios: Sparkles,
+  antiparasitarios: ShieldPlus,
+  aves: Bird,
+  "conejos-y-roedores": Rabbit,
+  granja: Egg,
 } as const;
 
 export function CategoryIcon({ slug, className }: { slug: string; className?: string }) {

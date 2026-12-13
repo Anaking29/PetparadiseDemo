@@ -3,7 +3,7 @@ import { SpeciesPage } from "@/components/catalog/SpeciesPage";
 
 export const metadata: Metadata = {
   title: "Gatos",
-  description: "Alimento balanceado, snacks, piedras sanitarias y accesorios para gatos.",
+  description: "Alimento balanceado, piedras sanitarias y accesorios para gatos.",
 };
 
 export default function GatosPage() {

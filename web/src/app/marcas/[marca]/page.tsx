@@ -35,7 +35,12 @@ export default async function MarcaPage({ params }: PageProps<"/marcas/[marca]">
         </div>
       </section>
       <section className="container-page mt-8">
-        <ProductBrowser products={products} showBrandFilter={false} showSpeciesFilter />
+        <ProductBrowser
+          products={products}
+          showBrandFilter={false}
+          showSpeciesFilter
+          emptyText={`Por ahora no tenemos productos de ${brand.name} en la página. Consultanos por WhatsApp.`}
+        />
       </section>
     </>
   );

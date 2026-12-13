@@ -11,6 +11,12 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "images.openpetfoodfacts.org", pathname: "/images/products/**" },
     ],
   },
+  // Las fotos de productos se sirven directo de public/productos (ver ProductPhoto). El navegador las guarda
+  // una hora, así no las vuelve a pedir en cada página. En la compu no: una foto cambiada se ve al recargar.
+  async headers() {
+    if (process.env.NODE_ENV !== "production") return [];
+    return [{ source: "/productos/:foto*", headers: [{ key: "Cache-Control", value: "public, max-age=3600" }] }];
+  },
   turbopack: {
     rules: {
       "*.css": {

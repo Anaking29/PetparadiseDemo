@@ -19,6 +19,7 @@ export const bannerPhotos = {
     position: "60% 30%",
   },
   local: { label: "Local", image: unsplash("photo-1780859037342-45befe40367a", 1800, 1100), position: "70% center" },
+  "otras mascotas": { label: "Otras mascotas", image: photos.otherPetsHero, position: "60% 35%" },
 } satisfies Record<string, BannerPhoto>;
 
 export type BannerPhotoName = keyof typeof bannerPhotos;
@@ -59,7 +60,7 @@ const defaultBanners: Banner[] = [
     ...bannerPhoto("gatos"),
     eyebrow: "Mundo gato",
     title: "Mimos para tu gato",
-    text: "Alimentos, snacks, piedras sanitarias y rascadores, con envío a domicilio.",
+    text: "Alimentos, piedras sanitarias, camas y colchonetas, con envío a domicilio.",
     cta: { label: "Comprar para gatos", href: "/gatos" },
   },
   pointsBanner,

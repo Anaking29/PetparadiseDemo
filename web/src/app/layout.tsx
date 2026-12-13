@@ -20,8 +20,8 @@ export async function generateMetadata(): Promise<Metadata> {
       template: `%s | ${store.name}`,
     },
     description: store.onlineShop
-      ? "Alimentos, snacks, juguetes y accesorios para perros y gatos. Envíos a domicilio, retiro en el local y tienda de puntos."
-      : "Alimentos, snacks, juguetes y accesorios para perros y gatos. Mirá precios y promos, y consultanos por WhatsApp.",
+      ? "Alimentos, snacks y accesorios para perros, gatos y otras mascotas. Envíos a domicilio, retiro en el local y tienda de puntos."
+      : "Alimentos, snacks y accesorios para perros, gatos y otras mascotas. Mirá los precios y consultanos por WhatsApp.",
   };
 }
 

@@ -21,7 +21,10 @@ export function ContactForm() {
   const [sentUrl, setSentUrl] = useState<string | null>(null);
 
   const text = [`¡Hola ${store.name}! Soy ${name.trim()}.`, `Motivo: ${topic}`, "", message.trim()].join("\n");
-  const mailto = `mailto:${store.contact.email}?subject=${encodeURIComponent(topic)}&body=${encodeURIComponent(text)}`;
+  // Sin el email del local, la consulta va solo por WhatsApp.
+  const mailto =
+    store.contact.email &&
+    `mailto:${store.contact.email}?subject=${encodeURIComponent(topic)}&body=${encodeURIComponent(text)}`;
 
   return (
     <form
@@ -71,7 +74,7 @@ export function ContactForm() {
         rows={5}
         value={message}
         onChange={(event) => setMessage(event.target.value)}
-        placeholder="Por ejemplo: ¿tienen Dogui Adulto 15 kg? ¿Hacen envíos a mi barrio?"
+        placeholder="Por ejemplo: ¿tienen Dogui Adultos 21 kg? ¿Hacen envíos a mi barrio?"
         className={`${fieldClass} resize-y`}
       />
 
@@ -82,9 +85,11 @@ export function ContactForm() {
         >
           <WhatsAppIcon className="size-5" /> Enviar por WhatsApp
         </button>
-        <a href={mailto} className="flex items-center gap-2 rounded-2xl px-4 py-3.5 font-bold text-brand-700 transition hover:bg-brand-50">
-          <Mail className="size-5" aria-hidden="true" /> Prefiero mandar un email
-        </a>
+        {mailto && (
+          <a href={mailto} className="flex items-center gap-2 rounded-2xl px-4 py-3.5 font-bold text-brand-700 transition hover:bg-brand-50">
+            <Mail className="size-5" aria-hidden="true" /> Prefiero mandar un email
+          </a>
+        )}
       </div>
 
       {sentUrl && (

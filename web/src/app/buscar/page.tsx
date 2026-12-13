@@ -2,9 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Search } from "lucide-react";
-import { ProductGrid } from "@/components/product/ProductGrid";
+import { ProductBrowser } from "@/components/product/ProductBrowser";
 import { Breadcrumbs } from "@/components/ui/Section";
 import { searchProducts } from "@/lib/catalog";
+import { allSpecies, speciesLabels } from "@/lib/species";
 
 export const metadata: Metadata = { title: "Buscar" };
 
@@ -35,14 +36,10 @@ async function Results({ searchParams }: Pick<PageProps<"/buscar">, "searchParam
           "¿Qué estás buscando?"
         )}
       </h1>
-      {query && (
-        <p className="mt-1 text-gray-600">
-          {results.length} {results.length === 1 ? "producto encontrado" : "productos encontrados"}
-        </p>
-      )}
       <div className="mt-8">
         {results.length > 0 ? (
-          <ProductGrid products={results} />
+          // key: con otra búsqueda, los filtros empiezan de cero.
+          <ProductBrowser key={query} products={results} showSpeciesFilter />
         ) : (
           <div className="flex flex-col items-center gap-3 rounded-3xl bg-white px-6 py-16 text-center ring-1 ring-black/5">
             <Search className="size-10 text-brand-300" aria-hidden="true" />
@@ -51,12 +48,15 @@ async function Results({ searchParams }: Pick<PageProps<"/buscar">, "searchParam
             </p>
             <p className="text-gray-600">Probá con otras palabras, por ejemplo “gato”, “snacks” o “Pedigree”.</p>
             <div className="mt-2 flex flex-wrap justify-center gap-2">
-              <Link href="/perros" className="rounded-xl bg-brand-600 px-5 py-2.5 font-extrabold text-white hover:bg-brand-700">
-                Ver perros
-              </Link>
-              <Link href="/gatos" className="rounded-xl bg-brand-600 px-5 py-2.5 font-extrabold text-white hover:bg-brand-700">
-                Ver gatos
-              </Link>
+              {allSpecies.map((species) => (
+                <Link
+                  key={species}
+                  href={`/${species}`}
+                  className="rounded-xl bg-brand-600 px-5 py-2.5 font-extrabold text-white hover:bg-brand-700"
+                >
+                  Ver {speciesLabels[species].toLowerCase()}
+                </Link>
+              ))}
             </div>
           </div>
         )}

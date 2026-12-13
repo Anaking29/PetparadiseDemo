@@ -9,8 +9,16 @@ import { useStore } from "@/components/layout/StoreProvider";
 import { photos } from "@/data/images";
 import { cn } from "@/lib/format";
 import type { NavData, NavLink } from "@/lib/nav";
+import { allSpecies, speciesLabels } from "@/lib/species";
+import type { Species } from "@/lib/types";
 
-type MenuKey = "perros" | "gatos" | "marcas";
+type MenuKey = Species | "marcas";
+
+const menuPhotos: Record<Species, string> = {
+  perros: photos.menuDog,
+  gatos: photos.menuCat,
+  "otras-mascotas": photos.menuOtherPets,
+};
 
 export function DesktopNav({ nav }: { nav: NavData }) {
   const store = useStore();
@@ -28,18 +36,22 @@ export function DesktopNav({ nav }: { nav: NavData }) {
 
   return (
     <nav aria-label="Principal" className="hidden border-t border-white/15 md:block">
-      <ul className="container-page flex items-center justify-center gap-1 lg:gap-3">
-        <li>
-          <Link href="/promociones" className={topLinkClass}>
-            <Tag className="size-4 text-mango-300" aria-hidden="true" />
-            Promociones
-          </Link>
-        </li>
-        {(["perros", "gatos"] as const).map((key) => (
-          <MenuItem key={key} id={key} label={key === "perros" ? "Perros" : "Gatos"} href={`/${key}`} open={open} setOpen={setOpen}>
+      {/* relative: los desplegables se centran bajo la barra entera, no bajo cada ítem, para que en
+          tablet no se salgan de la pantalla. flex-wrap: si no entran todos los ítems, pasan a otra fila. */}
+      <ul className="container-page relative flex flex-wrap items-center justify-center gap-x-1 lg:gap-x-3">
+        {nav.promos && (
+          <li>
+            <Link href="/promociones" className={topLinkClass}>
+              <Tag className="size-4 text-mango-300" aria-hidden="true" />
+              Promociones
+            </Link>
+          </li>
+        )}
+        {allSpecies.filter((key) => nav.species[key].length > 0).map((key) => (
+          <MenuItem key={key} id={key} label={speciesLabels[key]} href={`/${key}`} open={open} setOpen={setOpen}>
             <div className="grid w-[600px] grid-cols-[1fr_210px] gap-4">
               <ul className="grid grid-cols-2 content-start gap-1">
-                {nav[key].map((item) => (
+                {nav.species[key].map((item) => (
                   <li key={item.href}>
                     <CategoryLink item={item} onNavigate={close} />
                   </li>
@@ -51,14 +63,14 @@ export function DesktopNav({ nav }: { nav: NavData }) {
                 className="group/img relative block min-h-56 overflow-hidden rounded-2xl"
               >
                 <Image
-                  src={key === "perros" ? photos.menuDog : photos.menuCat}
+                  src={menuPhotos[key]}
                   alt=""
                   fill
                   sizes="210px"
                   className="object-cover transition duration-500 group-hover/img:scale-105"
                 />
                 <span className="absolute inset-x-0 bottom-0 bg-linear-to-t from-brand-950/90 to-transparent p-4 pt-10 font-display text-lg font-semibold text-white">
-                  Ver todo para {key} →
+                  Ver todo para {speciesLabels[key].toLowerCase()} →
                 </span>
               </Link>
             </div>
@@ -67,7 +79,7 @@ export function DesktopNav({ nav }: { nav: NavData }) {
         <MenuItem id="marcas" label="Marcas" href="/marcas" open={open} setOpen={setOpen}>
           <div className="w-[460px]">
             <ul className="grid grid-cols-3 gap-1">
-              {nav.marcas.map((brand) => (
+              {nav.brands.map((brand) => (
                 <li key={brand.href}>
                   <Link
                     href={brand.href}
@@ -107,7 +119,7 @@ export function DesktopNav({ nav }: { nav: NavData }) {
 }
 
 const topLinkClass =
-  "flex items-center gap-1.5 rounded-full px-4 py-3 font-extrabold transition hover:text-mango-200 focus-visible:outline-2 focus-visible:outline-mango-300";
+  "flex items-center gap-1.5 whitespace-nowrap rounded-full px-4 py-3 font-extrabold transition hover:text-mango-200 focus-visible:outline-2 focus-visible:outline-mango-300";
 
 function MenuItem({
   id,
@@ -126,7 +138,7 @@ function MenuItem({
 }) {
   const isOpen = open === id;
   return (
-    <li className="relative" onMouseEnter={() => setOpen(id)} onMouseLeave={() => setOpen(null)}>
+    <li onMouseEnter={() => setOpen(id)} onMouseLeave={() => setOpen(null)}>
       <div className="flex items-center">
         <Link href={href} className={cn(topLinkClass, "pr-1")} onClick={() => setOpen(null)}>
           {label}

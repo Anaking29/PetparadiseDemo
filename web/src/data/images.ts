@@ -17,6 +17,11 @@ export const photos = {
   catTile: unsplash("photo-1782091767003-531e678d7a72", 1000, 1000),
   menuDog: unsplash("photo-1561037404-61cd46aa615b", 600, 760),
   menuCat: unsplash("photo-1597838816882-4435b1977fbe", 600, 760),
+  // Otras mascotas: un conejo blanco (la misma foto, recortada para cada lugar). En la foto grande va
+  // espejada (flip=h), así el conejo queda a la derecha y el título no lo tapa.
+  otherPetsHero: `${unsplash("photo-1591561582301-7ce6588cc286", 1800, 1100)}&flip=h`,
+  otherPetsTile: unsplash("photo-1591561582301-7ce6588cc286", 1000, 1000, { x: 0.42, y: 0.6 }),
+  menuOtherPets: unsplash("photo-1591561582301-7ce6588cc286", 600, 760, { x: 0.42, y: 0.6 }),
 
   dogAndCat: unsplash("photo-1450778869180-41d0601e046e", 1400, 1000),
   shopWindow: unsplash("photo-1780859037342-45befe40367a", 1400, 1000),

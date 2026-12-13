@@ -4,6 +4,7 @@
 import { brands } from "@/data/brands";
 import { categories } from "@/data/categories";
 import { normalizeText } from "./format";
+import { allSpecies, speciesLabels } from "./species";
 import type { Product, Species } from "./types";
 
 export type CellValue = string | number | boolean | Date | null;
@@ -25,6 +26,8 @@ export const PHOTO_HOSTS: Record<string, string> = {
   "images.openpetfoodfacts.org": "Open Pet Food Facts (CC BY-SA)",
 };
 const PHOTO_EXTENSIONS = ["jpg", "jpeg", "png", "webp", "avif"];
+// Las fotos que no son del producto sino de algo parecido llevan esto en el nombre (PER-0372.ilustrativa.webp).
+const ILLUSTRATIVE = ".ilustrativa";
 
 type Field =
   | "sku"
@@ -62,6 +65,10 @@ const COLUMN_TITLES: Record<Field, string[]> = {
 const SPECIES_NAMES: Record<Species, string[]> = {
   perros: ["perro", "perros", "canino", "caninos"],
   gatos: ["gato", "gatos", "felino", "felinos"],
+  "otras-mascotas": [
+    "otras mascotas", "otra mascota", "otras", "otros", "otro", "otra",
+    "aves", "ave", "pajaros", "pajaro", "conejo", "conejos", "roedor", "roedores", "granja",
+  ],
 };
 
 const CATEGORY_NAMES: Record<string, string[]> = {
@@ -71,6 +78,10 @@ const CATEGORY_NAMES: Record<string, string[]> = {
   juguetes: ["juguete"],
   accesorios: ["accesorio", "cama", "camas", "correas", "collares", "comederos", "rascadores"],
   sanitarios: ["piedras", "sanitario", "arena", "higiene", "bandejas"],
+  antiparasitarios: ["antiparasitario", "pipeta", "pipetas", "antipulgas", "farmacia"],
+  aves: ["ave", "pajaros", "pajaro"],
+  "conejos-y-roedores": ["conejos", "conejo", "roedores", "roedor"],
+  granja: ["granja", "gallinas"],
 };
 
 const YES = ["si", "s", "x", "1", "true", "verdadero"];
@@ -119,18 +130,29 @@ export function parseYesNo(value: CellValue | undefined): boolean | null {
   return null;
 }
 
-function parseSpecies(value: CellValue | undefined): Species | null {
+/** "Perro", "Gato", "Otras mascotas" o varias juntas: "Perro y gato", "Perro, Gato". */
+function parseSpecies(value: CellValue | undefined): Species[] | null {
   const raw = clean(text(value));
-  const match = (Object.keys(SPECIES_NAMES) as Species[]).find((species) => SPECIES_NAMES[species].includes(raw));
-  return match ?? null;
+  const names = Object.keys(SPECIES_NAMES) as Species[];
+  const whole = names.find((species) => SPECIES_NAMES[species].includes(raw));
+  if (whole) return [whole];
+  const parts = raw.split(/\s+y\s+|\s*[,/+]\s*/).filter(Boolean);
+  const found = parts.map((part) => names.find((species) => SPECIES_NAMES[species].includes(part)));
+  if (parts.length === 0 || found.some((species) => species === undefined)) return null;
+  return allSpecies.filter((species) => found.includes(species));
 }
 
-function parseCategory(value: CellValue | undefined, species: Species) {
+/** La categoría tiene que existir para todas las mascotas del producto. */
+function parseCategory(value: CellValue | undefined, species: Species[]) {
   const raw = clean(text(value));
   const category = categories.find(
     (c) => c.slug === raw || clean(c.name) === raw || (CATEGORY_NAMES[c.slug] ?? []).includes(raw),
   );
-  return category && category.species.includes(species) ? category : null;
+  return category && species.every((s) => category.species.includes(s)) ? category : null;
+}
+
+function speciesText(species: Species[]) {
+  return species.map((s) => speciesLabels[s].toLowerCase()).join(" y ");
 }
 
 export function slugify(value: string) {
@@ -139,10 +161,15 @@ export function slugify(value: string) {
     .replace(/^-+|-+$/g, "");
 }
 
-type Photo = { src: string; credit?: string; problem?: string };
+type Photo = { src: string; credit?: string; illustrative?: boolean; problem?: string };
 
-function findPhoto(value: string, sku: string, photoFiles: string[]): Photo {
-  const byName = (name: string) => photoFiles.find((file) => file.toLowerCase() === name.toLowerCase());
+/** photoFiles: las fotos de la carpeta, buscadas por su nombre en minúscula. */
+function findPhoto(value: string, sku: string, photoFiles: Map<string, string>): Photo {
+  const byName = (name: string) => photoFiles.get(name.toLowerCase());
+  const fromFile = (file: string): Photo => ({
+    src: `/productos/${encodeURIComponent(file)}`,
+    illustrative: file.toLowerCase().includes(`${ILLUSTRATIVE}.`),
+  });
 
   if (/^https?:\/\//i.test(value)) {
     try {
@@ -156,13 +183,13 @@ function findPhoto(value: string, sku: string, photoFiles: string[]): Photo {
 
   if (value) {
     const file = byName(value);
-    return file
-      ? { src: `/productos/${encodeURIComponent(file)}` }
-      : { src: PLACEHOLDER_PHOTO, problem: `no encuentro la foto "${value}" en la carpeta de fotos` };
+    return file ? fromFile(file) : { src: PLACEHOLDER_PHOTO, problem: `no encuentro la foto "${value}" en la carpeta de fotos` };
   }
 
-  const file = PHOTO_EXTENSIONS.map((extension) => byName(`${sku}.${extension}`)).find(Boolean);
-  return { src: file ? `/productos/${encodeURIComponent(file)}` : PLACEHOLDER_PHOTO };
+  // La foto del producto le gana a la ilustrativa: al agregarla, la otra deja de usarse sola.
+  const names = [sku, `${sku}${ILLUSTRATIVE}`].flatMap((name) => PHOTO_EXTENSIONS.map((extension) => `${name}.${extension}`));
+  const file = names.map(byName).find(Boolean);
+  return file ? fromFile(file) : { src: PLACEHOLDER_PHOTO };
 }
 
 export function isBlankRow(row: SheetRow) {
@@ -211,6 +238,7 @@ export function parseCatalogRows(rows: SheetRow[], options: { photoFiles: string
   }
 
   const { headerIndex, columns } = found;
+  const photoFiles = new Map(options.photoFiles.map((file) => [file.toLowerCase(), file]));
   const products: Product[] = [];
   const warnings: string[] = [];
   const skus = new Set<string>();
@@ -239,12 +267,18 @@ export function parseCatalogRows(rows: SheetRow[], options: { photoFiles: string
     if (!name) return skip("falta el nombre");
 
     const species = parseSpecies(get("species"));
-    if (!species) return skip(`el animal tiene que ser Perro o Gato (dice "${text(get("species"))}")`);
+    if (!species) {
+      return skip(`el animal tiene que ser Perro, Gato, Perro y gato u Otras mascotas (dice "${text(get("species"))}")`);
+    }
 
     const category = parseCategory(get("category"), species);
     if (!category) {
-      const options = categories.filter((c) => c.species.includes(species)).map((c) => c.name).join(", ");
-      return skip(`la categoría "${text(get("category"))}" no existe para ${species}. Puede ser: ${options}`);
+      const options = categories.filter((c) => species.every((s) => c.species.includes(s))).map((c) => c.name);
+      // Por ejemplo "Perro y aves": ninguna categoría es de las dos secciones.
+      if (options.length === 0) return skip(`ninguna categoría es a la vez para ${speciesText(species)}: elegí un solo animal`);
+      return skip(
+        `la categoría "${text(get("category"))}" no existe para ${speciesText(species)}. Puede ser: ${options.join(", ")}`,
+      );
     }
 
     const price = parseAmount(get("price"));
@@ -256,11 +290,8 @@ export function parseCatalogRows(rows: SheetRow[], options: { photoFiles: string
       listPrice = undefined;
     }
 
-    let stock = parseAmount(get("stock"));
-    if (stock === null) {
-      note("falta el stock, así que aparece sin stock");
-      stock = 0;
-    }
+    // Sin stock en la planilla, el producto se muestra disponible, sin decir cuántas unidades hay.
+    const stock = parseAmount(get("stock"));
 
     const weightCell = get("weight");
     const weight = parseWeight(weightCell);
@@ -270,7 +301,7 @@ export function parseCatalogRows(rows: SheetRow[], options: { photoFiles: string
     const brand = brandName ? brands.find((b) => clean(b.name) === clean(brandName) || b.slug === clean(brandName)) : undefined;
     if (brandName && !brand) note(`la marca "${brandName}" todavía no está en la página, así que se publica sin marca`);
 
-    const photo = findPhoto(text(get("image")), sku, options.photoFiles);
+    const photo = findPhoto(text(get("image")), sku, photoFiles);
     if (photo.problem) note(photo.problem);
     if (photo.src === PLACEHOLDER_PHOTO) withoutPhoto++;
 
@@ -289,9 +320,10 @@ export function parseCatalogRows(rows: SheetRow[], options: { photoFiles: string
       weightKg: weight ?? undefined,
       price: Math.round(price),
       listPrice: listPrice === undefined ? undefined : Math.round(listPrice),
-      stock: Math.max(0, Math.floor(stock)),
+      stock: stock === null ? undefined : Math.max(0, Math.floor(stock)),
       image: photo.src,
       imageCredit: photo.credit,
+      illustrativePhoto: photo.illustrative || undefined,
       description: text(get("description")),
       bestSeller: parseYesNo(get("bestSeller")) === true,
     });

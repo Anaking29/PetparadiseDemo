@@ -13,11 +13,18 @@ type Via = "whatsapp" | "email";
 
 export function RevocationForm() {
   const store = useStore();
+  // Sin el email del local, la solicitud va solo por WhatsApp.
+  const storeEmail = store.contact.email;
   const [sent, setSent] = useState<{ via: Via; url: string } | null>(null);
 
   if (sent) {
     return (
-      <div role="status" className="rounded-3xl bg-white p-8 text-center shadow-sm ring-1 ring-black/5">
+      <div
+        // Reemplaza al formulario, que es mucho más largo: sin esto, en el celular el aviso queda fuera de la vista.
+        ref={(notice) => notice?.scrollIntoView({ block: "center" })}
+        role="status"
+        className="rounded-3xl bg-white p-8 text-center shadow-sm ring-1 ring-black/5"
+      >
         <CircleCheck className="mx-auto size-14 text-brand-600" aria-hidden="true" />
         <h2 className="mt-4 text-2xl font-semibold">¡Ya casi está!</h2>
         <p className="mx-auto mt-2 max-w-md text-gray-600">
@@ -47,7 +54,7 @@ export function RevocationForm() {
         event.preventDefault();
         const data = new FormData(event.currentTarget);
         const submitter = (event.nativeEvent as SubmitEvent).submitter;
-        const via: Via = submitter instanceof HTMLButtonElement && submitter.value === "email" ? "email" : "whatsapp";
+        const byEmail = submitter instanceof HTMLButtonElement && submitter.value === "email";
         const field = (key: string) => String(data.get(key) ?? "").trim();
         const text = [
           "Solicitud de arrepentimiento de compra (Botón de arrepentimiento)",
@@ -61,14 +68,14 @@ export function RevocationForm() {
           .filter(Boolean)
           .join("\n");
 
-        if (via === "email") {
-          const url = `mailto:${store.contact.email}?subject=${encodeURIComponent("Botón de arrepentimiento")}&body=${encodeURIComponent(text)}`;
+        if (byEmail && storeEmail) {
+          const url = `mailto:${storeEmail}?subject=${encodeURIComponent("Botón de arrepentimiento")}&body=${encodeURIComponent(text)}`;
           window.location.href = url;
-          setSent({ via, url });
+          setSent({ via: "email", url });
         } else {
           const url = whatsappLink(store.whatsapp, text);
           window.open(url, "_blank", "noopener,noreferrer");
-          setSent({ via, url });
+          setSent({ via: "whatsapp", url });
         }
       }}
       className="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-black/5 sm:p-8"
@@ -101,19 +108,16 @@ export function RevocationForm() {
         >
           <WhatsAppIcon className="size-5" /> Enviar por WhatsApp
         </button>
-        <button
-          type="submit"
-          value="email"
-          className="flex items-center gap-2 rounded-2xl bg-brand-50 px-6 py-3.5 font-extrabold text-brand-800 transition hover:bg-brand-100"
-        >
-          <Mail className="size-5" aria-hidden="true" /> Enviar por email
-        </button>
+        {storeEmail && (
+          <button
+            type="submit"
+            value="email"
+            className="flex items-center gap-2 rounded-2xl bg-brand-50 px-6 py-3.5 font-extrabold text-brand-800 transition hover:bg-brand-100"
+          >
+            <Mail className="size-5" aria-hidden="true" /> Enviar por email
+          </button>
+        )}
       </div>
-
-      <p className="mt-5 rounded-xl bg-mango-100 px-4 py-3 text-xs font-semibold text-mango-700">
-        Versión de prueba: en la versión final este formulario se envía directo desde la web y el código de arrepentimiento te
-        llega por email automáticamente.
-      </p>
     </form>
   );
 }

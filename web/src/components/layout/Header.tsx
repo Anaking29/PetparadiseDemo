@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Search } from "lucide-react";
 import { CartButton } from "@/components/cart/CartButton";
 import { getStore } from "@/lib/catalog";
-import { navData } from "@/lib/nav";
+import { getNavData } from "@/lib/nav";
 import { cn } from "@/lib/format";
 import { AccountButton } from "./AccountButton";
 import { DesktopNav } from "./DesktopNav";
@@ -11,7 +11,7 @@ import { Logo } from "./Logo";
 import { MobileMenu } from "./MobileMenu";
 
 export async function Header() {
-  const store = await getStore();
+  const [store, navData] = await Promise.all([getStore(), getNavData()]);
   return (
     <header className="sticky top-0 z-40 bg-brand-600 text-white shadow-lg shadow-brand-950/10">
       {/*
@@ -58,7 +58,7 @@ function SearchBar({ className }: { className?: string }) {
       <input
         name="q"
         type="search"
-        placeholder="Buscá alimentos, marcas, juguetes…"
+        placeholder="Buscá productos o marcas…"
         aria-label="Buscar productos"
         className="h-11 w-full rounded-full bg-white pl-12 pr-24 text-[15px] text-ink outline-none ring-3 ring-transparent transition placeholder:text-gray-400 focus:ring-mango-300"
       />

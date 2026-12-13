@@ -5,14 +5,14 @@ import { Check, ShoppingCart } from "lucide-react";
 import { QuantityStepper } from "@/components/ui/QuantityStepper";
 import { cart, cartDrawer } from "@/lib/cart";
 import { cn } from "@/lib/format";
+import { isOutOfStock, maxQuantity } from "@/lib/product";
 import type { Product } from "@/lib/types";
 
 export function AddToCart({ product }: { product: Product }) {
   const [qty, setQty] = useState(1);
   const [added, setAdded] = useState(false);
-  const outOfStock = product.stock <= 0;
 
-  if (outOfStock) {
+  if (isOutOfStock(product)) {
     return (
       <div className="rounded-2xl bg-gray-100 px-5 py-4 text-center font-extrabold text-gray-500">
         Sin stock por el momento
@@ -22,7 +22,7 @@ export function AddToCart({ product }: { product: Product }) {
 
   return (
     <div className="flex items-center gap-3">
-      <QuantityStepper value={qty} onChange={setQty} max={product.stock} />
+      <QuantityStepper value={qty} onChange={setQty} max={maxQuantity(product)} />
       <button
         type="button"
         onClick={() => {

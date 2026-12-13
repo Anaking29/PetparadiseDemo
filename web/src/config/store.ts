@@ -2,11 +2,11 @@ import type { StoreSettings } from "@/lib/types";
 
 // Datos del local de respaldo. Los que valen son los de la pestaña "Datos del local" de la planilla:
 // estos solo se usan para lo que la planilla no tenga (o tenga mal escrito). Los de contacto ya son los
-// del local (de su Instagram), salvo el email y el Facebook, que siguen siendo de ejemplo.
+// del local (de su Instagram).
 export const storeDefaults: StoreSettings = {
   name: "Pet Paradise",
-  /** Muestra la franja "Versión de prueba" arriba de todo. Apagar al publicar. */
-  demoMode: true,
+  /** Con true, muestra arriba de todo la franja "Versión de prueba · Los precios todavía no están confirmados". */
+  demoMode: false,
   /**
    * Por ahora la página es un catálogo, sin carrito ni cuentas. Para vender por la página se prende
    * desde la planilla: "Compras en la página: Sí" en la pestaña "Datos del local".
@@ -19,22 +19,24 @@ export const storeDefaults: StoreSettings = {
     defaultMessage: "¡Hola Pet Paradise! Quería hacer una consulta.",
   },
 
+  // Faltan el email y el Facebook del local: con null no se muestran. Al completarlos en la planilla, aparecen.
   contact: {
-    email: "hola@petparadise.com.ar", // de ejemplo
+    email: null,
     phone: "11 2399-3383",
     address: "Av. Mitre 1682, Avellaneda",
     mapsQuery: "Av. Mitre 1682, Avellaneda",
     hours: ["Lunes a sábados: 9 a 13 h y 17 a 20 h"],
     instagram: "https://instagram.com/petshop.paradise_",
-    facebook: "https://facebook.com/", // de ejemplo
+    facebook: null,
   },
 
+  // Sin envío gratis ni cuotas hasta que el local los confirme: son promesas a los clientes.
   shipping: {
-    freeFrom: 35000,
+    freeFrom: null,
     zone: "en zona de cobertura",
   },
 
-  installments: { count: 3 },
+  installments: null,
 
   points: {
     /** Cada cuántos pesos de compra se suma 1 punto. */
@@ -42,4 +44,10 @@ export const storeDefaults: StoreSettings = {
     /** Puntos de regalo al crear la cuenta. */
     welcomeBonus: 500,
   },
+};
+
+/** Los medios de pago que acepta el local: la lista va en el pie de página, y el resumen, en el inicio y en las fichas. */
+export const payments = {
+  list: ["Mercado Pago", "Tarjetas de crédito y débito", "Transferencia", "Efectivo en el local"],
+  summary: "Mercado Pago, tarjetas, transferencia o efectivo",
 };

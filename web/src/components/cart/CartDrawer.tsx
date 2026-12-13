@@ -1,10 +1,10 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { ShoppingBag, Sparkles, Trash, Truck, X } from "lucide-react";
 import { useStore } from "@/components/layout/StoreProvider";
+import { ProductPhoto } from "@/components/product/ProductPhoto";
 import { QuantityStepper } from "@/components/ui/QuantityStepper";
 import { cart, cartDrawer, cartSummary, useCartDrawerOpen, useCartItems } from "@/lib/cart";
 import { cn, formatARS, formatPoints } from "@/lib/format";
@@ -63,7 +63,7 @@ export function CartDrawer() {
               <ShoppingBag className="size-9" aria-hidden="true" />
             </span>
             <p className="font-display text-xl font-semibold">Tu carrito está vacío</p>
-            <p className="text-sm text-gray-500">Sumá alimentos, snacks o juguetes para tu mascota.</p>
+            <p className="text-sm text-gray-500">Sumá alimentos, snacks o accesorios para tu mascota.</p>
             <Link
               href="/promociones"
               onClick={cartDrawer.close}
@@ -83,7 +83,7 @@ export function CartDrawer() {
                     onClick={cartDrawer.close}
                     className="relative size-20 shrink-0 overflow-hidden rounded-xl bg-white ring-1 ring-black/5"
                   >
-                    <Image src={item.image} alt={item.name} fill sizes="80px" className="object-contain p-1.5" />
+                    <ProductPhoto src={item.image} alt={item.name} sizes="80px" className="object-contain p-1.5" />
                   </Link>
                   <div className="flex min-w-0 flex-1 flex-col">
                     {item.brandName && (

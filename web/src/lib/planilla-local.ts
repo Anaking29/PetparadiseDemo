@@ -1,6 +1,7 @@
 // Lee la pestaña "Datos del local": una fila por dato, con el nombre del dato en una columna
 // y el valor en la de al lado (Dato | Valor). Lo que falte o esté mal escrito se completa
 // con los datos de ejemplo de config/store.ts, así la página nunca queda sin WhatsApp o sin dirección.
+// El email, el Facebook, el envío gratis y las cuotas, en cambio, no se muestran si están mal escritos.
 import { clean, findHeader, isBlankRow, parseAmount, parseYesNo, text, type SheetRow } from "./planilla";
 import type { StoreSettings } from "./types";
 
@@ -72,12 +73,12 @@ export function parseWhatsApp(raw: string): string | null {
   return null;
 }
 
-/** Acepta el usuario ("@petparadise" o "petparadise") o el enlace completo. */
+/** Acepta el usuario ("@petparadise" o "petparadise") o el enlace completo. Un guion solo ("-") es una celda sin dato. */
 function socialUrl(raw: string, site: "instagram.com" | "facebook.com"): string | null {
   if (/^https?:\/\/\S+$/i.test(raw)) return raw;
   if (/^(www\.)?(instagram|facebook)\.com\/\S+$/i.test(raw)) return `https://${raw}`;
   const user = raw.replace(/^@/, "");
-  return /^[\w.-]+$/.test(user) ? `https://${site}/${user}` : null;
+  return /^\w[\w.-]*$/.test(user) ? `https://${site}/${user}` : null;
 }
 
 export function parseStoreRows(rows: SheetRow[], defaults: StoreSettings): { store: StoreSettings; warnings: string[] } {
@@ -117,6 +118,7 @@ export function parseStoreRows(rows: SheetRow[], defaults: StoreSettings): { sto
     }
     used.add(key);
     const keepDefault = (problem: string) => warnings.push(`${where}: ${problem}, así que se usa el de ejemplo.`);
+    const hide = (problem: string) => warnings.push(`${where}: ${problem}, así que no se muestra.`);
 
     switch (key) {
       case "name":
@@ -142,8 +144,9 @@ export function parseStoreRows(rows: SheetRow[], defaults: StoreSettings): { sto
         else keepDefault(`"${value}" no parece un teléfono`);
         break;
       case "email":
-        if (EMAIL.test(value)) store.contact.email = value;
-        else keepDefault(`"${value}" no parece un email`);
+        // Mejor ninguno que uno equivocado: los mensajes no le llegarían al local. Con No, tampoco se muestra.
+        store.contact.email = EMAIL.test(value) ? value : null;
+        if (!store.contact.email && parseYesNo(cell) !== false) hide(`"${value}" no parece un email`);
         break;
       case "address":
         store.contact.address = value;
@@ -153,11 +156,17 @@ export function parseStoreRows(rows: SheetRow[], defaults: StoreSettings): { sto
         // Un horario por fila, o varios en la misma celda separados por renglones.
         hours.push(...value.split(/\r?\n/).map((line) => line.trim()).filter(Boolean));
         break;
-      case "instagram":
-      case "facebook": {
-        const url = socialUrl(value, key === "instagram" ? "instagram.com" : "facebook.com");
-        if (url) store.contact[key] = url;
+      case "instagram": {
+        const url = socialUrl(value, "instagram.com");
+        if (url) store.contact.instagram = url;
         else keepDefault(`"${value}" no es un usuario ni un enlace`);
+        break;
+      }
+      case "facebook": {
+        // "No" quiere decir que no tienen, no que el usuario se llame así.
+        const none = parseYesNo(cell) === false;
+        store.contact.facebook = none ? null : socialUrl(value, "facebook.com");
+        if (!none && !store.contact.facebook) hide(`"${value}" no es un usuario ni un enlace`);
         break;
       }
       case "freeShippingFrom": {
@@ -166,8 +175,13 @@ export function parseStoreRows(rows: SheetRow[], defaults: StoreSettings): { sto
           break;
         }
         const amount = parseAmount(cell);
-        if (amount === null || amount < 0) keepDefault(`"${value}" no es un monto (para no tener envío gratis, poné No)`);
-        else store.shipping.freeFrom = Math.round(amount);
+        if (amount === null || amount < 0) {
+          // Es una promesa a los clientes: si no se entiende, no se muestra.
+          store.shipping.freeFrom = null;
+          warnings.push(`${where}: "${value}" no es un monto, así que no se muestra el envío gratis.`);
+        } else {
+          store.shipping.freeFrom = Math.round(amount);
+        }
         break;
       }
       case "shippingZone":
@@ -180,7 +194,8 @@ export function parseStoreRows(rows: SheetRow[], defaults: StoreSettings): { sto
         }
         const count = parseAmount(cell);
         if (count === null || !Number.isInteger(count) || count < 1 || count > 24) {
-          keepDefault(`"${value}" no es una cantidad de cuotas (para no mostrarlas, poné No)`);
+          store.installments = null;
+          warnings.push(`${where}: "${value}" no es una cantidad de cuotas, así que no se muestran.`);
         } else {
           store.installments = count === 1 ? null : { count };
         }

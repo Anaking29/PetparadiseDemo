@@ -5,7 +5,7 @@ import { formatARS } from "@/lib/format";
 export function DemoBar() {
   return (
     <div className="bg-mango-300 px-4 py-1 text-center text-xs font-bold text-ink">
-      Versión de prueba · Los productos, precios y stock son de ejemplo
+      Versión de prueba · Los precios todavía no están confirmados
     </div>
   );
 }

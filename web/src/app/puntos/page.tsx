@@ -102,14 +102,7 @@ export default async function PuntosPage() {
       </section>
 
       <section className="container-page mt-14">
-        <SectionHeading
-          title="Premios para canjear"
-          subtitle={
-            store.demoMode
-              ? "Los premios y sus puntos son de ejemplo: los define el local."
-              : "Elegí tu premio y canjealo con tus puntos."
-          }
-        />
+        <SectionHeading title="Premios para canjear" subtitle="Premios y puntos de ejemplo, hasta que el local defina los suyos." />
         <RewardsGrid rewards={rewards} />
       </section>
 

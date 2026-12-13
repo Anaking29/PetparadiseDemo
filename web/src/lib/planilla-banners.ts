@@ -23,6 +23,9 @@ const SECTIONS: Record<string, string> = {
   perro: "/perros",
   gatos: "/gatos",
   gato: "/gatos",
+  "otras mascotas": "/otras-mascotas",
+  aves: "/otras-mascotas/aves",
+  "conejos y roedores": "/otras-mascotas/conejos-y-roedores",
   marcas: "/marcas",
   promociones: "/promociones",
   promocion: "/promociones",
@@ -53,6 +56,7 @@ export function parseLink(raw: string): string | null {
 function photoForLink(href: string | null): BannerPhotoName {
   if (href?.startsWith("/gatos")) return "gatos";
   if (href?.startsWith("/perros")) return "perros";
+  if (href?.startsWith("/otras-mascotas")) return "otras mascotas";
   if (href?.startsWith("/puntos") || href?.startsWith("/cuenta")) return "puntos";
   if (href?.startsWith("/contacto")) return "local";
   return "promos";

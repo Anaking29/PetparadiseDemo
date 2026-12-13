@@ -1,7 +1,7 @@
 // Carrito guardado en el navegador. Solo se usa desde componentes "use client".
 import { useSyncExternalStore } from "react";
 import { createLocalStore, createMemoryStore } from "./local-store";
-import { getBrand } from "./product";
+import { getBrand, maxQuantity } from "./product";
 import type { Product } from "./types";
 
 export type CartItem = {
@@ -51,8 +51,8 @@ export const cart = {
           brandName: getBrand(product.brand)?.name,
           price: product.price,
           image: product.image,
-          maxQty: product.stock,
-          qty: Math.min(qty, product.stock),
+          maxQty: maxQuantity(product),
+          qty: Math.min(qty, maxQuantity(product)),
         },
       ]);
     }
