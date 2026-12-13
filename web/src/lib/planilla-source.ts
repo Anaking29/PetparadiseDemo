@@ -1,11 +1,13 @@
 // De dónde sale la planilla:
 // - Si está la variable PLANILLA_GOOGLE_URL (el enlace de "Publicar en la Web" de la planilla de Google),
-//   la página lee esa planilla y la vuelve a mirar como mucho una vez por minuto.
+//   la página lee esa planilla. En cada visita se fija si cambió, como mucho una vez por minuto, y si cambió
+//   vuelve a armar las páginas (app/api/planilla/route.ts).
 // - Si no, lee el archivo datos/productos.xlsx del proyecto (sirve para probar en la compu).
 // Leer las pestañas (planilla-workbook.ts) y el resto de la página no cambia según de dónde salga.
 import { readdirSync, statSync } from "node:fs";
 import path from "node:path";
-import { cacheLife } from "next/cache";
+import { gunzipSync, gzipSync } from "node:zlib";
+import { cacheLife, cacheTag, unstable_cache } from "next/cache";
 import { unstable_rethrow } from "next/navigation";
 import { cache } from "react";
 import readXlsxFile from "read-excel-file/node";
@@ -16,7 +18,11 @@ import { parsePlanilla, type PlanillaData, type Sheet } from "./planilla-workboo
 const PLANILLA = path.join(process.cwd(), "datos", "productos.xlsx");
 const PHOTOS_DIR = path.join(process.cwd(), "public", "productos");
 
-type GoogleRead = { ok: true; data: PlanillaData } | { ok: false; problem: string };
+const MINUTE = 60;
+const DAY = 24 * 60 * MINUTE;
+
+/** version cambia cuando cambia algo que se ve en la página. */
+type GooglePlanilla = PlanillaData & { version: string };
 
 // Se guarda en globalThis porque en desarrollo cada página tiene su propia copia de este archivo.
 const memory = globalThis as typeof globalThis & {
@@ -24,15 +30,18 @@ const memory = globalThis as typeof globalThis & {
   __planillaLogged?: string;
   /** Último problema que se mostró en la terminal, para no repetirlo en cada visita. */
   __planillaProblem?: string;
-  /** La última planilla de Google que se pudo leer bien. */
-  __ultimaPlanillaGoogle?: { url: string; data: PlanillaData };
 };
 
 /** La planilla entera. Se lee una sola vez por visita, aunque la pidan varias partes de la página. */
-export const loadPlanilla = cache(async (): Promise<PlanillaData> => {
+export const loadPlanilla = cache(async (): Promise<PlanillaData | GooglePlanilla> => {
   const photos = listPhotos();
-  const googleLink = process.env.PLANILLA_GOOGLE_URL?.trim();
-  if (googleLink) return loadGooglePlanilla(toXlsxDownloadUrl(googleLink), photos);
+  const googleUrl = getGoogleUrl();
+  if (googleUrl) {
+    const data = await savedGooglePlanilla(googleUrl, photos, DAY);
+    await keepPage(data.version);
+    logSummary(`google:${fingerprint(data)}`, "planilla de Google", data);
+    return data;
+  }
 
   let modified: number;
   try {
@@ -54,72 +63,107 @@ export const loadPlanilla = cache(async (): Promise<PlanillaData> => {
 });
 
 /**
- * Si Google no responde, o la planilla quedó rota (sin los títulos o sin ningún producto),
- * la página sigue mostrando la última versión que pudo leer en vez de mostrar un error.
+ * Cuánto queda guardada cada página, y con qué marca. Se arma de nuevo cuando cambia la planilla
+ * (app/api/planilla/route.ts vence las que tienen la marca de la versión anterior) y, si no, una vez por día.
  */
-async function loadGooglePlanilla(url: string, photos: string[]) {
-  const result = await readGooglePlanilla(url, photos);
-  const last = memory.__ultimaPlanillaGoogle;
-  const previous = last?.url === url ? last.data : undefined;
+async function keepPage(version: string) {
+  "use cache";
+  cacheTag(versionTag(version));
+  cacheLife({ stale: 5 * MINUTE, revalidate: DAY, expire: 7 * DAY });
+}
 
-  let problem: string;
-  if (!result.ok) {
-    problem = result.problem;
-  } else if (result.data.products.length === 0 && previous) {
-    problem = "La planilla de Google no tiene ningún producto para publicar.";
-  } else {
-    memory.__ultimaPlanillaGoogle = { url, data: result.data };
+/** La marca de todas las páginas armadas con esa versión de la planilla. */
+export function versionTag(version: string) {
+  return `planilla-${version}`;
+}
+
+/**
+ * La versión que tiene ahora la planilla de Google (puede tardar uno o dos minutos en notar un cambio).
+ * null si los datos salen del archivo del proyecto o si todavía no se pudo leer nunca.
+ */
+export async function getCurrentVersion() {
+  const googleUrl = getGoogleUrl();
+  if (!googleUrl) return null;
+  try {
+    return await readGoogleVersion(googleUrl, listPhotos());
+  } catch (error) {
+    unstable_rethrow(error);
+    return null; // El problema ya quedó en los registros.
+  }
+}
+
+async function readGoogleVersion(url: string, photoFiles: string[]) {
+  // Con "use cache", si pasó el minuto espera la lectura nueva. Sin esto contestaría con la anterior.
+  "use cache";
+  cacheLife({ stale: 30, revalidate: 30, expire: MINUTE });
+  return (await savedGooglePlanilla(url, photoFiles, MINUTE)).version;
+}
+
+function getGoogleUrl() {
+  const link = process.env.PLANILLA_GOOGLE_URL?.trim();
+  return link ? toXlsxDownloadUrl(link) : null;
+}
+
+/**
+ * La última planilla de Google que se leyó bien. Si ya pasaron maxAge segundos la vuelve a leer, pero si Google no
+ * responde, o la planilla quedó rota (sin los títulos o sin ningún producto), sigue con la que tenía.
+ * Se guarda con unstable_cache y no con "use cache" porque tiene que ser la misma para las páginas y para app/api,
+ * que en Vercel corren en servidores distintos, y porque "use cache" no conserva la anterior si la lectura falla.
+ */
+async function savedGooglePlanilla(url: string, photoFiles: string[], maxAge: number): Promise<GooglePlanilla> {
+  // unstable_cache suma a la clave el código de la función, y al compilar no queda igual en las páginas que en app/api.
+  // El de una función armada con bind() es siempre el mismo.
+  const read = downloadGooglePlanilla.bind(null, url, photoFiles);
+  // Con cada publicación del sitio se empieza de cero, porque puede cambiar qué datos se guardan.
+  const key = ["planilla-de-google", process.env.VERCEL_DEPLOYMENT_ID ?? "", url, fingerprint(photoFiles)];
+  const saved = await unstable_cache(read, key, { revalidate: maxAge })();
+  return JSON.parse(gunzipSync(Buffer.from(saved, "base64")).toString());
+}
+
+/** Lee la planilla de Google y la devuelve lista para guardar. Comprimida ocupa 20 KB en vez de 150. */
+async function downloadGooglePlanilla(url: string, photoFiles: string[]) {
+  try {
+    const data = parsePlanilla(await downloadSheets(url), { photoFiles });
+    if (data.products.length === 0) throw new Error("La planilla de Google no tiene ningún producto para publicar.");
     if (memory.__planillaProblem) {
       memory.__planillaProblem = undefined;
       console.info("Planilla de Google: se volvió a leer bien.");
     }
-    logSummary(`google:${fingerprint(result.data)}`, "planilla de Google", result.data);
-    return result.data;
+    const version = fingerprint([data.products, data.store, data.banners, data.rewards]);
+    return gzipSync(JSON.stringify({ ...data, version } satisfies GooglePlanilla)).toString("base64");
+  } catch (error) {
+    unstable_rethrow(error);
+    const problem = reason(error);
+    if (memory.__planillaProblem !== problem) {
+      memory.__planillaProblem = problem;
+      console.warn(`${problem} Mientras tanto, la página sigue mostrando la última versión que pudo leer.`);
+    }
+    throw error;
   }
-
-  // Recién arrancado el servidor no hay ninguna versión anterior para mostrar.
-  if (!previous) throw new Error(problem);
-  if (memory.__planillaProblem !== problem) {
-    memory.__planillaProblem = problem;
-    console.warn(`${problem} Mientras tanto, la página sigue mostrando la última versión que pudo leer.`);
-  }
-  return previous;
 }
 
-async function readGooglePlanilla(url: string, photoFiles: string[]): Promise<GoogleRead> {
-  "use cache";
-  // Como mucho una vez por minuto se vuelve a pedir la planilla.
-  cacheLife({ stale: 300, revalidate: 60, expire: 60 * 60 * 24 * 7 });
-
-  // Los problemas se devuelven en vez de lanzarse, para que loadGooglePlanilla pueda seguir
-  // mostrando la última versión buena.
+async function downloadSheets(url: string) {
   let response: Response;
   try {
-    response = await fetch(url);
+    // Si Google tarda más de 10 segundos, se sigue con la última versión: puede haber un cliente esperando la página.
+    response = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(10_000) });
   } catch (error) {
     unstable_rethrow(error);
-    return { ok: false, problem: `No pude conectarme con la planilla de Google: ${reason(error)}` };
+    throw new Error(`No pude conectarme con la planilla de Google: ${reason(error)}`);
   }
   if (!response.ok) {
-    return {
-      ok: false,
-      problem: `La planilla de Google respondió con un error (${response.status}). Revisá que siga publicada en la Web.`,
-    };
+    throw new Error(`La planilla de Google respondió con un error (${response.status}). Revisá que siga publicada en la Web.`);
   }
   if ((response.headers.get("content-type") ?? "").includes("text/html")) {
-    return {
-      ok: false,
-      problem:
-        "La planilla de Google no se pudo descargar como Excel. Revisá que esté publicada: Archivo → Compartir → Publicar en la Web.",
-    };
+    throw new Error(
+      "La planilla de Google no se pudo descargar como Excel. Revisá que esté publicada: Archivo → Compartir → Publicar en la Web.",
+    );
   }
   try {
-    const workbook = Buffer.from(await response.arrayBuffer());
-    const sheets = (await readXlsxFile(workbook)) as Sheet[];
-    return { ok: true, data: parsePlanilla(sheets, { photoFiles }) };
+    return (await readXlsxFile(Buffer.from(await response.arrayBuffer()))) as Sheet[];
   } catch (error) {
     unstable_rethrow(error);
-    return { ok: false, problem: `No pude leer la planilla de Google: ${reason(error)}` };
+    throw new Error(`No pude leer la planilla de Google: ${reason(error)}`);
   }
 }
 
@@ -149,9 +193,9 @@ function reason(error: unknown) {
   return error instanceof Error ? error.message : String(error);
 }
 
-/** Resumen corto de los datos, para notar si la planilla cambió. */
-function fingerprint(data: PlanillaData) {
-  const json = JSON.stringify([data.products, data.store, data.banners, data.rewards, data.warnings]);
+/** Resumen corto de los datos, para notar si cambiaron. */
+function fingerprint(data: unknown) {
+  const json = JSON.stringify(data);
   let hash = 0;
   for (let i = 0; i < json.length; i++) hash = (hash * 31 + json.charCodeAt(i)) | 0;
   return `${json.length}-${hash}`;

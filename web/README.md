@@ -115,14 +115,14 @@ Con la tienda online, la planilla se edita en Google y la página la lee sola. S
 4. Poné ese enlace en la variable `PLANILLA_GOOGLE_URL`:
    - En el hosting: en las variables de entorno del proyecto. Después hay que volver a publicar la página.
    - Para probar en la compu: creá en esta carpeta el archivo `.env.local` con la línea `PLANILLA_GOOGLE_URL=<el enlace>` y volvé a prender `npm run dev`.
-5. Listo. Los cambios aparecen en la página en unos minutos: Google tarda hasta 5 en actualizar lo publicado y la página vuelve a mirar la planilla una vez por minuto.
+5. Listo. Los cambios aparecen en la página en unos minutos: Google tarda hasta 5 en actualizar lo publicado, y la página mira la planilla en cada visita, como mucho una vez por minuto. El primero que entra después de un cambio puede ver lo anterior unos segundos, hasta que la página se corrige sola. Los que siguen ya ven lo nuevo.
 
 Para volver a usar el archivo de esta carpeta, borrá la variable (o el `.env.local`) y volvé a prender `npm run dev`: si no, Next no se da cuenta.
 
 Si algo falla:
 
 - Si Google no responde o la planilla queda rota (por ejemplo, sin la fila de títulos o sin ningún producto), la página sigue mostrando la última versión que pudo leer, y en los registros aparece qué pasó. Cuando se arregla, vuelve sola y avisa: "Planilla de Google: se volvió a leer bien."
-- Si el servidor recién arranca justo mientras Google no responde, no hay una versión anterior para mostrar: las páginas ya armadas siguen andando, pero el buscador y los productos recién agregados que nadie visitó pueden dar error hasta que Google vuelva.
+- Esa última versión sigue estando aunque el servidor se reinicie. Solo empieza de cero al volver a publicar el sitio, así que conviene publicar cuando la planilla está bien: si no se puede leer, la publicación falla y queda en línea la anterior.
 
 ## Dónde se cambia cada cosa
 
@@ -181,7 +181,8 @@ Next.js 16 (App Router con Cache Components), React 19, TypeScript y Tailwind CS
 
 Cómo se lee la planilla:
 
-- `src/lib/planilla-source.ts` decide de dónde sale: de la planilla de Google si está `PLANILLA_GOOGLE_URL`, o de `datos/productos.xlsx`. La lectura queda en caché (`"use cache"`). La del archivo usa la fecha de modificación como parte de la clave: si se guarda la planilla, se vuelve a leer. La de Google se vuelve a pedir como mucho una vez por minuto; si falla, se sigue usando la última lectura buena, que queda en la memoria del servidor. Next.js tiene que correr desde esta carpeta (`process.cwd()`), porque las rutas se arman desde ahí.
+- `src/lib/planilla-source.ts` decide de dónde sale: de la planilla de Google si está `PLANILLA_GOOGLE_URL`, o de `datos/productos.xlsx`. La lectura del archivo queda en caché (`"use cache"`) con la fecha de modificación como parte de la clave: si se guarda la planilla, se vuelve a leer. La última lectura buena de la de Google se guarda con `unstable_cache`, que en Vercel es la misma para todos los servidores y no se pierde cuando se reinician. Next.js tiene que correr desde esta carpeta (`process.cwd()`), porque las rutas se arman desde ahí.
+- Las páginas quedan guardadas ya armadas, y se arman de nuevo cuando cambia la planilla de Google (si no cambia, una vez por día). Cada una lleva la versión de la planilla con la que se armó, en la etiqueta `<meta name="planilla">` y en una marca (`versionTag`). En cada visita, `src/components/layout/KeepUpToDate.tsx` le pregunta la versión de ahora a `src/app/api/planilla/route.ts`. Si es otra, esa ruta vence todas las páginas que tienen la marca vieja, y el componente trae de nuevo la que se está viendo, sin recargarla. Con `datos/productos.xlsx` no hace falta: las páginas no llevan versión ni preguntan nada.
 - `src/lib/google-sheets.ts` convierte el enlace que pega el local (el de "Publicar en la Web" o el de compartir) en el de descarga en `.xlsx`.
 - `src/lib/planilla-workbook.ts` reparte las pestañas entre `planilla.ts` (productos), `planilla-local.ts` (datos del local), `planilla-banners.ts` y `planilla-premios.ts`. Ninguno lee archivos, así que sirven igual para el Excel de esta carpeta o la planilla de Google. Aceptan varios títulos de columna para cada dato (por ejemplo "Precio", "Precio de venta" o "PVP"), y montos escritos como `38.900` o `$ 38.900,50`.
 - `src/lib/catalog.ts` es lo único que usa el resto de la página para pedir los datos: `getProducts()`, `getStore()`, `getBanners()` y `getRewards()`, desde los componentes del servidor. Los componentes del cliente leen los datos del local con `useStore()`, de `src/components/layout/StoreProvider.tsx`, que se carga en `src/app/layout.tsx`.

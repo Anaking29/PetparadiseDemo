@@ -13,6 +13,12 @@ export async function getStore() {
   return (await loadPlanilla()).store;
 }
 
+/** La versión de la planilla de Google con la que se arma la página. null si los datos salen del archivo del proyecto. */
+export async function getDataVersion() {
+  const data = await loadPlanilla();
+  return "version" in data ? data.version : null;
+}
+
 export async function getBanners() {
   return (await loadPlanilla()).banners;
 }
