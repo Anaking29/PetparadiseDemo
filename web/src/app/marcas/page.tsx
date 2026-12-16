@@ -29,7 +29,7 @@ export default async function MarcasPage() {
                 href={`/marcas/${brand.slug}`}
                 className="group flex h-40 flex-col items-center justify-center gap-2 rounded-3xl bg-white px-3 text-center shadow-sm ring-1 ring-black/5 transition hover:-translate-y-1 hover:shadow-lg"
               >
-                <span className="font-display text-2xl font-bold leading-tight sm:text-3xl" style={{ color: brand.color }}>
+                <span className="font-display text-2xl font-bold leading-tight [overflow-wrap:anywhere] sm:text-3xl" style={{ color: brand.color }}>
                   {brand.name}
                 </span>
                 <span className="text-sm font-semibold text-gray-500 group-hover:text-brand-700">

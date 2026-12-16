@@ -1,13 +1,8 @@
 // Funciones chicas sobre un producto. Se pueden usar en el servidor y en el navegador.
 // Las que dependen de los datos del local los reciben: en el servidor salen de getStore()
 // y en el navegador de useStore().
-import { brands } from "@/data/brands";
 import { categories } from "@/data/categories";
 import type { Product, StoreSettings } from "./types";
-
-export function getBrand(slug?: string) {
-  return slug ? brands.find((brand) => brand.slug === slug) : undefined;
-}
 
 export function getCategoryName(slug: string) {
   return categories.find((category) => category.slug === slug)?.name ?? "";
@@ -45,17 +40,18 @@ export function pointsFor(amount: number, points: StoreSettings["points"]) {
   return Math.floor(amount / points.pesosPerPoint);
 }
 
-export function hasFreeShipping(amount: number, shipping: StoreSettings["shipping"]) {
-  return shipping.freeFrom !== null && amount >= shipping.freeFrom;
+/** Si el monto alcanza para el envío gratis. Cuando es gratis siempre, no depende del monto: no se aclara en cada producto. */
+export function reachesFreeShipping(amount: number, { freeFrom }: StoreSettings["shipping"]) {
+  return freeFrom !== null && freeFrom > 0 && amount >= freeFrom;
 }
 
 export function installmentValue(amount: number, installments: StoreSettings["installments"]) {
   return installments ? Math.round(amount / installments.count) : null;
 }
 
-/** Las .webp de public/productos ya están preparadas para la página: livianas y del tamaño justo. */
+/** Las .webp de public/productos y las de Google Drive (/fotos) ya llegan listas: livianas y del tamaño justo. */
 export function isReadyPhoto(src: string) {
-  return src.startsWith("/productos/") && src.endsWith(".webp");
+  return /^\/(productos|fotos)\//.test(src) && src.endsWith(".webp");
 }
 
 /** La aclaración que va debajo de la foto en la ficha del producto. Null si no hace falta ninguna. */

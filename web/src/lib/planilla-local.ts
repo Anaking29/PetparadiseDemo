@@ -1,8 +1,8 @@
 // Lee la pestaña "Datos del local": una fila por dato, con el nombre del dato en una columna
 // y el valor en la de al lado (Dato | Valor). Lo que falte o esté mal escrito se completa
 // con los datos de ejemplo de config/store.ts, así la página nunca queda sin WhatsApp o sin dirección.
-// El email, el Facebook, el envío gratis y las cuotas, en cambio, no se muestran si están mal escritos.
-import { clean, findHeader, isBlankRow, parseAmount, parseYesNo, text, type SheetRow } from "./planilla";
+// El email, el Facebook, el envío gratis, las cuotas y la Data Fiscal, en cambio, no se muestran si están mal escritos.
+import { clean, findHeader, isBlankRow, MIN_AMOUNT, parseAmount, parseYesNo, text, type SheetRow } from "./planilla";
 import type { StoreSettings } from "./types";
 
 type Key =
@@ -18,9 +18,11 @@ type Key =
   | "facebook"
   | "freeShippingFrom"
   | "shippingZone"
+  | "shippingMinimum"
   | "installments"
   | "pesosPerPoint"
-  | "welcomeBonus";
+  | "welcomeBonus"
+  | "dataFiscal";
 
 // Cómo se puede llamar cada dato en la planilla (sin tildes y en minúscula).
 const KEY_NAMES: Record<Key, string[]> = {
@@ -46,12 +48,16 @@ const KEY_NAMES: Record<Key, string[]> = {
   facebook: ["facebook"],
   freeShippingFrom: ["envio gratis desde", "envio gratis", "envios gratis desde"],
   shippingZone: ["zona de envio", "zona de envios", "zonas de envio", "zona"],
+  shippingMinimum: ["compra minima para envios", "compra minima para envio", "compra minima", "minimo para envios", "pedido minimo"],
   installments: ["cuotas sin interes", "cuotas"],
   pesosPerPoint: ["pesos por punto", "cada cuantos pesos se suma un punto"],
   welcomeBonus: ["puntos de regalo al crear la cuenta", "puntos de regalo", "puntos de bienvenida", "bono de bienvenida"],
+  dataFiscal: ["data fiscal", "datos fiscales", "formulario 960", "qr de arca", "qr de afip"],
 };
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+// El enlace del código que da ARCA para el sitio: <a href="http://qr.afip.gob.ar/?qr=..."><img ...></a>.
+const DATA_FISCAL = /https?:\/\/(?:[\w-]+\.)*(?:arca|afip)\.gob\.ar\/[^\s"'<>]*qr=[^\s"'<>]+/i;
 
 function findKey(label: string): Key | null {
   const name = clean(label.replace(/\(.*?\)/g, ""));
@@ -170,15 +176,17 @@ export function parseStoreRows(rows: SheetRow[], defaults: StoreSettings): { sto
         break;
       }
       case "freeShippingFrom": {
-        if (parseYesNo(cell) === false) {
-          store.shipping.freeFrom = null;
+        // Sí (o Siempre): gratis en toda la zona, sin importar el monto. No: se cobra.
+        const always = clean(value) === "siempre" ? true : parseYesNo(cell);
+        if (always !== null) {
+          store.shipping.freeFrom = always ? 0 : null;
           break;
         }
         const amount = parseAmount(cell);
-        if (amount === null || amount < 0) {
+        if (amount === null || amount < MIN_AMOUNT) {
           // Es una promesa a los clientes: si no se entiende, no se muestra.
           store.shipping.freeFrom = null;
-          warnings.push(`${where}: "${value}" no es un monto, así que no se muestra el envío gratis.`);
+          warnings.push(`${where}: "${value}" no es un monto (va sin puntos ni comas, por ejemplo 35000), así que no se muestra el envío gratis.`);
         } else {
           store.shipping.freeFrom = Math.round(amount);
         }
@@ -187,6 +195,14 @@ export function parseStoreRows(rows: SheetRow[], defaults: StoreSettings): { sto
       case "shippingZone":
         store.shipping.zone = value;
         break;
+      case "shippingMinimum": {
+        const yesNo = parseYesNo(cell);
+        const amount = parseAmount(cell);
+        if (yesNo !== null) store.shipping.minimum = yesNo;
+        else if (amount !== null && amount >= MIN_AMOUNT) store.shipping.minimum = Math.round(amount);
+        else keepDefault(`"${value}" tiene que ser un monto sin puntos ni comas (por ejemplo 10000), Sí o No`);
+        break;
+      }
       case "installments": {
         if (parseYesNo(cell) === false) {
           store.installments = null;
@@ -213,6 +229,11 @@ export function parseStoreRows(rows: SheetRow[], defaults: StoreSettings): { sto
         else store.points.welcomeBonus = Math.round(amount);
         break;
       }
+      case "dataFiscal":
+        // Sirve pegar el código entero que da ARCA o solo el enlace.
+        store.dataFiscal = value.match(DATA_FISCAL)?.[0] ?? null;
+        if (!store.dataFiscal && parseYesNo(cell) !== false) hide("no encuentro el enlace de ARCA (qr.afip.gob.ar o qr.arca.gob.ar)");
+        break;
     }
   });
 

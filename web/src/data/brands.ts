@@ -1,7 +1,8 @@
 import type { Brand } from "@/lib/types";
 
-// Las marcas del local (de su Excel, 2026-12-10). En la planilla, la columna Marca va con el nombre
-// tal como está acá. La página muestra solo las que tienen productos publicados.
+// Las marcas del local (de su Excel, 2026-12-10), con su color. No hace falta sumar acá las nuevas: cuando la
+// planilla trae una que no está, la página la agrega sola, con el nombre como está en la columna Marca.
+// La página muestra solo las que tienen productos publicados.
 // Hasta tener los logos oficiales (los dan las marcas o distribuidores), se muestra el nombre con su color.
 export const brands: Brand[] = [
   { slug: "4-huellas", name: "4 Huellas", color: "#e65100" },
@@ -50,3 +51,11 @@ export const brands: Brand[] = [
   { slug: "voraz", name: "Voraz", color: "#bf360c" },
   { slug: "whiskas", name: "Whiskas", color: "#6a2c8c" },
 ];
+
+/** El color de una marca. Las que no están en la lista usan uno de los de la lista, siempre el mismo. */
+export function brandColor(slug: string) {
+  const known = brands.find((brand) => brand.slug === slug);
+  if (known) return known.color;
+  const sum = [...slug].reduce((total, letter) => total + letter.charCodeAt(0), 0);
+  return brands[sum % brands.length].color;
+}

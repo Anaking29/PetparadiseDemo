@@ -30,16 +30,15 @@ import {
   getStore,
 } from "@/lib/catalog";
 import { cn, formatARS, formatNumber } from "@/lib/format";
+import { shippingSummary } from "@/lib/shipping";
 import type { Species, StoreSettings } from "@/lib/types";
 import { whatsappLink } from "@/lib/whatsapp";
 
-// Sin envío gratis ni cuotas, los textos dicen solo lo que se sabe del local ("Envíos con compra mínima" es de su Instagram).
+// Lo que no está confirmado (por ejemplo, las cuotas) no se promete.
 function benefitsFor({ shipping, installments, onlineShop }: StoreSettings) {
   const advice = { icon: MessageCircle, title: "Te asesoramos", text: "Escribinos por WhatsApp" };
   return [
-    shipping.freeFrom !== null
-      ? { icon: Truck, title: "Envío gratis", text: `En compras desde ${formatARS(shipping.freeFrom)}` }
-      : { icon: Truck, title: "Envíos a domicilio", text: "Con compra mínima" },
+    { icon: Truck, ...shippingSummary(shipping) },
     { icon: Store, title: "Retiro en el local", text: "Sin cargo, listo en el día" },
     installments
       ? { icon: CreditCard, title: `${installments.count} cuotas sin interés`, text: "Con tarjetas de crédito" }
@@ -246,7 +245,7 @@ export default async function HomePage() {
             <Link
               key={brand.slug}
               href={`/marcas/${brand.slug}`}
-              className="grid h-20 place-items-center rounded-2xl bg-white px-2 text-center font-display text-lg font-bold shadow-sm ring-1 ring-black/5 transition hover:-translate-y-0.5 hover:shadow-md"
+              className="grid h-20 place-items-center rounded-2xl bg-white px-2 text-center font-display text-lg font-bold leading-tight [overflow-wrap:anywhere] shadow-sm ring-1 ring-black/5 transition hover:-translate-y-0.5 hover:shadow-md"
               style={{ color: brand.color }}
             >
               {brand.name}

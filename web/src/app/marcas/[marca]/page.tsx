@@ -2,24 +2,30 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ProductBrowser } from "@/components/product/ProductBrowser";
 import { Breadcrumbs } from "@/components/ui/Section";
-import { brands } from "@/data/brands";
-import { getProductsByBrand } from "@/lib/catalog";
-import { getBrand } from "@/lib/product";
+import { getBrandBySlug, getBrands, getProductsByBrand } from "@/lib/catalog";
+import { keepNotFoundBriefly } from "@/lib/not-found";
+
+// Como en las fichas de los productos: la primera visita a una marca nueva de la planilla espera a que se arme su página.
+export const ensureStatic = "navigation";
 
 export async function generateStaticParams() {
+  const brands = await getBrands();
   return brands.map((brand) => ({ marca: brand.slug }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/marcas/[marca]">): Promise<Metadata> {
   const { marca } = await params;
-  const brand = getBrand(marca);
-  return { title: brand ? `${brand.name}` : "Marcas" };
+  const brand = await getBrandBySlug(marca);
+  return { title: brand ? brand.name : "Marca no encontrada" };
 }
 
 export default async function MarcaPage({ params }: PageProps<"/marcas/[marca]">) {
   const { marca } = await params;
-  const brand = getBrand(marca);
-  if (!brand) notFound();
+  const brand = await getBrandBySlug(marca);
+  if (!brand) {
+    await keepNotFoundBriefly();
+    notFound();
+  }
   const products = await getProductsByBrand(brand.slug);
 
   return (
@@ -28,7 +34,7 @@ export default async function MarcaPage({ params }: PageProps<"/marcas/[marca]">
         <Breadcrumbs items={[{ label: "Marcas", href: "/marcas" }, { label: brand.name }]} />
         <div className="mt-4 flex flex-col items-start gap-2 rounded-3xl bg-white px-6 py-10 shadow-sm ring-1 ring-black/5 sm:px-10">
           <span className="text-sm font-extrabold uppercase tracking-widest text-gray-400">Marca</span>
-          <h1 className="font-display text-5xl font-bold" style={{ color: brand.color }}>
+          <h1 className="font-display text-5xl font-bold [overflow-wrap:anywhere]" style={{ color: brand.color }}>
             {brand.name}
           </h1>
           <p className="text-gray-600">Todos los productos de {brand.name} que tenemos en el local.</p>

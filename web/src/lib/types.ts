@@ -19,13 +19,16 @@ export type Brand = {
   color: string;
 };
 
+/** La marca como va en un producto. Una nueva sale de la planilla, y su color, de brandColor() (data/brands.ts). */
+export type ProductBrand = Pick<Brand, "slug" | "name">;
+
 export type Product = {
   /** Código del producto: es lo que se usa para emparejar con el sistema de stock del local. */
   sku: string;
   slug: string;
   name: string;
-  /** Slug de la marca. Vacío para productos sin marca. */
-  brand?: string;
+  /** Vacía para productos sin marca. */
+  brand?: ProductBrand;
   /** Para qué mascotas es. Casi siempre una; las camas y colchonetas, por ejemplo, son para perros y gatos. */
   species: Species[];
   category: string;
@@ -94,9 +97,14 @@ export type StoreSettings = {
     /** null mientras falte el del local: no se muestra el ícono. */
     facebook: string | null;
   };
-  /** freeFrom: monto desde el que el envío es gratis, o null si no hay envío gratis. */
-  shipping: { freeFrom: number | null; zone: string };
+  /**
+   * freeFrom: monto desde el que el envío es gratis. Con 0 es gratis siempre, dentro de la zona; con null, nunca.
+   * minimum: la compra mínima para hacer un envío. Con true hay, pero no se dice cuánto; con false, no hay.
+   */
+  shipping: { freeFrom: number | null; zone: string; minimum: number | boolean };
   /** Cuotas sin interés que se muestran en los precios, o null para no mostrarlas. */
   installments: { count: number } | null;
   points: { pesosPerPoint: number; welcomeBonus: number };
+  /** A dónde lleva el logo Data Fiscal de ARCA (Formulario 960 D), que va en el pie. null mientras falte. */
+  dataFiscal: string | null;
 };

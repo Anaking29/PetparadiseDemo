@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { Clock, Mail, MapPin, Phone, Undo2 } from "lucide-react";
 import { FacebookIcon, InstagramIcon, WhatsAppIcon } from "@/components/icons";
@@ -108,11 +109,25 @@ export async function Footer() {
       </div>
 
       <div className="border-t border-white/10">
-        <div className="container-page flex flex-col gap-3 py-6 text-xs text-brand-100/70 md:flex-row md:items-center md:justify-between">
+        <div className="container-page flex flex-col gap-3 py-6 text-xs text-brand-100/70 md:flex-row md:items-center md:gap-5">
+          {/* A la izquierda, porque a la derecha lo taparía el botón de WhatsApp. */}
+          {store.dataFiscal && (
+            <a href={store.dataFiscal} target="_blank" rel="noopener" className="w-fit shrink-0">
+              {/* La imagen oficial, que sale del sitio de ARCA, como en el código que da para pegar en la página. */}
+              <Image
+                src="https://www.arca.gob.ar/images/f960/DATAWEB.jpg"
+                alt="Data Fiscal"
+                width={239}
+                height={327}
+                unoptimized
+                className="h-16 w-auto rounded"
+              />
+            </a>
+          )}
           <p>
             © {store.copyrightYear} {store.name}. Precios en pesos argentinos con IVA incluido.
           </p>
-          <div className="flex flex-wrap gap-x-5 gap-y-2">
+          <div className="flex flex-wrap gap-x-5 gap-y-2 md:ml-auto">
             <Link href="/arrepentimiento" className="flex items-center gap-1.5 font-bold text-mango-200 hover:text-white">
               <Undo2 className="size-3.5" aria-hidden="true" /> Botón de arrepentimiento
             </Link>

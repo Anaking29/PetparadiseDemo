@@ -11,7 +11,8 @@ import { cart, cartSummary, useCartItems, type CartItem } from "@/lib/cart";
 import { useDemoUser } from "@/lib/demo-auth";
 import { cn, formatARS, formatPoints } from "@/lib/format";
 import { useHydrated } from "@/lib/local-store";
-import { hasFreeShipping, pointsFor } from "@/lib/product";
+import { pointsFor } from "@/lib/product";
+import { shippingCost } from "@/lib/shipping";
 import { whatsappLink } from "@/lib/whatsapp";
 import { FreeShippingProgress } from "./CartDrawer";
 
@@ -86,7 +87,8 @@ export function CartView() {
     );
   }
 
-  const freeShipping = delivery === "retiro" || hasFreeShipping(subtotal, store.shipping);
+  const homeDelivery = shippingCost(subtotal, store.shipping);
+  const deliveryCost = delivery === "retiro" ? "Gratis" : homeDelivery;
   // Con la cuenta abierta, si dejan el nombre vacío se usa el de la cuenta.
   const filled: Buyer = { ...buyer, name: buyer.name.trim() || user?.name || "" };
   const problems = buyerProblems(filled, delivery);
@@ -161,7 +163,7 @@ export function CartView() {
               onSelect={() => setDelivery("envio")}
               icon={<Truck className="size-5" aria-hidden="true" />}
               title="Envío a domicilio"
-              detail={hasFreeShipping(subtotal, store.shipping) ? "Gratis" : "A coordinar"}
+              detail={homeDelivery}
             />
             <DeliveryOption
               checked={delivery === "retiro"}
@@ -180,7 +182,7 @@ export function CartView() {
           </div>
           <div className="flex justify-between">
             <dt className="text-gray-600">Envío</dt>
-            <dd className={cn("font-bold", freeShipping && "text-brand-700")}>{freeShipping ? "Gratis" : "A coordinar"}</dd>
+            <dd className={cn("font-bold", deliveryCost.startsWith("Gratis") && "text-brand-700")}>{deliveryCost}</dd>
           </div>
           <div className="flex items-end justify-between border-t border-black/5 pt-3">
             <dt className="font-extrabold">Total</dt>

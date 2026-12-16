@@ -30,10 +30,11 @@ export const storeDefaults: StoreSettings = {
     facebook: null,
   },
 
-  // Sin envío gratis ni cuotas hasta que el local los confirme: son promesas a los clientes.
+  // El envío gratis y las cuotas son promesas a los clientes: valen solo si están en la planilla.
   shipping: {
     freeFrom: null,
-    zone: "en zona de cobertura",
+    zone: "hasta unas 10 cuadras del local",
+    minimum: true,
   },
 
   installments: null,
@@ -44,6 +45,8 @@ export const storeDefaults: StoreSettings = {
     /** Puntos de regalo al crear la cuenta. */
     welcomeBonus: 500,
   },
+
+  dataFiscal: null,
 };
 
 /** Los medios de pago que acepta el local: la lista va en el pie de página, y el resumen, en el inicio y en las fichas. */

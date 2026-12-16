@@ -141,7 +141,7 @@ export function CartDrawer() {
 
 export function FreeShippingProgress({ subtotal }: { subtotal: number }) {
   const goal = useStore().shipping.freeFrom;
-  if (goal === null) return null;
+  if (!goal) return null; // No hay envío gratis, o es gratis siempre.
   const missing = Math.max(goal - subtotal, 0);
   const progress = Math.min(subtotal / goal, 1) * 100;
   return (

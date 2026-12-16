@@ -1,6 +1,6 @@
 import { MessageCircle, Sparkles, Store, Truck } from "lucide-react";
 import { getStore } from "@/lib/catalog";
-import { formatARS } from "@/lib/format";
+import { shippingHeadline } from "@/lib/shipping";
 
 export function DemoBar() {
   return (
@@ -17,7 +17,7 @@ export async function AnnouncementBar() {
       <ul className="container-page flex items-center justify-center gap-6 py-2 text-xs font-semibold sm:text-[13px]">
         <li className="flex items-center gap-1.5">
           <Truck className="size-4 text-mango-300" aria-hidden="true" />
-          {shipping.freeFrom !== null ? `Envío gratis desde ${formatARS(shipping.freeFrom)}` : "Envíos a domicilio"}
+          {shippingHeadline(shipping)}
         </li>
         <li className="hidden items-center gap-1.5 sm:flex">
           <Store className="size-4 text-mango-300" aria-hidden="true" />

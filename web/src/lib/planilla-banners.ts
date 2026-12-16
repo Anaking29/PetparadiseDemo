@@ -1,7 +1,6 @@
 // Lee la pestaña "Banners": las diapositivas del carrusel del inicio, en el mismo orden que la planilla.
 import { bannerPhoto, bannerPhotos, type BannerPhotoName } from "@/data/banners";
-import { brands } from "@/data/brands";
-import { clean, findHeader, isBlankRow, parseYesNo, PHOTO_HOSTS, text, type SheetRow } from "./planilla";
+import { brandKey, clean, findHeader, isBlankRow, knownBrands, parseYesNo, PHOTO_HOSTS, text, type SheetRow } from "./planilla";
 import type { Banner } from "./types";
 
 type Field = "eyebrow" | "title" | "text" | "button" | "link" | "photo" | "publish";
@@ -42,13 +41,13 @@ const SECTIONS: Record<string, string> = {
 };
 
 /** Una sección ("Promociones"), una marca ("Dogui"), una dirección de la página ("/gatos/snacks") o una web. */
-export function parseLink(raw: string): string | null {
+export function parseLink(raw: string, brands = knownBrands()): string | null {
   if (/^\/\S*$/.test(raw)) return raw;
   if (/^https?:\/\/\S+$/i.test(raw)) return raw;
   if (/^www\.\S+$/i.test(raw)) return `https://${raw}`;
   const name = clean(raw);
   if (Object.hasOwn(SECTIONS, name)) return SECTIONS[name];
-  const brand = brands.find((b) => clean(b.name) === name || b.slug === name);
+  const brand = brands.get(brandKey(raw));
   return brand ? `/marcas/${brand.slug}` : null;
 }
 
@@ -79,7 +78,11 @@ function parsePhoto(raw: string, href: string | null): { image: string; imagePos
   return { ...fallback, problem: `no tengo la foto "${raw}". Elegí una de la lista: ${names}` };
 }
 
-export function parseBannerRows(rows: SheetRow[]): { banners: Banner[]; warnings: string[]; hidden: number } {
+/** brands: las marcas a las que puede llevar un banner, con las nuevas de la planilla (ver parseCatalogRows). */
+export function parseBannerRows(
+  rows: SheetRow[],
+  brands = knownBrands(),
+): { banners: Banner[]; warnings: string[]; hidden: number } {
   const header = findHeader(rows, COLUMN_TITLES, (columns) => columns.title !== undefined);
   if (!header) {
     return {
@@ -111,7 +114,7 @@ export function parseBannerRows(rows: SheetRow[]): { banners: Banner[]; warnings
     const note = (problem: string) => warnings.push(`Fila ${rowNumber} (${title}): ${problem}.`);
 
     const link = get("link");
-    const href = link ? parseLink(link) : null;
+    const href = link ? parseLink(link, brands) : null;
     if (link && !href) {
       note(
         `no entiendo el enlace "${link}", así que se publica sin botón. ` +

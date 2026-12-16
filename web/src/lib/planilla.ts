@@ -4,14 +4,19 @@
 import { brands } from "@/data/brands";
 import { categories } from "@/data/categories";
 import { normalizeText } from "./format";
+import { driveFileId } from "./google-drive";
 import { allSpecies, speciesLabels } from "./species";
-import type { Product, Species } from "./types";
+import type { Product, ProductBrand, Species } from "./types";
 
 export type CellValue = string | number | boolean | Date | null;
 export type SheetRow = CellValue[];
 
 export type CatalogResult = {
   products: Product[];
+  /** Las marcas que conoce la página y las nuevas de la planilla, por su brandKey. */
+  brands: Map<string, ProductBrand>;
+  /** Las fotos de Google Drive: de su dirección en la página ("/fotos/...") a su código de Drive. */
+  drivePhotos: Record<string, string>;
   /** Problemas de filas puntuales: esas filas no se publican, o se publican sin el dato con problemas. */
   warnings: string[];
   summary: { published: number; hidden: number; withoutPhoto: number };
@@ -84,6 +89,9 @@ const CATEGORY_NAMES: Record<string, string[]> = {
   granja: ["granja", "gallinas"],
 };
 
+// Lo que se suele poner en la columna Marca cuando el producto no tiene.
+const NO_BRAND = ["sin marca", "ninguna", "no", "no tiene", "generico", "generica", "otra", "otras", "varias"];
+
 const YES = ["si", "s", "x", "1", "true", "verdadero"];
 const NO = ["no", "n", "0", "false", "falso"];
 
@@ -100,6 +108,13 @@ export function text(value: CellValue | undefined) {
   if (typeof value === "boolean") return value ? "Sí" : "No";
   return String(value).trim();
 }
+
+/**
+ * Un precio o un monto menor está mal escrito, y es mejor no publicarlo. La planilla de Google usa los números como en
+ * Estados Unidos: si alguien escribe 53.300, queda guardado 53,3 y la página mostraría $53. El producto más barato del
+ * local cuesta $500 (16/12/2026).
+ */
+export const MIN_AMOUNT = 500;
 
 /** Lee montos como 38900, "38.900", "$ 38.900,50" o "38900.5". */
 export function parseAmount(value: CellValue | undefined): number | null {
@@ -161,7 +176,30 @@ export function slugify(value: string) {
     .replace(/^-+|-+$/g, "");
 }
 
-type Photo = { src: string; credit?: string; illustrative?: boolean; problem?: string };
+/** Para reconocer una marca aunque la escriban distinto: "Pro Plan", "ProPlan" y "PRO-PLAN" son la misma. */
+export function brandKey(name: string) {
+  return slugify(name).replaceAll("-", "");
+}
+
+/** Las marcas que ya conoce la página (data/brands.ts), por su brandKey. */
+export function knownBrands() {
+  const found = new Map<string, ProductBrand>();
+  for (const { slug, name } of brands) {
+    found.set(brandKey(slug), { slug, name });
+    found.set(brandKey(name), { slug, name });
+  }
+  return found;
+}
+
+/** La marca de un producto. Si es nueva se suma a found, con el nombre como lo escribieron la primera vez. */
+function findBrand(value: string, found: Map<string, ProductBrand>) {
+  const key = brandKey(value);
+  if (!key || NO_BRAND.includes(clean(value))) return undefined;
+  if (!found.has(key)) found.set(key, { slug: slugify(value), name: value.replace(/\s+/g, " ") });
+  return found.get(key);
+}
+
+type Photo = { src: string; credit?: string; illustrative?: boolean; driveId?: string; problem?: string };
 
 /** photoFiles: las fotos de la carpeta, buscadas por su nombre en minúscula. */
 function findPhoto(value: string, sku: string, photoFiles: Map<string, string>): Photo {
@@ -172,13 +210,22 @@ function findPhoto(value: string, sku: string, photoFiles: Map<string, string>):
   });
 
   if (/^https?:\/\//i.test(value)) {
+    // La página la muestra desde app/fotos/[foto]/route.ts. El final del código cambia el nombre cuando cambian la
+    // foto, así nadie sigue viendo la anterior.
+    const driveId = driveFileId(value);
+    if (driveId) return { src: `/fotos/${slugify(sku)}-${driveId.slice(-8)}.webp`, driveId };
     try {
       const host = new URL(value).hostname;
       if (Object.hasOwn(PHOTO_HOSTS, host)) return { src: value, credit: PHOTO_HOSTS[host] };
     } catch {
       // Dirección mal escrita: se avisa más abajo.
     }
-    return { src: PLACEHOLDER_PHOTO, problem: "la foto tiene que ser un archivo de la carpeta de fotos" };
+    return {
+      src: PLACEHOLDER_PHOTO,
+      problem: value.includes("drive.google.com")
+        ? "el enlace de la foto no es de una foto de Google Drive (¿es el de la carpeta?)"
+        : "la foto tiene que ser un enlace de Google Drive o un archivo de la carpeta de fotos",
+    };
   }
 
   if (value) {
@@ -240,6 +287,8 @@ export function parseCatalogRows(rows: SheetRow[], options: { photoFiles: string
   const { headerIndex, columns } = found;
   const photoFiles = new Map(options.photoFiles.map((file) => [file.toLowerCase(), file]));
   const products: Product[] = [];
+  const brandsFound = knownBrands();
+  const drivePhotos: Record<string, string> = {};
   const warnings: string[] = [];
   const skus = new Set<string>();
   const slugs = new Set<string>();
@@ -283,6 +332,7 @@ export function parseCatalogRows(rows: SheetRow[], options: { photoFiles: string
 
     const price = parseAmount(get("price"));
     if (price === null || price <= 0) return skip("falta el precio o no es un número");
+    if (price < MIN_AMOUNT) return skip(`el precio ${price} es muy bajo. Va sin puntos ni comas, por ejemplo 53300`);
 
     let listPrice = parseAmount(get("listPrice")) ?? undefined;
     if (listPrice !== undefined && listPrice <= price) {
@@ -297,13 +347,10 @@ export function parseCatalogRows(rows: SheetRow[], options: { photoFiles: string
     const weight = parseWeight(weightCell);
     if (weight === null && text(weightCell)) note(`el peso "${text(weightCell)}" no es un número, así que no se muestra el precio por kilo`);
 
-    const brandName = text(get("brand"));
-    const brand = brandName ? brands.find((b) => clean(b.name) === clean(brandName) || b.slug === clean(brandName)) : undefined;
-    if (brandName && !brand) note(`la marca "${brandName}" todavía no está en la página, así que se publica sin marca`);
-
     const photo = findPhoto(text(get("image")), sku, photoFiles);
     if (photo.problem) note(photo.problem);
     if (photo.src === PLACEHOLDER_PHOTO) withoutPhoto++;
+    if (photo.driveId) drivePhotos[photo.src] = photo.driveId;
 
     let slug = slugify(name) || slugify(sku);
     if (slugs.has(slug)) slug = `${slug}-${slugify(sku)}`;
@@ -314,7 +361,7 @@ export function parseCatalogRows(rows: SheetRow[], options: { photoFiles: string
       sku,
       slug,
       name,
-      brand: brand?.slug,
+      brand: findBrand(text(get("brand")), brandsFound),
       species,
       category: category.slug,
       weightKg: weight ?? undefined,
@@ -329,5 +376,11 @@ export function parseCatalogRows(rows: SheetRow[], options: { photoFiles: string
     });
   });
 
-  return { products, warnings, summary: { published: products.length, hidden, withoutPhoto } };
+  return {
+    products,
+    brands: brandsFound,
+    drivePhotos,
+    warnings,
+    summary: { published: products.length, hidden, withoutPhoto },
+  };
 }

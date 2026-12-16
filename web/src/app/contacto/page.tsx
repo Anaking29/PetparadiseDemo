@@ -6,7 +6,7 @@ import { FacebookIcon, InstagramIcon, WhatsAppIcon } from "@/components/icons";
 import { PageHero, SectionHeading } from "@/components/ui/Section";
 import { photos } from "@/data/images";
 import { getStore } from "@/lib/catalog";
-import { formatARS } from "@/lib/format";
+import { shippingDetails } from "@/lib/shipping";
 import type { StoreSettings } from "@/lib/types";
 import { whatsappLink } from "@/lib/whatsapp";
 
@@ -15,15 +15,17 @@ export const metadata: Metadata = {
   description: "Escribinos por WhatsApp, llamanos o visitanos en el local. Envíos a domicilio y retiro en el local.",
 };
 
-function shippingInfoFor({ shipping }: StoreSettings) {
+function shippingInfoFor(store: StoreSettings) {
   return [
     {
       icon: Truck,
       title: "Envío a domicilio",
-      text:
-        shipping.freeFrom !== null
-          ? `Gratis en compras desde ${formatARS(shipping.freeFrom)} ${shipping.zone}. Para compras menores, el costo depende de la zona y te lo confirmamos antes de pagar.`
-          : `Hacemos envíos ${shipping.zone}, con compra mínima. Escribinos y te confirmamos el mínimo y el costo.`,
+      text: shippingDetails(store.shipping),
+      // A veces se puede llegar un poco más lejos, así que el local prefiere que le pregunten.
+      link: {
+        label: "Preguntar si llegan a mi casa",
+        href: whatsappLink(store.whatsapp, `¡Hola ${store.name}! Quería saber si hacen envíos a esta dirección: `),
+      },
     },
     {
       icon: Store,
@@ -130,13 +132,23 @@ export default async function ContactoPage() {
       <section id="envios" className="container-page mt-16 scroll-mt-40">
         <SectionHeading title="Envíos y retiros" />
         <ul className="grid gap-4 md:grid-cols-3">
-          {shippingInfoFor(store).map(({ icon: Icon, title, text }) => (
+          {shippingInfoFor(store).map(({ icon: Icon, title, text, link }) => (
             <li key={title} className="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-black/5">
               <span className="grid size-12 place-items-center rounded-2xl bg-mango-100 text-mango-700">
                 <Icon className="size-6" aria-hidden="true" />
               </span>
               <h3 className="mt-4 text-xl font-semibold">{title}</h3>
               <p className="mt-1 text-gray-600">{text}</p>
+              {link && (
+                <a
+                  href={link.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-3 flex w-fit items-center gap-1.5 text-sm font-extrabold text-brand-700 hover:underline"
+                >
+                  <WhatsAppIcon className="size-4 text-whatsapp-dark" /> {link.label}
+                </a>
+              )}
             </li>
           ))}
         </ul>

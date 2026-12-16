@@ -17,6 +17,8 @@ export type Sheet = { sheet: string; data: SheetRow[] };
 
 export type PlanillaData = {
   products: Product[];
+  /** Solo para el servidor: los códigos de las fotos de Google Drive (ver planilla.ts). */
+  drivePhotos: Record<string, string>;
   store: StoreSettings;
   banners: Banner[];
   rewards: Reward[];
@@ -69,7 +71,7 @@ export function parsePlanilla(sheets: Sheet[], options: { photoFiles: string[] }
 
   let banners: Banner[] = [];
   if (bannerSheet) {
-    const result = parseBannerRows(bannerSheet.data);
+    const result = parseBannerRows(bannerSheet.data, catalog.brands);
     banners = result.banners;
     addWarnings(bannerSheet.sheet, result.warnings);
     // Sin compras en la página no se muestran el carrito, la cuenta ni la tienda de puntos: los banners
@@ -96,6 +98,7 @@ export function parsePlanilla(sheets: Sheet[], options: { photoFiles: string[] }
 
   return {
     products: catalog.products,
+    drivePhotos: catalog.drivePhotos,
     store,
     banners,
     rewards,

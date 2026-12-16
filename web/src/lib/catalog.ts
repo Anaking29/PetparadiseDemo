@@ -1,10 +1,10 @@
 // Acceso a los datos de la planilla (ver planilla-source.ts): productos, datos del local, banners y premios.
 // El resto de la página pide esos datos solo a través de estas funciones. Son para el servidor:
 // los componentes "use client" leen los datos del local con useStore().
-import { brands } from "@/data/brands";
+import { brandColor, brands } from "@/data/brands";
 import { categories } from "@/data/categories";
 import { loadPlanilla } from "./planilla-source";
-import { discountPercent, getBrand, isOnSale, isOutOfStock } from "./product";
+import { discountPercent, isOnSale, isOutOfStock } from "./product";
 import { normalizeText } from "./format";
 import { speciesLabels } from "./species";
 import type { Product, Species } from "./types";
@@ -31,6 +31,12 @@ export async function getProducts() {
   return (await loadPlanilla()).products;
 }
 
+/** El código de Google Drive de una foto de la planilla. null si esa foto no está (o si ya la cambiaron). */
+export async function getDrivePhotoId(src: string) {
+  const { drivePhotos } = await loadPlanilla();
+  return Object.hasOwn(drivePhotos, src) ? drivePhotos[src] : null;
+}
+
 export async function getProductsBySpecies(species: Species) {
   return (await getProducts()).filter((product) => product.species.includes(species));
 }
@@ -45,16 +51,26 @@ export async function getCategoriesInUse(species: Species) {
   return categoriesFor(species).filter((category) => products.some((product) => product.category === category.slug));
 }
 
-/** Las marcas con productos publicados y cuántos tiene cada una, de la que tiene más a la que tiene menos. */
-export async function getBrandsInUse() {
-  const counts = new Map<string, number>();
-  for (const product of await getProducts()) {
-    if (product.brand) counts.set(product.brand, (counts.get(product.brand) ?? 0) + 1);
+/** Todas las marcas y cuántos productos publicados tiene cada una: las de data/brands.ts y las nuevas de la planilla. */
+export async function getBrands() {
+  const found = new Map(brands.map((brand) => [brand.slug, { ...brand, count: 0 }]));
+  for (const { brand } of await getProducts()) {
+    if (!brand) continue;
+    const entry = found.get(brand.slug) ?? { ...brand, color: brandColor(brand.slug), count: 0 };
+    entry.count++;
+    found.set(brand.slug, entry);
   }
-  return brands
-    .filter((brand) => counts.has(brand.slug))
-    .map((brand) => ({ ...brand, count: counts.get(brand.slug)! }))
-    .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, "es"));
+  return [...found.values()];
+}
+
+export async function getBrandBySlug(slug: string) {
+  return (await getBrands()).find((brand) => brand.slug === slug) ?? null;
+}
+
+/** Las marcas con productos publicados, de la que tiene más a la que tiene menos. */
+export async function getBrandsInUse() {
+  const inUse = (await getBrands()).filter((brand) => brand.count > 0);
+  return inUse.sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, "es"));
 }
 
 export async function getProductBySlug(slug: string) {
@@ -62,7 +78,7 @@ export async function getProductBySlug(slug: string) {
 }
 
 export async function getProductsByBrand(brand: string) {
-  return (await getProducts()).filter((product) => product.brand === brand);
+  return (await getProducts()).filter((product) => product.brand?.slug === brand);
 }
 
 export async function getPromoProducts() {
@@ -80,7 +96,7 @@ export async function searchProducts(query: string) {
     const category = categories.find((c) => c.slug === product.category)?.name ?? "";
     const species = product.species.map((s) => speciesLabels[s]).join(" ");
     const haystack = normalizeText(
-      [product.name, getBrand(product.brand)?.name ?? "", category, species, product.description].join(" "),
+      [product.name, product.brand?.name ?? "", category, species, product.description].join(" "),
     );
     return words.every((word) => haystack.includes(word));
   });

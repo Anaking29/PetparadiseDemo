@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { cacheLife } from "next/cache";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CircleCheck, CreditCard, Info, Sparkles, Store, Truck } from "lucide-react";
@@ -11,7 +10,9 @@ import { Breadcrumbs, SectionHeading } from "@/components/ui/Section";
 import { payments } from "@/config/store";
 import { getCategory, getProductBySlug, getProducts, getRelatedProducts, getStore } from "@/lib/catalog";
 import { formatARS, formatPoints } from "@/lib/format";
-import { discountPercent, getBrand, installmentValue, largeImage, photoNote, pointsFor, pricePerKg } from "@/lib/product";
+import { keepNotFoundBriefly } from "@/lib/not-found";
+import { discountPercent, installmentValue, largeImage, photoNote, pointsFor, pricePerKg } from "@/lib/product";
+import { shippingSummary } from "@/lib/shipping";
 import { speciesLabels } from "@/lib/species";
 import type { Product } from "@/lib/types";
 import { productQuestion, whatsappLink } from "@/lib/whatsapp";
@@ -42,7 +43,7 @@ export default async function ProductPage({ params }: PageProps<"/producto/[slug
   }
 
   const store = await getStore();
-  const brand = getBrand(product.brand);
+  const { brand } = product;
   const category = getCategory(product.category);
   const related = await getRelatedProducts(product);
   // Un producto para perros y gatos se muestra dentro de la primera (Perros).
@@ -52,9 +53,7 @@ export default async function ProductPage({ params }: PageProps<"/producto/[slug
   const installment = installmentValue(product.price, store.installments);
   const note = photoNote(product);
   const perks = [
-    store.shipping.freeFrom !== null
-      ? { icon: Truck, title: "Envío gratis", text: `Desde ${formatARS(store.shipping.freeFrom)}` }
-      : { icon: Truck, title: "Envío a domicilio", text: "Con compra mínima" },
+    { icon: Truck, ...shippingSummary(store.shipping) },
     { icon: Store, title: "Retiro en el local", text: "Sin cargo" },
     store.installments
       ? { icon: CreditCard, title: "Cuotas sin interés", text: "Con tarjeta de crédito" }
@@ -185,15 +184,6 @@ export default async function ProductPage({ params }: PageProps<"/producto/[slug
       )}
     </div>
   );
-}
-
-/**
- * "Producto no encontrado" se guarda como mucho 5 minutos (las demás páginas, hasta una semana). Si no, al volver
- * a publicar un producto que estaba oculto, el primer cliente que entra lo seguiría viendo como no encontrado.
- */
-async function keepNotFoundBriefly() {
-  "use cache";
-  cacheLife({ stale: 30, revalidate: 60, expire: 300 });
 }
 
 /** Sin dato de stock en la planilla no se dice nada: el producto está disponible. */

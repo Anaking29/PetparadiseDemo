@@ -10,14 +10,13 @@ import { cart, cartDrawer } from "@/lib/cart";
 import { cn, formatARS, formatNumber } from "@/lib/format";
 import {
   discountPercent,
-  getBrand,
   getCategoryName,
-  hasFreeShipping,
   installmentValue,
   isOutOfStock,
   maxQuantity,
   pointsFor,
   pricePerKg,
+  reachesFreeShipping,
   unitsLeft,
 } from "@/lib/product";
 import type { Product } from "@/lib/types";
@@ -28,13 +27,13 @@ export function ProductCard({ product, eager = false }: { product: Product; eage
   const store = useStore();
   const [qty, setQty] = useState(1);
   const [added, setAdded] = useState(false);
-  const brand = getBrand(product.brand);
+  const { brand } = product;
   const discount = discountPercent(product);
   const perKg = pricePerKg(product);
   const installment = installmentValue(product.price, store.installments);
   const outOfStock = isOutOfStock(product);
   const left = unitsLeft(product);
-  const freeShipping = hasFreeShipping(product.price, store.shipping) && !outOfStock;
+  const freeShipping = reachesFreeShipping(product.price, store.shipping) && !outOfStock;
   const hasTopLabel = discount > 0 || freeShipping;
   const href = `/producto/${product.slug}`;
 

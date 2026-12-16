@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { PawPrint, SlidersHorizontal } from "lucide-react";
 import { cn } from "@/lib/format";
-import { discountPercent, getBrand, isOnSale, isOutOfStock } from "@/lib/product";
+import { discountPercent, isOnSale, isOutOfStock } from "@/lib/product";
 import { allSpecies, speciesLabels } from "@/lib/species";
 import type { Product, Species } from "@/lib/types";
 import { ProductGrid } from "./ProductGrid";
@@ -47,13 +47,11 @@ export function ProductBrowser({
   const [filtersOpen, setFiltersOpen] = useState(false);
 
   const brandOptions = useMemo(() => {
-    const counts = new Map<string, number>();
-    for (const product of products) {
-      if (product.brand) counts.set(product.brand, (counts.get(product.brand) ?? 0) + 1);
+    const found = new Map<string, { slug: string; name: string; count: number }>();
+    for (const { brand } of products) {
+      if (brand) found.set(brand.slug, { ...brand, count: (found.get(brand.slug)?.count ?? 0) + 1 });
     }
-    return [...counts.entries()]
-      .map(([slug, count]) => ({ slug, count, name: getBrand(slug)?.name ?? slug }))
-      .sort((a, b) => a.name.localeCompare(b.name));
+    return [...found.values()].sort((a, b) => a.name.localeCompare(b.name));
   }, [products]);
 
   // El filtro de mascota ofrece solo las que tienen productos en la lista.
@@ -74,7 +72,7 @@ export function ProductBrowser({
         (!onlyPromo || isOnSale(product)) &&
         (!onlyStock || !isOutOfStock(product)) &&
         (species === "todos" || product.species.includes(species)) &&
-        (selectedBrands.length === 0 || (product.brand !== undefined && selectedBrands.includes(product.brand))),
+        (selectedBrands.length === 0 || (product.brand !== undefined && selectedBrands.includes(product.brand.slug))),
     );
     const sorted = [...list];
     if (sort === "menor-precio") sorted.sort((a, b) => a.price - b.price);
