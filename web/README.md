@@ -1,6 +1,6 @@
 # Pet Paradise · tienda online (prototipo)
 
-Prototipo de la tienda, con los productos del local (pasados de su Excel el 10/12/2026, con los precios de venta del 12/12/2026). Por ahora funciona como **catálogo**: muestra los productos y los precios, y las consultas van por WhatsApp. El carrito, las cuentas y la tienda de puntos están hechos como demo y se prenden desde la planilla (ver [Compras en la página](#compras-en-la-página)).
+Prototipo de la tienda, con los productos del local (pasados de su Excel el 10/12/2026, con los precios de venta del 17/12/2026). Por ahora funciona como **catálogo**: muestra los productos y los precios, y las consultas van por WhatsApp. El carrito, las cuentas y la tienda de puntos están hechos como demo y se prenden desde la planilla (ver [Compras en la página](#compras-en-la-página)).
 
 ## Cómo verla en tu compu
 
@@ -56,7 +56,7 @@ Solo **Productos** es obligatoria. Si falta otra pestaña, o no tiene nada para 
 - **Envíos**: en Datos del local. **Envío gratis** lleva **Sí** si es siempre gratis dentro de la zona, un monto si es gratis a partir de una compra, o **No** si se cobra. **Zona de envío** dice hasta dónde llegan, y **Compra mínima para envíos**, el monto (o **Sí** para decir que hay un mínimo sin decir cuánto, o **No** si no piden).
 - **Logo Data Fiscal de ARCA**: ver [Data Fiscal](#data-fiscal).
 - **Prender las compras en la página**: ver [Compras en la página](#compras-en-la-página).
-- **Fotos de productos**: para poner o cambiar una, se sube a Google Drive y se pega su enlace en la columna **Foto**. Si la columna está vacía, la página usa la de `public/productos` que tiene el código como nombre (por ejemplo `PER-0001.webp`). Si no hay ninguna, aparece "Foto próximamente". Las que terminan en `.ilustrativa.webp` muestran algo parecido, no ese producto, y la página lo aclara. Ver [Fotos de productos](#fotos-de-productos).
+- **Fotos de productos**: la columna **Foto** tiene el enlace de la foto de cada producto. Para cambiarla, se sube la nueva a Google Drive y se pega su enlace en lugar del que está. Si la columna está vacía, la página usa la de `public/productos` que tiene el código como nombre (por ejemplo `PER-0001.webp`). Si no hay ninguna, aparece "Foto próximamente". Las que terminan en `.ilustrativa.webp` muestran algo parecido, no ese producto, y la página lo aclara. Ver [Fotos de productos](#fotos-de-productos).
 - **Textos de los banners**: se publican tal cual. Si un banner nombra un precio, un descuento o una fecha, hay que cambiarlo (o ponerle No en Publicar) cuando termine la promo.
 - **Nada de costos ni proveedores**: la planilla publicada en Google la puede ver cualquiera que tenga el enlace. Las columnas que la página no conoce no aparecen en la tienda, pero sí en la planilla publicada.
 
@@ -88,7 +88,7 @@ Si cambia la dirección de la página, hay que sacar el código de nuevo. Los pa
 
 ## Fotos de productos
 
-Para cambiar la foto de un producto, o ponerle una a uno nuevo, hay dos formas. Si tiene las dos, se ve la de la planilla.
+Para cambiar la foto de un producto, o ponerle una a uno nuevo, hay dos formas. Si tiene las dos, se ve la de Google Drive.
 
 - **Desde la planilla, con Google Drive**: es la más fácil y no hace falta volver a publicar la página. Ver [Fotos desde Google Drive](#fotos-desde-google-drive).
 - **Con el recortador**: la foto queda sin fondo y prolija, como las que ya están. Ver [Fotos con el recortador](#fotos-con-el-recortador).
@@ -100,12 +100,14 @@ Todos los productos publicados tienen foto (cargadas el 12/12/2026). Hay de dos 
 
 Las ilustrativas conviene cambiarlas por fotos del producto que vende el local. Con pegar el enlace de la nueva en la planilla, o guardarla con el código (`PER-0372.webp`), alcanza: le gana a la ilustrativa y el cartel se va solo.
 
+La columna **Foto** de la planilla ya trae el enlace de la foto que tiene cada producto (`https://petparadisedemo.vercel.app/productos/PER-0001.webp`), para poder abrirla desde ahí. También sirve para usar la foto de otro producto: se copia su enlace. La página mira solo el nombre del archivo, así que esos enlaces siguen sirviendo si cambia la dirección de la página. En ese caso, para poder abrirlos desde la planilla, cambiá el comienzo de todos juntos con **Buscar y reemplazar**.
+
 ### Fotos desde Google Drive
 
 1. En Google Drive, creá una carpeta para las fotos y compartila (una sola vez): clic derecho en la carpeta → **Compartir** → en **Acceso general**, elegí **Cualquier persona con el enlace**, como **Lector**. Todo lo que se sube ahí queda compartido. Según el idioma de la cuenta, Google dice "enlace" o "vínculo".
 2. Subí la foto a esa carpeta.
 3. Clic derecho en la foto (no en la carpeta) → **Compartir** → **Copiar enlace**.
-4. Pegalo en la columna **Foto** del producto, tal cual. En uno o dos minutos se ve en la página.
+4. Pegalo en la columna **Foto** del producto, en lugar del enlace que está. En uno o dos minutos se ve en la página. Para volver a la foto de antes, borralo.
 
 La página la muestra achicada, para que cargue rápido, pero no le saca el fondo: conviene que el producto salga entero, de frente, sobre un fondo liso y claro. Cada foto queda guardada hasta un mes, así que para cambiarla hay que subir otra y pegar el enlace nuevo, no reemplazar el archivo en Drive.
 
@@ -125,7 +127,7 @@ Para que las fotos nuevas se vean iguales y prolijas (sin fondo, con buena luz y
 
    Procesa las fotos nuevas y las que cambiaron (para rehacer todas, agregá `--todas`). Tarda unos segundos por foto.
 4. **Revisalas** en `fotos-originales\_antes-y-despues.jpg`, que muestra cada foto antes y después. Si a alguna le falta un pedazo (pasa cuando el paquete no entra entero en la foto), sacá otra; o, para usarla entera, sin sacarle el fondo y solo con la luz corregida, volvé a correr el comando agregando al final `--sin-recorte PER-0001` (varios códigos, separados por comas). Esa elección queda anotada hasta que cambies la foto.
-5. **Listo.** Las fotos quedan en `public/productos` como `PER-0001.webp` y la página las encuentra solas por el código (la columna **Foto** puede quedar vacía). Se suben a la página con el resto de los cambios. Si reemplazaste una foto por otra con el mismo nombre, quien ya había visto la anterior puede tardar hasta una hora en ver la nueva.
+5. **Listo.** Las fotos quedan en `public/productos` como `PER-0001.webp` y la página las encuentra solas por el código (la columna **Foto** puede quedar vacía, o con el enlace que ya trae). Se suben a la página con el resto de los cambios. Si reemplazaste una foto por otra con el mismo nombre, quien ya había visto la anterior puede tardar hasta una hora en ver la nueva.
 
 Si hay que instalar el recortador en otra compu (hace falta [Python](https://www.python.org/downloads/) 3.10 o más nuevo):
 
@@ -140,13 +142,17 @@ Y bajá el modelo [isnet-general-use.onnx](https://github.com/danielgatis/rembg/
 
 Con la tienda online, la planilla se edita en Google y la página la lee sola. Se configura una sola vez:
 
-1. Subí `datos/productos.xlsx` a Google Drive, abrilo y guardalo como planilla de Google (**Archivo → Guardar como Hojas de cálculo de Google**). Tiene que quedar con todas las pestañas y sus nombres tal cual (Productos, Datos del local, Banners, Premios).
-2. Compartila (para editar) solo con quienes la van a cambiar.
-3. **Archivo → Compartir → Publicar en la Web**: elegí **Documento completo**, publicá y copiá el enlace. Si publicás una sola pestaña, la página solo ve esa.
+1. Subí `datos/productos.xlsx` a Google Drive y usalo así, sin convertirlo a Hojas de cálculo de Google. Tiene que quedar con todas las pestañas y sus nombres tal cual (Productos, Datos del local, Banners, Premios).
+2. Abrilo y tocá **Compartir**. En **Acceso general**, elegí **Cualquier persona con el enlace**, como **Lector**. Como **Editor**, agregá solo el Gmail de quienes la van a cambiar.
+3. Tocá **Copiar enlace**. Empieza con `https://docs.google.com/spreadsheets/d/`.
 4. Poné ese enlace en la variable `PLANILLA_GOOGLE_URL`:
-   - En el hosting: en las variables de entorno del proyecto. Después hay que volver a publicar la página.
+   - En Vercel: en el proyecto, **Environment Variables**. Después hay que volver a publicar la página (**Deployments** → los tres puntos del último → **Redeploy**).
    - Para probar en la compu: creá en esta carpeta el archivo `.env.local` con la línea `PLANILLA_GOOGLE_URL=<el enlace>` y volvé a prender `npm run dev`.
-5. Listo. Los cambios aparecen en la página en unos minutos: Google tarda hasta 5 en actualizar lo publicado, y la página mira la planilla en cada visita, como mucho una vez por minuto. El primero que entra después de un cambio puede ver lo anterior unos segundos, hasta que la página se corrige sola. Los que siguen ya ven lo nuevo.
+5. Listo. Los cambios aparecen en uno o dos minutos: la página mira la planilla en cada visita, como mucho una vez por minuto. El primero que entra después de un cambio puede ver lo anterior unos segundos, hasta que la página se corrige sola. Los que siguen ya ven lo nuevo.
+
+Va siempre el enlace de esta planilla, nunca el de una con costos o ganancias: quien tenga el enlace la puede ver entera. Si hay que cambiar todo junto (por ejemplo, con una lista de precios nueva), en Drive se sube el archivo nuevo como otra versión del mismo (clic derecho → **Información del archivo** → **Administrar versiones** → **Subir nueva versión**) y el enlace no cambia.
+
+También sirve el enlace de **Archivo → Compartir → Publicar en la Web** de una planilla convertida a Hojas de cálculo (con **Documento completo**), pero Google tarda hasta 5 minutos más en actualizarla.
 
 Para volver a usar el archivo de esta carpeta, borrá la variable (o el `.env.local`) y volvé a prender `npm run dev`: si no, Next no se da cuenta.
 

@@ -201,6 +201,18 @@ function findBrand(value: string, found: Map<string, ProductBrand>) {
 
 type Photo = { src: string; credit?: string; illustrative?: boolean; driveId?: string; problem?: string };
 
+/**
+ * El archivo de una foto de la página, sacado de su enlace (https://.../productos/PER-0001.webp). Vale con cualquier
+ * dirección: así los enlaces de la planilla siguen sirviendo cuando la página se mude a la definitiva.
+ */
+function pagePhotoFile(link: string) {
+  try {
+    return decodeURIComponent(new URL(link).pathname).match(/^\/productos\/([^/]+)$/)?.[1];
+  } catch {
+    return undefined; // No es un enlace.
+  }
+}
+
 /** photoFiles: las fotos de la carpeta, buscadas por su nombre en minúscula. */
 function findPhoto(value: string, sku: string, photoFiles: Map<string, string>): Photo {
   const byName = (name: string) => photoFiles.get(name.toLowerCase());
@@ -209,7 +221,16 @@ function findPhoto(value: string, sku: string, photoFiles: Map<string, string>):
     illustrative: file.toLowerCase().includes(`${ILLUSTRATIVE}.`),
   });
 
-  if (/^https?:\/\//i.test(value)) {
+  // La foto del producto le gana a la ilustrativa: al agregarla, la otra deja de usarse sola.
+  const ownNames = [sku, `${sku}${ILLUSTRATIVE}`].flatMap((name) => PHOTO_EXTENSIONS.map((extension) => `${name}.${extension}`));
+  const pageFile = pagePhotoFile(value);
+  // El enlace de la foto que ya tiene el producto es lo mismo que dejar la celda vacía.
+  if (!value || (pageFile && ownNames.some((name) => name.toLowerCase() === pageFile.toLowerCase()))) {
+    const file = ownNames.map(byName).find(Boolean);
+    return file ? fromFile(file) : { src: PLACEHOLDER_PHOTO };
+  }
+
+  if (!pageFile && /^https?:\/\//i.test(value)) {
     // La página la muestra desde app/fotos/[foto]/route.ts. El final del código cambia el nombre cuando cambian la
     // foto, así nadie sigue viendo la anterior.
     const driveId = driveFileId(value);
@@ -228,15 +249,9 @@ function findPhoto(value: string, sku: string, photoFiles: Map<string, string>):
     };
   }
 
-  if (value) {
-    const file = byName(value);
-    return file ? fromFile(file) : { src: PLACEHOLDER_PHOTO, problem: `no encuentro la foto "${value}" en la carpeta de fotos` };
-  }
-
-  // La foto del producto le gana a la ilustrativa: al agregarla, la otra deja de usarse sola.
-  const names = [sku, `${sku}${ILLUSTRATIVE}`].flatMap((name) => PHOTO_EXTENSIONS.map((extension) => `${name}.${extension}`));
-  const file = names.map(byName).find(Boolean);
-  return file ? fromFile(file) : { src: PLACEHOLDER_PHOTO };
+  const name = pageFile ?? value;
+  const file = byName(name);
+  return file ? fromFile(file) : { src: PLACEHOLDER_PHOTO, problem: `no encuentro la foto "${name}" en la carpeta de fotos` };
 }
 
 export function isBlankRow(row: SheetRow) {
