@@ -17,14 +17,7 @@ const nextConfig: NextConfig = {
     if (process.env.NODE_ENV !== "production") return [];
     return [{ source: "/productos/:foto*", headers: [{ key: "Cache-Control", value: "public, max-age=3600" }] }];
   },
-  turbopack: {
-    rules: {
-      "*.css": {
-        loaders: ["@tailwindcss/turbopack"],
-        as: "*.css",
-      },
-    },
-  },
+  // Tailwind se conecta en postcss.config.mjs, no acá: así los estilos salen igual con Turbopack y con webpack.
 };
 
 export default nextConfig;
