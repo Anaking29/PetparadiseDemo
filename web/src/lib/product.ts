@@ -2,6 +2,7 @@
 // Las que dependen de los datos del local los reciben: en el servidor salen de getStore()
 // y en el navegador de useStore().
 import { categories } from "@/data/categories";
+import { shortDate } from "./dates";
 import type { Product, StoreSettings } from "./types";
 
 export function getCategoryName(slug: string) {
@@ -30,6 +31,30 @@ export function isOnSale(product: Product) {
 export function discountPercent(product: Product) {
   if (!isOnSale(product)) return 0;
   return Math.round((1 - product.price / product.listPrice!) * 100);
+}
+
+/** Las fechas de una promo: "del 17/12 al 31/12/2026", o "hasta el 31/12/2026" si no tiene fecha de inicio. */
+export function promoPeriod({ from, until }: NonNullable<Product["promo"]>) {
+  if (!from) return `hasta el ${shortDate(until, true)}`;
+  const sameYear = from.slice(0, 4) === until.slice(0, 4);
+  return `del ${shortDate(from, !sameYear)} al ${shortDate(until, true)}`;
+}
+
+/**
+ * Lo que se puede decir de varias promos juntas: "Hasta 15% off" (o "10% off" si todas tienen el mismo descuento), el
+ * último día si todas terminan el mismo, y las fechas si todas tienen las mismas.
+ */
+export function promoSummary(products: Product[]) {
+  const discounts = new Set(products.map(discountPercent));
+  const max = Math.max(0, ...discounts);
+  const ends = new Set(products.map((product) => product.promo?.until));
+  const periods = new Set(products.map((product) => (product.promo ? promoPeriod(product.promo) : undefined)));
+  const only = <T,>(values: Set<T | undefined>) => (values.size === 1 ? [...values][0] : undefined);
+  return {
+    headline: discounts.size === 1 ? `${max}% off` : `Hasta ${max}% off`,
+    until: only(ends),
+    period: only(periods),
+  };
 }
 
 export function pricePerKg(product: Product) {

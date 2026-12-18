@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CircleCheck, CreditCard, Info, Sparkles, Store, Truck } from "lucide-react";
+import { CircleCheck, Clock, CreditCard, Info, Sparkles, Store, Truck } from "lucide-react";
 import { WhatsAppIcon } from "@/components/icons";
 import { AddToCart } from "@/components/product/AddToCart";
 import { ProductGrid } from "@/components/product/ProductGrid";
@@ -11,7 +11,7 @@ import { payments } from "@/config/store";
 import { getCategory, getProductBySlug, getProducts, getRelatedProducts, getStore } from "@/lib/catalog";
 import { formatARS, formatPoints } from "@/lib/format";
 import { keepNotFoundBriefly } from "@/lib/not-found";
-import { discountPercent, installmentValue, largeImage, photoNote, pointsFor, pricePerKg } from "@/lib/product";
+import { discountPercent, installmentValue, largeImage, photoNote, pointsFor, pricePerKg, promoPeriod } from "@/lib/product";
 import { shippingSummary } from "@/lib/shipping";
 import { speciesLabels } from "@/lib/species";
 import type { Product } from "@/lib/types";
@@ -118,6 +118,11 @@ export default async function ProductPage({ params }: PageProps<"/producto/[slug
                 </span>
               )}
             </p>
+            {product.promo && (
+              <p className="mt-3 flex items-center gap-1.5 text-sm font-extrabold text-coral-600">
+                <Clock className="size-4 shrink-0" aria-hidden="true" /> Promo válida {promoPeriod(product.promo)}
+              </p>
+            )}
 
             <StockStatus product={product} />
 

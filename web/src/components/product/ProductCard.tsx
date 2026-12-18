@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Check, Truck } from "lucide-react";
+import { Check, Clock, Truck } from "lucide-react";
 import { WhatsAppIcon } from "@/components/icons";
 import { useStore } from "@/components/layout/StoreProvider";
 import { QuantityStepper } from "@/components/ui/QuantityStepper";
 import { cart, cartDrawer } from "@/lib/cart";
+import { shortDate } from "@/lib/dates";
 import { cn, formatARS, formatNumber } from "@/lib/format";
 import {
   discountPercent,
@@ -125,6 +126,16 @@ export function ProductCard({ product, eager = false }: { product: Product; eage
               </span>
             )}
           </p>
+          {product.promo && (
+            // En las tarjetas angostas (dos por fila en el celular) dice solo "Hasta el 31/12", para que entre en una línea.
+            <p className="mt-1 flex items-center gap-1 text-xs font-extrabold text-coral-600">
+              <Clock className="size-3.5 shrink-0" aria-hidden="true" />
+              <span>
+                <span className="hidden @min-[11rem]:inline">Promo hasta</span>
+                <span className="@min-[11rem]:hidden">Hasta</span> el {shortDate(product.promo.until)}
+              </span>
+            </p>
+          )}
         </div>
 
         {/* Con compras en la página: la cantidad y el botón Comprar (en tarjetas angostas, como en el celular,

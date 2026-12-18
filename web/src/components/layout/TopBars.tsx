@@ -1,5 +1,8 @@
-import { MessageCircle, Sparkles, Store, Truck } from "lucide-react";
-import { getStore } from "@/lib/catalog";
+import Link from "next/link";
+import { ArrowRight, MessageCircle, Sparkles, Store, Tag, Truck } from "lucide-react";
+import { getPromoProducts, getStore } from "@/lib/catalog";
+import { cn } from "@/lib/format";
+import { promoSummary } from "@/lib/product";
 import { shippingHeadline } from "@/lib/shipping";
 
 export function DemoBar() {
@@ -10,20 +13,32 @@ export function DemoBar() {
   );
 }
 
+// Con promos vigentes, la primera es un enlace a las promos, y las demás se corren: cada una aparece en una pantalla más
+// ancha que sin promos, para que entren en una sola línea.
 export async function AnnouncementBar() {
-  const { shipping, onlineShop } = await getStore();
+  const [{ shipping, onlineShop }, promos] = await Promise.all([getStore(), getPromoProducts()]);
+  const hasPromos = promos.length > 0;
   return (
     <div className="bg-brand-950 text-brand-100">
       <ul className="container-page flex items-center justify-center gap-6 py-2 text-xs font-semibold sm:text-[13px]">
-        <li className="flex items-center gap-1.5">
+        {hasPromos && (
+          <li>
+            <Link href="/promociones" className="group flex items-center gap-1.5 font-extrabold text-mango-200 hover:text-white">
+              <Tag className="size-4 text-mango-300" aria-hidden="true" />
+              Promos: {promoSummary(promos).headline.toLowerCase()}
+              <ArrowRight className="size-3.5 transition group-hover:translate-x-0.5" aria-hidden="true" />
+            </Link>
+          </li>
+        )}
+        <li className={cn("items-center gap-1.5", hasPromos ? "hidden sm:flex" : "flex")}>
           <Truck className="size-4 text-mango-300" aria-hidden="true" />
           {shippingHeadline(shipping)}
         </li>
-        <li className="hidden items-center gap-1.5 sm:flex">
+        <li className={cn("hidden items-center gap-1.5", hasPromos ? "md:flex" : "sm:flex")}>
           <Store className="size-4 text-mango-300" aria-hidden="true" />
           Retiro sin cargo en el local
         </li>
-        <li className="hidden items-center gap-1.5 md:flex">
+        <li className={cn("hidden items-center gap-1.5", hasPromos ? "lg:flex" : "md:flex")}>
           {onlineShop ? (
             <>
               <Sparkles className="size-4 text-mango-300" aria-hidden="true" />

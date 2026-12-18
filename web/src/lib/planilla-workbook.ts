@@ -10,6 +10,7 @@ import { parseCatalogRows, type SheetRow } from "./planilla";
 import { parseBannerRows } from "./planilla-banners";
 import { parseStoreRows } from "./planilla-local";
 import { parseRewardRows } from "./planilla-premios";
+import { isOnSale } from "./product";
 import { isShopLink } from "./shop";
 import type { Banner, Product, Reward, StoreSettings } from "./types";
 
@@ -41,7 +42,7 @@ const TAB_NAMES = {
 };
 const HELP_TABS = ["como usar", "listas", "ayuda", "instrucciones"];
 
-export function parsePlanilla(sheets: Sheet[], options: { photoFiles: string[] }): PlanillaData {
+export function parsePlanilla(sheets: Sheet[], options: { photoFiles: string[]; today?: string }): PlanillaData {
   const byName = (names: string[]) => sheets.find((sheet) => names.includes(normalizeText(sheet.sheet)));
   const storeSheet = byName(TAB_NAMES.store);
   const bannerSheet = byName(TAB_NAMES.banners);
@@ -69,17 +70,22 @@ export function parsePlanilla(sheets: Sheet[], options: { photoFiles: string[] }
     addWarnings(storeSheet.sheet, result.warnings);
   }
 
+  // Los banners que llevan a las promos se muestran solo mientras hay alguna: sin promos llevarían a una página vacía.
+  // Así el de la planilla aparece y desaparece solo, con las fechas de las promos.
+  const hasPromos = catalog.products.some(isOnSale);
+  const withoutEmptyPromos = (list: Banner[]) => (hasPromos ? list : list.filter((banner) => banner.cta?.href !== "/promociones"));
+
   let banners: Banner[] = [];
   if (bannerSheet) {
     const result = parseBannerRows(bannerSheet.data, catalog.brands);
-    banners = result.banners;
+    banners = withoutEmptyPromos(result.banners);
     addWarnings(bannerSheet.sheet, result.warnings);
     // Sin compras en la página no se muestran el carrito, la cuenta ni la tienda de puntos: los banners
     // que llevan ahí no se publican, y vuelven solos al prender las compras.
     if (!store.onlineShop) banners = banners.filter((banner) => !(banner.cta && isShopLink(banner.cta.href)));
     if (banners.length === 0) warnings.push(`${bannerSheet.sheet}: no hay ningún banner para publicar, así que se muestran los de ejemplo.`);
   }
-  if (banners.length === 0) banners = defaultBannersFor(store.onlineShop);
+  if (banners.length === 0) banners = withoutEmptyPromos(defaultBannersFor(store.onlineShop));
 
   let rewards: Reward[] = [];
   if (rewardSheet) {

@@ -49,11 +49,12 @@ const localBanner: Banner = {
 };
 
 const defaultBanners: Banner[] = [
+  // Se muestra solo mientras hay promos (planilla-workbook.ts). No nombra descuentos ni fechas: no sabe cuáles son.
   {
     ...bannerPhoto("promos"),
-    eyebrow: "Promos de fin de año",
-    title: "Hasta 15% off en alimentos",
-    text: "Las marcas que tu mascota ama, con descuentos que te van a encantar.",
+    eyebrow: "Promos",
+    title: "Precios especiales para tu mascota",
+    text: "Descuentos por tiempo limitado en productos seleccionados.",
     cta: { label: "Ver promociones", href: "/promociones" },
   },
   {

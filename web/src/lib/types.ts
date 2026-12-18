@@ -34,9 +34,12 @@ export type Product = {
   category: string;
   /** Peso en kg, para mostrar el precio por kilo. */
   weightKg?: number;
+  /** El precio que se cobra hoy: durante una promo, el precio promo. */
   price: number;
-  /** Precio anterior (si está en promoción). */
+  /** Durante una promo, el precio de siempre (se muestra tachado). */
   listPrice?: number;
+  /** Durante una promo, sus fechas como "2026-12-31" (from puede faltar). Fuera de esas fechas no está. */
+  promo?: { from?: string; until: string };
   /** Unidades disponibles. Sin dato (vacío en la planilla), el producto está disponible y no se dice cuántas quedan. */
   stock?: number;
   image: string;

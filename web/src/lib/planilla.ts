@@ -3,6 +3,7 @@
 // una planilla de Google o un archivo subido desde un panel.
 import { brands } from "@/data/brands";
 import { categories } from "@/data/categories";
+import { argentinaToday, isoDate, monthFromName } from "./dates";
 import { normalizeText } from "./format";
 import { driveFileId } from "./google-drive";
 import { allSpecies, speciesLabels } from "./species";
@@ -42,7 +43,9 @@ type Field =
   | "category"
   | "weight"
   | "price"
-  | "listPrice"
+  | "promoPrice"
+  | "promoFrom"
+  | "promoUntil"
   | "stock"
   | "image"
   | "description"
@@ -59,7 +62,9 @@ const COLUMN_TITLES: Record<Field, string[]> = {
   category: ["categoria", "rubro", "familia", "seccion"],
   weight: ["peso (kg)", "peso", "peso kg", "kg", "kilos"],
   price: ["precio", "precio de venta", "precio venta", "pvp", "precio final", "precio al publico"],
-  listPrice: ["precio anterior", "precio antes", "antes", "precio normal", "precio sin descuento"],
+  promoPrice: ["precio promo", "precio de promo", "precio promocion", "precio de promocion", "precio oferta", "precio de oferta"],
+  promoFrom: ["promo desde", "oferta desde", "promocion desde"],
+  promoUntil: ["promo hasta", "oferta hasta", "promocion hasta"],
   stock: ["stock", "cantidad", "existencia", "existencias", "unidades"],
   image: ["foto", "imagen", "foto (archivo)"],
   description: ["descripcion", "detalle"],
@@ -135,6 +140,41 @@ function parseWeight(value: CellValue | undefined): number | null {
   const amount = parseAmount(match[1]);
   if (amount === null || amount <= 0) return null;
   return match[2]?.startsWith("g") ? amount / 1000 : amount;
+}
+
+/**
+ * Una fecha de la planilla, como "2026-12-31", o null si no se entiende. Acepta 31/12/2026, 31/12/26, 31-12-2026,
+ * 31.12.2026, 2026-12-31, "31 de diciembre de 2026", "31 dic" y las celdas guardadas como fecha. Sin el año, toma el
+ * más cercano a hoy (today, como "2026-12-17"): el 5/1 escrito en diciembre es el de enero que viene.
+ * Las columnas de fechas van con formato de texto en la planilla: la de Google usa las fechas como en Estados Unidos
+ * (mes/día) y, si las convirtiera, el 5/1 quedaría como 1 de mayo.
+ */
+export function parseDate(value: CellValue | undefined, today: string): string | null {
+  if (value instanceof Date) return Number.isNaN(value.getTime()) ? null : value.toISOString().slice(0, 10);
+  // Una fecha guardada como número de Excel: los días desde el 30/12/1899 (46000 es el 9/12/2025).
+  if (typeof value === "number") {
+    if (!Number.isInteger(value) || value < 40000 || value > 80000) return null;
+    return new Date((value - 25569) * 86_400_000).toISOString().slice(0, 10);
+  }
+  const raw = clean(text(value));
+  const iso = raw.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+  if (iso) return isoDate(Number(iso[1]), Number(iso[2]), Number(iso[3]));
+
+  const numbers = raw.match(/^(\d{1,2})\s*[/.-]\s*(\d{1,2})(?:\s*[/.-]\s*(\d{4}|\d{2}))?$/);
+  const words = raw.match(/^(?:[a-z]+,?\s+)?(\d{1,2})\s+(?:de\s+)?([a-z]+)\.?(?:\s+(?:del?\s+)?(\d{4}))?$/);
+  const match = numbers ?? words;
+  if (!match) return null;
+  const day = Number(match[1]);
+  const month = numbers ? Number(match[2]) : monthFromName(match[2]);
+  if (month === null) return null;
+  if (match[3]) return isoDate(match[3].length === 2 ? 2000 + Number(match[3]) : Number(match[3]), month, day);
+
+  const todayYear = Number(today.slice(0, 4));
+  const distance = (date: string) => Math.abs(Date.parse(date) - Date.parse(today));
+  const candidates = [todayYear - 1, todayYear, todayYear + 1]
+    .map((candidate) => isoDate(candidate, month, day))
+    .filter((date): date is string => date !== null);
+  return candidates.length === 0 ? null : candidates.reduce((best, date) => (distance(date) < distance(best) ? date : best));
 }
 
 export function parseYesNo(value: CellValue | undefined): boolean | null {
@@ -291,7 +331,63 @@ function findColumns(rows: SheetRow[]) {
   });
 }
 
-export function parseCatalogRows(rows: SheetRow[], options: { photoFiles: string[] }): CatalogResult {
+/**
+ * El precio y la promo de un producto. Entre Promo desde y Promo hasta (los dos días incluidos, en hora de la Argentina)
+ * se cobra el precio promo y el de siempre se muestra tachado. Antes y después vale el de siempre: las promos empiezan y
+ * terminan solas, sin tocar la planilla. Promo hasta es obligatoria: la ley de defensa del consumidor (24.240, art. 7)
+ * pide que una oferta diga hasta cuándo vale. Sin Promo desde, vale desde que se carga.
+ */
+function parsePromo(
+  price: number,
+  cells: { promoPrice: CellValue | undefined; from: CellValue | undefined; until: CellValue | undefined },
+  today: string,
+  note: (problem: string) => void,
+): Pick<Product, "price" | "listPrice" | "promo"> {
+  const regular = { price: Math.round(price) };
+  const promoText = text(cells.promoPrice);
+  if (!promoText) return regular;
+
+  const promoPrice = parseAmount(cells.promoPrice);
+  if (promoPrice === null) {
+    note(`el precio promo "${promoText}" no es un número, así que no se muestra la promo`);
+    return regular;
+  }
+  if (promoPrice < MIN_AMOUNT) {
+    note(`el precio promo ${promoPrice} es muy bajo, así que no se muestra la promo. Va sin puntos ni comas, por ejemplo 48000`);
+    return regular;
+  }
+  if (Math.round(promoPrice) >= Math.round(price)) {
+    note("el precio promo tiene que ser más bajo que el precio, así que no se muestra la promo");
+    return regular;
+  }
+
+  const untilText = text(cells.until);
+  const until = parseDate(cells.until, today);
+  if (!until) {
+    note(
+      untilText
+        ? `no entiendo la fecha de Promo hasta ("${untilText}"), así que no se muestra la promo. Escribila así: 31/12/2026`
+        : "falta la fecha de Promo hasta (el último día de la promo), así que no se muestra la promo",
+    );
+    return regular;
+  }
+  const fromText = text(cells.from);
+  const from = fromText ? parseDate(cells.from, today) : undefined;
+  if (from === null) {
+    note(`no entiendo la fecha de Promo desde ("${fromText}"), así que no se muestra la promo. Escribila así: 20/12/2026`);
+    return regular;
+  }
+  if (from && from > until) {
+    note("la fecha de Promo desde es posterior a la de Promo hasta, así que no se muestra la promo");
+    return regular;
+  }
+
+  // Todavía no empezó o ya terminó: sin aviso, porque es lo normal.
+  if ((from && today < from) || today > until) return regular;
+  return { price: Math.round(promoPrice), listPrice: Math.round(price), promo: { from, until } };
+}
+
+export function parseCatalogRows(rows: SheetRow[], options: { photoFiles: string[]; today?: string }): CatalogResult {
   const found = findColumns(rows);
   if (!found) {
     throw new Error(
@@ -300,6 +396,8 @@ export function parseCatalogRows(rows: SheetRow[], options: { photoFiles: string
   }
 
   const { headerIndex, columns } = found;
+  // Con "use cache", la fecha queda guardada con los datos: planilla-source.ts los vuelve a leer al cambiar el día.
+  const today = options.today ?? argentinaToday();
   const photoFiles = new Map(options.photoFiles.map((file) => [file.toLowerCase(), file]));
   const products: Product[] = [];
   const brandsFound = knownBrands();
@@ -349,11 +447,12 @@ export function parseCatalogRows(rows: SheetRow[], options: { photoFiles: string
     if (price === null || price <= 0) return skip("falta el precio o no es un número");
     if (price < MIN_AMOUNT) return skip(`el precio ${price} es muy bajo. Va sin puntos ni comas, por ejemplo 53300`);
 
-    let listPrice = parseAmount(get("listPrice")) ?? undefined;
-    if (listPrice !== undefined && listPrice <= price) {
-      note("el precio anterior tiene que ser más alto que el precio, así que no se muestra como promoción");
-      listPrice = undefined;
-    }
+    const prices = parsePromo(
+      price,
+      { promoPrice: get("promoPrice"), from: get("promoFrom"), until: get("promoUntil") },
+      today,
+      note,
+    );
 
     // Sin stock en la planilla, el producto se muestra disponible, sin decir cuántas unidades hay.
     const stock = parseAmount(get("stock"));
@@ -380,8 +479,7 @@ export function parseCatalogRows(rows: SheetRow[], options: { photoFiles: string
       species,
       category: category.slug,
       weightKg: weight ?? undefined,
-      price: Math.round(price),
-      listPrice: listPrice === undefined ? undefined : Math.round(listPrice),
+      ...prices,
       stock: stock === null ? undefined : Math.max(0, Math.floor(stock)),
       image: photo.src,
       imageCredit: photo.credit,

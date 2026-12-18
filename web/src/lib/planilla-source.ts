@@ -169,7 +169,9 @@ async function downloadSheets(url: string) {
 
 async function readFilePlanilla(file: string, modified: number, photoFiles: string[]) {
   "use cache";
-  cacheLife("max");
+  // Se vuelve a leer cada hora aunque no cambie, para que las promos empiecen y terminen el día que dice la planilla.
+  // (La de Google se vuelve a leer cada minuto, así que eso ya pasa solo.)
+  cacheLife("hours");
   void modified; // Solo sirve para la clave del caché.
 
   let sheets: Sheet[];

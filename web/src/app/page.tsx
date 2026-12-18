@@ -10,6 +10,7 @@ import {
   ShoppingBag,
   Sparkles,
   Store,
+  Tag,
   Truck,
   UserRound,
 } from "lucide-react";
@@ -29,9 +30,11 @@ import {
   getPromoProducts,
   getStore,
 } from "@/lib/catalog";
+import { longDate } from "@/lib/dates";
 import { cn, formatARS, formatNumber } from "@/lib/format";
+import { promoSummary } from "@/lib/product";
 import { shippingSummary } from "@/lib/shipping";
-import type { Species, StoreSettings } from "@/lib/types";
+import type { Product, Species, StoreSettings } from "@/lib/types";
 import { whatsappLink } from "@/lib/whatsapp";
 
 // Lo que no está confirmado (por ejemplo, las cuotas) no se promete.
@@ -80,6 +83,44 @@ const speciesTiles: { species: Species; label: string; image: string; alt: strin
 /** Cuántas marcas entran en "Marcas que amamos": las que tienen más productos. */
 const HOME_BRANDS = 9;
 
+/** Cuántas promos entran en el carrusel del inicio. Todas están en /promociones. */
+const HOME_PROMOS = 12;
+
+/** Las promos, en un recuadro de color. Los textos salen de las promos de la planilla: no hay que cambiarlos a mano. */
+function PromoSection({ products }: { products: Product[] }) {
+  const { headline, until } = promoSummary(products);
+  return (
+    <section className="container-page mt-10" aria-labelledby="promos-titulo">
+      <div className="relative overflow-hidden rounded-[2rem] bg-mango-100 px-4 pt-7 ring-1 ring-mango-200 sm:px-8 sm:pt-9">
+        <span className="pointer-events-none absolute -right-20 -top-24 size-72 rounded-full bg-mango-200/80" aria-hidden="true" />
+        <span className="pointer-events-none absolute -left-12 top-28 size-28 rounded-full bg-coral-100" aria-hidden="true" />
+        <div className="relative mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
+          <div>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-coral-500 px-3 py-1 text-xs font-extrabold uppercase tracking-wider text-white">
+              <Tag className="size-3.5" aria-hidden="true" /> Promos
+            </span>
+            <h2 id="promos-titulo" className="mt-3 text-4xl font-semibold leading-none sm:text-5xl">
+              {headline}
+            </h2>
+            <p className="mt-2 text-gray-700">
+              En productos seleccionados{until ? `, hasta el ${longDate(until)}` : ", por tiempo limitado"}.
+            </p>
+          </div>
+          <Link
+            href="/promociones"
+            className="inline-flex items-center gap-2 rounded-full bg-ink px-5 py-3 text-sm font-extrabold text-white transition hover:bg-brand-800"
+          >
+            Ver todas las promos <ArrowRight className="size-4" aria-hidden="true" />
+          </Link>
+        </div>
+        <div className="relative">
+          <ProductCarousel products={products.slice(0, HOME_PROMOS)} label="Promos" />
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export default async function HomePage() {
   const [promos, bestSellers, banners, store, brandsInUse, tileCounts, speciesCounts] = await Promise.all([
     getPromoProducts(),
@@ -121,6 +162,9 @@ export default async function HomePage() {
         </ul>
       </section>
 
+      {/* Promos: arriba de todo, para que se vean al entrar. Solo mientras hay alguna vigente. */}
+      {promos.length > 0 && <PromoSection products={promos} />}
+
       {/* Perros / Gatos / Otras mascotas (las que tienen productos) */}
       <section
         className={cn("container-page mt-12 grid gap-4 sm:grid-cols-2", pets.length === 3 && "lg:grid-cols-3")}
@@ -146,14 +190,6 @@ export default async function HomePage() {
           />
         ))}
       </section>
-
-      {/* Promos */}
-      {promos.length > 0 && (
-        <section className="container-page mt-16">
-          <SectionHeading title="Promos de la semana" subtitle="Precios especiales por tiempo limitado." href="/promociones" linkLabel="Ver todas" />
-          <ProductCarousel products={promos} label="Promos de la semana" />
-        </section>
-      )}
 
       {/* Categorías */}
       <section className="container-page mt-12">

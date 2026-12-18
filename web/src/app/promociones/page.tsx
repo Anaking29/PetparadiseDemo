@@ -3,6 +3,7 @@ import { ProductBrowser } from "@/components/product/ProductBrowser";
 import { PageHero } from "@/components/ui/Section";
 import { photos } from "@/data/images";
 import { getPromoProducts } from "@/lib/catalog";
+import { promoSummary } from "@/lib/product";
 
 export const metadata: Metadata = {
   title: "Promociones",
@@ -11,14 +12,16 @@ export const metadata: Metadata = {
 
 export default async function PromocionesPage() {
   const products = await getPromoProducts();
+  const { headline, period } = promoSummary(products);
   return (
     <>
       <PageHero
         title="Promociones"
-        // Sin ofertas cargadas no anuncia descuentos: la lista avisa que no hay promociones.
+        // Sin promos vigentes no anuncia descuentos: la lista avisa que no hay promociones.
+        // Sin "hasta agotar stock": la ley pide decir cuántas unidades hay, y la planilla no lo sabe siempre.
         subtitle={
           products.length > 0
-            ? "Descuentos de la semana en alimentos, snacks y accesorios. ¡Hasta agotar stock!"
+            ? `${headline} en productos seleccionados, ${period ?? "por tiempo limitado: cada uno dice hasta cuándo vale"}.`
             : undefined
         }
         image={photos.promoBanner}
