@@ -15,11 +15,21 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [{ source: "/cuenta", destination: "/puntos", permanent: false }];
   },
-  // Las fotos de productos se sirven directo de public/productos (ver ProductPhoto). El navegador las guarda
-  // una hora, así no las vuelve a pedir en cada página. En la compu no: una foto cambiada se ve al recargar.
   async headers() {
+    // En la compu, nada: una foto cambiada se ve al recargar.
     if (process.env.NODE_ENV !== "production") return [];
-    return [{ source: "/productos/:foto*", headers: [{ key: "Cache-Control", value: "public, max-age=3600" }] }];
+    // Las fotos de productos se sirven directo de public/productos (ver ProductPhoto). El navegador las guarda
+    // una hora, así no las vuelve a pedir en cada página.
+    const photos = { source: "/productos/:foto*", headers: [{ key: "Cache-Control", value: "public, max-age=3600" }] };
+    if (process.env.VERCEL) return [photos];
+    // Las páginas se piden siempre al servidor, que las arma de nuevo cuando cambia la planilla. En Vercel no hace
+    // falta, porque también vence las copias de su red. La de Hostinger no se entera, y como Next.js permite guardar
+    // las páginas un día, podría seguir mostrando un precio viejo.
+    const pages = {
+      source: "/((?!_next/|api/|fotos/|productos/).*)",
+      headers: [{ key: "Cache-Control", value: "private, no-cache" }],
+    };
+    return [photos, pages];
   },
   // Tailwind se conecta en postcss.config.mjs, no acá: así los estilos salen igual con Turbopack y con webpack.
 };

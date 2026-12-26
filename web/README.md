@@ -107,8 +107,8 @@ Se hace una sola vez, mejor con la cuenta de Google del local. Según el idioma 
 
 1. Subí `datos/Puntos Pet Paradise.xlsx` a Google Drive, abrila y tocá **Archivo → Guardar como Hojas de cálculo de Google**. Se abre una copia: es la que se usa. Borrá el `.xlsx` de Drive para no confundirlas. (Esta sí se convierte; la de productos, no.)
 2. En la planilla, tocá **Extensiones → Apps Script**. Borrá lo que aparece, pegá todo el contenido de `datos/puntos.gs` y guardalo con Ctrl + S.
-3. Arriba, elegí la función **preparar** y tocá **Ejecutar**. Google pide permiso para que el programa use tus planillas. También avisa que no verificó la aplicación: es normal, porque es el programa que acabás de pegar. Tocá **Configuración avanzada**, después **Ir a** (el nombre del proyecto) y aceptá. Abajo tiene que decir "La planilla de puntos anda bien".
-4. Tocá **Implementar → Nueva implementación**. Al lado de "Seleccionar tipo", en el engranaje, elegí **Aplicación web**. En **Ejecutar como**, dejá **Yo**. En **Quién tiene acceso**, elegí la opción que es para cualquiera, no la que dice "con una cuenta de Google". Tocá **Implementar** y copiá la **URL** de la aplicación web, que termina en `/exec`.
+3. Arriba, elegí la función **preparar** y tocá **Ejecutar**. Google pide permiso para que el programa use tus planillas: tocá **Revisar permisos** y elegí la cuenta. También avisa que no verificó la aplicación: es normal, porque es el programa que acabás de pegar. Tocá **Ir a** (el nombre del proyecto), que a veces está adentro de **Configuración avanzada**, y al final **Continuar**. Abajo tiene que decir "La planilla de puntos anda bien"; si no aparece, tocá **Ejecutar** de nuevo.
+4. Tocá **Implementar → Nueva implementación**. Al lado de "Seleccionar tipo", en el engranaje, elegí **App web**. En **Ejecutar como**, dejá **Yo**. En **Usuarios con acceso**, elegí **Cualquiera**, no la opción que pide una cuenta de Google. Tocá **Implementar**. Si Google vuelve a pedir permiso (**Autorizar acceso**), aceptalo como en el paso 3. Copiá la **URL** de la app web, que termina en `/exec`; el ID que aparece arriba no sirve.
 5. Abrí esa dirección en el navegador. Tiene que decir "La planilla de puntos anda bien: 1 punto cada $100 y 4 premios para canjear."
 6. En la planilla, cambiá los premios de ejemplo de **Premios** por los del local y revisá **Valor del punto**. Va antes de publicar, porque lo que se publica hay que cumplirlo.
 7. Poné la dirección del paso 4 en la variable `PUNTOS_GOOGLE_URL`, en el mismo lugar que `PLANILLA_GOOGLE_URL` (ver [Conectar la planilla de Google](#conectar-la-planilla-de-google)), y volvé a publicar la página.
@@ -117,7 +117,7 @@ Se hace una sola vez, mejor con la cuenta de Google del local. Según el idioma 
 
 La dirección del paso 4 es como una llave: con ella se puede preguntar por cualquier DNI, sin el freno de la página. Va solo en esa variable: no se pasa por chat ni se sube a GitHub.
 
-Si más adelante cambia `datos/puntos.gs`, se pega de nuevo y se publica en **Implementar → Administrar implementaciones**, con el lápiz, eligiendo una versión nueva. Así la dirección no cambia. Lo que se carga en la planilla no necesita nada de esto.
+Si más adelante cambia `datos/puntos.gs`, se pega de nuevo y se publica en **Implementar → Administrar las implementaciones**, con el lápiz, eligiendo una versión nueva. Así la dirección no cambia. Lo que se carga en la planilla no necesita nada de esto.
 
 Si la página dice "No pudimos ver tus puntos", en los registros del hosting aparece el motivo: que Google no contestó, que la aplicación web no quedó abierta para cualquiera (paso 4) o que a la planilla le falta una pestaña. Los premios se siguen viendo mientras tanto, y cuando se arregla vuelve sola.
 
@@ -192,6 +192,7 @@ Con la tienda online, la planilla se edita en Google y la página la lee sola. S
 3. Tocá **Copiar enlace**. Empieza con `https://docs.google.com/spreadsheets/d/`.
 4. Poné ese enlace en la variable `PLANILLA_GOOGLE_URL`:
    - En Vercel: en el proyecto, **Environment Variables**. Después hay que volver a publicar la página (**Deployments** → los tres puntos del último → **Redeploy**).
+   - En Hostinger: en el panel de la página, **Variables de entorno**, y después **Redeploy** (ver [Publicar en Hostinger](#publicar-en-hostinger)).
    - Para probar en la compu: creá en esta carpeta el archivo `.env.local` con la línea `PLANILLA_GOOGLE_URL=<el enlace>` y volvé a prender `npm run dev`.
 5. Listo. Los cambios aparecen en uno o dos minutos: la página mira la planilla en cada visita, como mucho una vez por minuto. El primero que entra después de un cambio puede ver lo anterior unos segundos, hasta que la página se corrige sola. Los que siguen ya ven lo nuevo.
 
@@ -205,6 +206,29 @@ Si algo falla:
 
 - Si Google no responde o la planilla queda rota (por ejemplo, sin la fila de títulos o sin ningún producto), la página sigue mostrando la última versión que pudo leer, y en los registros aparece qué pasó. Cuando se arregla, vuelve sola y avisa: "Planilla de Google: se volvió a leer bien."
 - Esa última versión sigue estando aunque el servidor se reinicie. Solo empieza de cero al volver a publicar el sitio, así que conviene publicar cuando la planilla está bien: si no se puede leer, la publicación falla y queda en línea la anterior.
+
+## Publicar en Hostinger
+
+Sirve cualquiera de sus planes de hosting web, y se configura una sola vez. Algún botón puede tener otro nombre.
+
+1. En **Sitios web**, agregá un sitio y elegí la opción de subir una aplicación web con tu código (**Web app** o **Push your code, we host it**). Para probar, usá el dominio temporal. Si pregunta dónde está tu público, elegí Argentina.
+2. Elegí **Importar tu repositorio de Git**, conectá la cuenta de GitHub, dale acceso solo a este repositorio y elegilo.
+3. Revisá la configuración antes de publicar:
+
+   | Dato | Valor |
+   | --- | --- |
+   | Framework | Next.js |
+   | Rama | `main` |
+   | Versión de Node.js | 24.x |
+   | Directorio raíz | `web` |
+   | Comando de compilación | `build:hostinger` |
+   | Gestor de paquetes | npm |
+   | Directorio de salida | `.next` |
+
+4. En las variables de entorno, cargá `PLANILLA_GOOGLE_URL` y, si los puntos ya están confirmados, `PUNTOS_GOOGLE_URL`. Si propone otras, borralas o dejalas vacías.
+5. Publicá y revisá la página en la dirección temporal. Cuando esté bien, conectá el dominio desde el panel de la página.
+
+El comando tiene que ser `build:hostinger` y no `build`: `build` usa Turbopack, y desde Next.js 16.3.3 los servidores de Hostinger no pueden compilar así ([lo explican acá](https://www.hostinger.com/support/how-to-fix-next-js-16-turbopack-build-errors-on-hostinger/)). Después, cada cambio que se sube a GitHub se publica solo.
 
 ## Dónde se cambia cada cosa
 
@@ -245,7 +269,7 @@ Una marca nueva usa uno de los colores de la lista, siempre el mismo. Para elegi
 
 1. Completar los datos que faltan del local: el email y el Facebook, para que aparezcan en la página, la compra mínima de los envíos y el código de Data Fiscal.
 2. Completar los productos que no tienen precio (en la planilla, con Publicar No).
-3. Dominio y hosting a nombre del local.
+3. [Publicar en Hostinger](#publicar-en-hostinger) y registrar el dominio a nombre del local.
 4. Los puntos: confirmar con el local los premios, cada cuántos pesos se suma 1 punto y si los puntos vencen (por ahora, no vencen), y [conectar la planilla](#conectar-la-planilla-de-puntos).
 5. Más adelante, cuando el local lo quiera (por ahora, la página es un catálogo): carrito y pago online con Mercado Pago, con la cuenta a nombre del local. Los pedidos se guardan en una base de datos privada, nunca en la planilla publicada, y el local los ve en un panel con los datos de entrega y si están pagados.
 
@@ -261,6 +285,7 @@ Una marca nueva usa uno de los colores de la lista, siempre el mismo. Para elegi
 Next.js 16 (App Router con Cache Components), React 19, TypeScript y Tailwind CSS 4.
 
 - `npm run build`: compila la versión de producción.
+- `npm run build:hostinger`: lo mismo con webpack, para Hostinger, que además le agrega `output: "standalone"` a la configuración. `datos` y `public/productos` entran solas en esa versión, porque el código las nombra.
 - `npm run lint`: revisa el código.
 
 Cómo se lee la planilla:
