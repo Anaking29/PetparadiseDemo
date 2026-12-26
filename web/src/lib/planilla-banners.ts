@@ -33,11 +33,10 @@ const SECTIONS: Record<string, string> = {
   puntos: "/puntos",
   "tienda de puntos": "/puntos",
   premios: "/puntos",
+  "mi cuenta": "/puntos",
   contacto: "/contacto",
   envios: "/contacto#envios",
   "envios y retiros": "/contacto#envios",
-  "mi cuenta": "/cuenta",
-  cuenta: "/cuenta",
 };
 
 /** Una sección ("Promociones"), una marca ("Dogui"), una dirección de la página ("/gatos/snacks") o una web. */
@@ -56,7 +55,7 @@ function photoForLink(href: string | null): BannerPhotoName {
   if (href?.startsWith("/gatos")) return "gatos";
   if (href?.startsWith("/perros")) return "perros";
   if (href?.startsWith("/otras-mascotas")) return "otras mascotas";
-  if (href?.startsWith("/puntos") || href?.startsWith("/cuenta")) return "puntos";
+  if (href?.startsWith("/puntos")) return "puntos";
   if (href?.startsWith("/contacto")) return "local";
   return "promos";
 }

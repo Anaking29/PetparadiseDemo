@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CircleCheck, Clock, CreditCard, Info, Sparkles, Store, Truck } from "lucide-react";
+import { CircleCheck, Clock, CreditCard, Info, Store, Truck } from "lucide-react";
 import { WhatsAppIcon } from "@/components/icons";
 import { AddToCart } from "@/components/product/AddToCart";
 import { ProductGrid } from "@/components/product/ProductGrid";
@@ -9,9 +9,9 @@ import { ProductPhoto } from "@/components/product/ProductPhoto";
 import { Breadcrumbs, SectionHeading } from "@/components/ui/Section";
 import { payments } from "@/config/store";
 import { getCategory, getProductBySlug, getProducts, getRelatedProducts, getStore } from "@/lib/catalog";
-import { formatARS, formatPoints } from "@/lib/format";
+import { formatARS } from "@/lib/format";
 import { keepNotFoundBriefly } from "@/lib/not-found";
-import { discountPercent, installmentValue, largeImage, photoNote, pointsFor, pricePerKg, promoPeriod } from "@/lib/product";
+import { discountPercent, installmentValue, largeImage, photoNote, pricePerKg, promoPeriod } from "@/lib/product";
 import { shippingSummary } from "@/lib/shipping";
 import { speciesLabels } from "@/lib/species";
 import type { Product } from "@/lib/types";
@@ -128,10 +128,6 @@ export default async function ProductPage({ params }: PageProps<"/producto/[slug
 
             {store.onlineShop ? (
               <>
-                <p className="mt-4 flex items-center gap-2 rounded-xl bg-mango-100 px-4 py-2.5 text-sm font-bold text-mango-700">
-                  <Sparkles className="size-4 shrink-0" aria-hidden="true" />
-                  Con este producto sumás {formatPoints(pointsFor(product.price, store.points))}
-                </p>
                 <div className="mt-5">
                   <AddToCart product={product} />
                 </div>

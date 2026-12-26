@@ -1,4 +1,4 @@
-// Acceso a los datos de la planilla (ver planilla-source.ts): productos, datos del local, banners y premios.
+// Acceso a los datos de la planilla (ver planilla-source.ts): productos, datos del local y banners.
 // El resto de la página pide esos datos solo a través de estas funciones. Son para el servidor:
 // los componentes "use client" leen los datos del local con useStore().
 import { brandColor, brands } from "@/data/brands";
@@ -21,10 +21,6 @@ export async function getDataVersion() {
 
 export async function getBanners() {
   return (await loadPlanilla()).banners;
-}
-
-export async function getRewards() {
-  return (await loadPlanilla()).rewards;
 }
 
 export async function getProducts() {

@@ -11,6 +11,10 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "images.openpetfoodfacts.org", pathname: "/images/products/**" },
     ],
   },
+  // Donde estaba la cuenta de prueba. Los puntos ahora se ven con el DNI, sin cuenta.
+  async redirects() {
+    return [{ source: "/cuenta", destination: "/puntos", permanent: false }];
+  },
   // Las fotos de productos se sirven directo de public/productos (ver ProductPhoto). El navegador las guarda
   // una hora, así no las vuelve a pedir en cada página. En la compu no: una foto cambiada se ve al recargar.
   async headers() {

@@ -1,6 +1,6 @@
 # Pet Paradise · tienda online (prototipo)
 
-Prototipo de la tienda, con los productos del local (pasados de su Excel el 10/12/2026, con los precios de venta del 17/12/2026). Por ahora funciona como **catálogo**: muestra los productos y los precios, y las consultas van por WhatsApp. El carrito, las cuentas y la tienda de puntos están hechos como demo y se prenden desde la planilla (ver [Compras en la página](#compras-en-la-página)).
+Prototipo de la tienda, con los productos del local (pasados de su Excel el 10/12/2026, con los precios de venta del 17/12/2026). Por ahora funciona como **catálogo**: muestra los productos y los precios, y las consultas van por WhatsApp. El carrito está hecho como demo y se prende desde la planilla (ver [Compras en la página](#compras-en-la-página)). Los puntos se prenden al conectar su propia planilla (ver [Puntos por DNI](#puntos-por-dni)).
 
 ## Cómo verla en tu compu
 
@@ -21,17 +21,17 @@ Prototipo de la tienda, con los productos del local (pasados de su Excel el 10/1
 
 ## Qué tiene
 
-- **Catálogo** (como está ahora): sin carrito, cuentas ni puntos. Cada producto tiene un botón **Consultar** que abre WhatsApp con el nombre y el código del producto.
-- **Inicio**: carrusel de destacados, las promos (en un recuadro de color, apenas abajo, mientras haya alguna), accesos a Perros, Gatos y Otras mascotas, categorías, más vendidos (si los hay), marcas y datos del local (con las compras prendidas, también la tienda de puntos).
+- **Catálogo** (como está ahora): sin carrito. Cada producto tiene un botón **Consultar** que abre WhatsApp con el nombre y el código del producto.
+- **Inicio**: carrusel de destacados, las promos (en un recuadro de color, apenas abajo, mientras haya alguna), accesos a Perros, Gatos y Otras mascotas, categorías, más vendidos (si los hay), marcas y datos del local (y los puntos, cuando estén conectados).
 - **Perros**, **Gatos** y **Otras mascotas** (aves, conejos y roedores, animales de granja): categorías (alimento seco y húmedo, snacks, juguetes, accesorios, piedras sanitarias, antiparasitarios), filtros y orden por precio. Las categorías sin productos no aparecen, y las listas largas se ven de a 24 productos, con un botón **Ver más productos**.
-- **Marcas**, **Promociones**, buscador y ficha de cada producto, con precio por kilo y cuotas (y los puntos que suma, con las compras prendidas).
+- **Marcas**, **Promociones**, buscador y ficha de cada producto, con precio por kilo y cuotas.
 - **Promos**: cada una tiene en la planilla su precio y sus fechas, y empieza y termina sola. Mientras hay alguna, aparecen en el inicio, en la barra de arriba, en el menú y en Promociones. Cada producto muestra el precio de siempre tachado, el descuento y hasta cuándo vale, y el mensaje de WhatsApp dice el precio de la promo.
 - **Carrito** (con las compras prendidas): pide nombre, celular y dirección de entrega (la dirección, solo si es envío) y manda el pedido por WhatsApp con todos esos datos. El pago con Mercado Pago figura como "Próximamente".
-- **Tienda de puntos** y **Mi cuenta** (con las compras prendidas): sumar puntos, canjearlos por cupones y ver el historial.
+- **Puntos** (cuando esté conectada su planilla): el cliente pone el DNI, sin contraseña, y ve cuántos puntos tiene y qué puede canjear. El canje es en el local.
 - **Contacto**: formulario que arma el mensaje de WhatsApp, datos del local, envíos y retiro.
 - **Botón de arrepentimiento** (Ley 24.240), página 404 y botón flotante de WhatsApp en todas las páginas.
 - Se adapta al celular.
-- Los productos, marcas, fotos, precios, stock, promos, banners, premios y datos del local (WhatsApp, dirección, horarios, envíos, cuotas y puntos) salen de una planilla: se cambian sin tocar código.
+- Los productos, marcas, fotos, precios, stock, promos, banners y datos del local (WhatsApp, dirección, horarios, envíos y cuotas) salen de una planilla: se cambian sin tocar código. Los puntos y los premios salen de otra, que es privada.
 
 ## La planilla
 
@@ -40,9 +40,8 @@ La página lee todo de una planilla con estas pestañas. Mientras no esté conec
 | Pestaña | Qué tiene |
 | --- | --- |
 | **Productos** | Un producto por fila: nombre, marca, animal, categoría, precio, stock, promo y foto. |
-| **Datos del local** | Nombre del local, si se puede comprar en la página, WhatsApp, teléfono, email, dirección, horarios, redes, envíos, cuotas sin interés, reglas de puntos y Data Fiscal. Una fila por dato: se completa la columna Valor. |
+| **Datos del local** | Nombre del local, si se puede comprar en la página, WhatsApp, teléfono, email, dirección, horarios, redes, envíos, cuotas sin interés y Data Fiscal. Una fila por dato: se completa la columna Valor. |
 | **Banners** | Los banners grandes del inicio: título, texto, botón, a dónde lleva y foto (elegida de una lista). |
-| **Premios** | Los premios de la tienda de puntos: nombre, descripción, puntos e ícono. |
 
 Solo **Productos** es obligatoria. Si falta otra pestaña, o no tiene nada para publicar, la página usa los datos de ejemplo para esa parte.
 
@@ -53,19 +52,19 @@ Solo **Productos** es obligatoria. Si falta otra pestaña, o no tiene nada para 
 - **Productos sin precio**: quedan con **No** en **Publicar**. Cuando les pongas el precio, cambialo a **Sí**.
 - **Poner un producto en promo**: completá **Precio promo** (el precio con descuento) y **Promo hasta** (el último día, por ejemplo 31/12/2026). **Promo desde** es opcional: sin ella, la promo empieza apenas guardás. La promo empieza y termina sola en esas fechas, en hora de la Argentina, y el último día todavía vale. **Precio** sigue siendo el de siempre: durante la promo la página lo muestra tachado y calcula el descuento. Para sacar una promo antes, borrá el Precio promo.
 - **Fechas de las promos**: sin **Promo hasta** la promo no se publica, porque la ley de defensa del consumidor (24.240, art. 7) pide que una oferta diga hasta cuándo vale. Lo que se publica como oferta hay que respetarlo, así que conviene cargarlas con el local. Las fechas se escriben como texto, día/mes/año: la planilla de Google usa las fechas de Estados Unidos y, si las convirtiera, tomaría el 5/1 como 1 de mayo. Por eso esas dos columnas ya tienen formato de texto.
-- **Ocultar un producto, banner o premio sin borrarlo**: poné **No** en **Publicar**.
+- **Ocultar un producto o un banner sin borrarlo**: poné **No** en **Publicar**.
 - **Email y Facebook del local**: mientras estén vacíos (o digan **No**) en Datos del local, la página no los muestra, y los formularios de Contacto y del botón de arrepentimiento van solo por WhatsApp. Al completarlos, aparecen solos.
 - **Envíos**: en Datos del local. **Envío gratis** lleva **Sí** si es siempre gratis dentro de la zona, un monto si es gratis a partir de una compra, o **No** si se cobra. **Zona de envío** dice hasta dónde llegan, y **Compra mínima para envíos**, el monto (o **Sí** para decir que hay un mínimo sin decir cuánto, o **No** si no piden).
 - **Logo Data Fiscal de ARCA**: ver [Data Fiscal](#data-fiscal).
 - **Prender las compras en la página**: ver [Compras en la página](#compras-en-la-página).
 - **Fotos de productos**: la columna **Foto** tiene el enlace de la foto de cada producto. Para cambiarla, se sube la nueva a Google Drive y se pega su enlace en lugar del que está. Si la columna está vacía, la página usa la de `public/productos` que tiene el código como nombre (por ejemplo `PER-0001.webp`). Si no hay ninguna, aparece "Foto próximamente". Las que terminan en `.ilustrativa.webp` muestran algo parecido, no ese producto, y la página lo aclara. Ver [Fotos de productos](#fotos-de-productos).
 - **Textos de los banners**: se publican tal cual. Si un banner nombra un descuento o una fecha, hay que cambiarlo cuando cambien las promos. Los que llevan a Promociones se ocultan solos mientras no hay ninguna promo.
-- **Nada de costos ni proveedores**: la planilla publicada en Google la puede ver cualquiera que tenga el enlace. Las columnas que la página no conoce no aparecen en la tienda, pero sí en la planilla publicada.
+- **Nada de costos, proveedores ni DNI de clientes**: la planilla publicada en Google la puede ver cualquiera que tenga el enlace. Las columnas que la página no conoce no aparecen en la tienda, pero sí en la planilla publicada.
 
 Si una fila tiene un problema, por ejemplo una categoría que no existe o un precio vacío, esa fila no se publica (o ese dato se reemplaza por el de ejemplo) y el resto sí. En la terminal donde corre `npm run dev`, o en los registros del hosting, aparece un resumen con cada problema, su pestaña y su número de fila:
 
 ```
-Planilla (datos/productos.xlsx, guardada 12/12/2026, 21:02:15): 552 productos publicados, 71 ocultos, 0 sin foto · 3 banners · 6 premios · 1 aviso.
+Planilla (datos/productos.xlsx, guardada 12/12/2026, 21:02:15): 552 productos publicados, 71 ocultos, 0 sin foto · 3 banners · 1 aviso.
 Planilla: Banners, fila 5 (Llegó Dogui a precio de fábrica): no tengo la foto "Perro y gato". Elegí una de la lista: Promos, Gatos, Puntos, Perros, Local, Otras mascotas.
 ```
 
@@ -73,10 +72,54 @@ Planilla: Banners, fila 5 (Llegó Dogui a precio de fábrica): no tengo la foto 
 
 Se cambia en la pestaña **Datos del local**, en el dato **Compras en la página**:
 
-- **No** (como está ahora): la página es un catálogo. No hay carrito, Mi cuenta ni tienda de puntos, y los productos tienen el botón **Consultar** por WhatsApp. Si alguien entra por un enlace viejo al carrito, a la cuenta o a los puntos, ve un aviso de "Próximamente" con el botón de WhatsApp. Los banners que llevan a Puntos o a Mi cuenta no se muestran.
-- **Sí**: vuelven el carrito (con el pedido por WhatsApp), Mi cuenta, la tienda de puntos y sus banners, tal como en la demo.
+- **No** (como está ahora): la página es un catálogo. No hay carrito, y los productos tienen el botón **Consultar** por WhatsApp. Si alguien entra por un enlace viejo al carrito, ve un aviso de "Próximamente" con el botón de WhatsApp.
+- **Sí**: vuelve el carrito, con el pedido por WhatsApp.
 
-Si la planilla no tiene ese dato, la página queda como catálogo. Ojo: con **Sí**, las cuentas y los puntos siguen siendo de demostración (quedan guardados en el navegador de cada cliente), y esas páginas lo avisan con un texto que hay que sacar cuando sean de verdad. Para vender de verdad faltan las cuentas reales y el pago online (ver [Próximos pasos](#próximos-pasos)).
+Si la planilla no tiene ese dato, la página queda como catálogo. Para vender de verdad falta el pago online (ver [Próximos pasos](#próximos-pasos)). Los puntos no dependen de esto: andan igual con el catálogo.
+
+## Puntos por DNI
+
+Al cobrar, el local le pregunta el DNI a la persona y lo carga en la **planilla de puntos** con lo que pagó: los puntos se suman solos. El cliente entra a **Puntos** en la página, pone su DNI, sin contraseña, y ve cuántos tiene y qué puede canjear. Desde la página no se pide nada: va al local, muestra el documento y lo canjea ahí.
+
+La planilla de puntos es otra, aparte de la de productos, y es **privada**, porque tiene DNI de clientes y lo que pagó cada uno. La página no la puede abrir: le pregunta a un programa que la planilla tiene adentro (`datos/puntos.gs`), que contesta solo cuántos puntos tiene el DNI consultado, cada cuántos pesos se suma 1 punto y los premios.
+
+| Pestaña | Qué tiene |
+| --- | --- |
+| **Cargar puntos** | Un renglón por compra: el DNI, lo que pagó y, si canjea, el premio que se lleva. Los puntos, los que le quedan, los avisos y la fecha se completan solos. |
+| **Premios** | Los premios que se ven en la página y cuántos puntos cuesta cada uno. |
+| **Valor del punto** | Cada cuántos pesos se suma 1 punto. Se cambia agregando un renglón con el día desde el que vale: los puntos ya sumados quedan como están. |
+| **Cartel** | El aviso para imprimir y poner en la caja. |
+| **Cómo usar** | La explicación para quien atiende. |
+
+Mientras no esté conectada, la página publicada no nombra los puntos en ningún lado. En la compu, con `npm run dev`, se ven con clientes inventados (`datos/puntos-ejemplo.xlsx`): se puede probar con los DNI 88888888, 81234567, 82222222 y 83333333.
+
+Para tener en cuenta:
+
+- **Quien sabe un DNI puede ver cuántos puntos tiene esa persona**, porque no hay contraseña. No ve nada más: ni las compras ni el nombre, que no se carga. Por eso los premios se entregan solo con el documento en la mano.
+- La página frena a quien hace más de 30 consultas en 10 minutos.
+- **Hay que avisar para qué se usa el DNI antes de pedirlo** (Ley 25.326, art. 6, y Resolución AAIP 14/2018). Para eso están el cartel de la caja y el texto "Qué hacemos con tu DNI" de la página, que dicen lo mismo: si cambia uno, hay que cambiar el otro (`src/app/puntos/page.tsx`). Si un cliente pide ver sus datos, hay 10 días corridos para mostrárselos; si pide corregirlos o borrarlos, 5 días hábiles (arts. 14 y 16).
+- La ley también pide inscribir la base en el Registro Nacional de Bases de Datos Personales de la [AAIP](https://www.argentina.gob.ar/aaip/datospersonales/tramites). Conviene verlo con el contador del local.
+- **La planilla de verdad nunca va a GitHub**, que es público. El `.gitignore` frena todo lo que tenga "puntos" en el nombre dentro de `datos`, menos la de ejemplo y el programa.
+
+### Conectar la planilla de puntos
+
+Se hace una sola vez, mejor con la cuenta de Google del local. Según el idioma de la cuenta, algún botón puede tener otro nombre.
+
+1. Subí `datos/Puntos Pet Paradise.xlsx` a Google Drive, abrila y tocá **Archivo → Guardar como Hojas de cálculo de Google**. Se abre una copia: es la que se usa. Borrá el `.xlsx` de Drive para no confundirlas. (Esta sí se convierte; la de productos, no.)
+2. En la planilla, tocá **Extensiones → Apps Script**. Borrá lo que aparece, pegá todo el contenido de `datos/puntos.gs` y guardalo con Ctrl + S.
+3. Arriba, elegí la función **preparar** y tocá **Ejecutar**. Google pide permiso para que el programa use tus planillas. También avisa que no verificó la aplicación: es normal, porque es el programa que acabás de pegar. Tocá **Configuración avanzada**, después **Ir a** (el nombre del proyecto) y aceptá. Abajo tiene que decir "La planilla de puntos anda bien".
+4. Tocá **Implementar → Nueva implementación**. Al lado de "Seleccionar tipo", en el engranaje, elegí **Aplicación web**. En **Ejecutar como**, dejá **Yo**. En **Quién tiene acceso**, elegí la opción que es para cualquiera, no la que dice "con una cuenta de Google". Tocá **Implementar** y copiá la **URL** de la aplicación web, que termina en `/exec`.
+5. Abrí esa dirección en el navegador. Tiene que decir "La planilla de puntos anda bien: 1 punto cada $100 y 4 premios para canjear."
+6. En la planilla, cambiá los premios de ejemplo de **Premios** por los del local y revisá **Valor del punto**. Va antes de publicar, porque lo que se publica hay que cumplirlo.
+7. Poné la dirección del paso 4 en la variable `PUNTOS_GOOGLE_URL`, en el mismo lugar que `PLANILLA_GOOGLE_URL` (ver [Conectar la planilla de Google](#conectar-la-planilla-de-google)), y volvé a publicar la página.
+8. En la página, entrá a **Puntos** y consultá el DNI 88888888, que está inventado: tiene que tener 650 puntos. Después borrá lo escrito en los renglones amarillos de **Cargar puntos**.
+9. Para que cargue otra persona, tocá **Compartir** y agregá su cuenta de Google como **Editor**. Nunca la pongas en **Cualquier persona con el enlace**.
+
+La dirección del paso 4 es como una llave: con ella se puede preguntar por cualquier DNI, sin el freno de la página. Va solo en esa variable: no se pasa por chat ni se sube a GitHub.
+
+Si más adelante cambia `datos/puntos.gs`, se pega de nuevo y se publica en **Implementar → Administrar implementaciones**, con el lápiz, eligiendo una versión nueva. Así la dirección no cambia. Lo que se carga en la planilla no necesita nada de esto.
+
+Si la página dice "No pudimos ver tus puntos", en los registros del hosting aparece el motivo: que Google no contestó, que la aplicación web no quedó abierta para cualquiera (paso 4) o que a la planilla le falta una pestaña. Los premios se siguen viendo mientras tanto, y cuando se arregla vuelve sola.
 
 ## Data Fiscal
 
@@ -144,7 +187,7 @@ Y bajá el modelo [isnet-general-use.onnx](https://github.com/danielgatis/rembg/
 
 Con la tienda online, la planilla se edita en Google y la página la lee sola. Se configura una sola vez:
 
-1. Subí `datos/productos.xlsx` a Google Drive y usalo así, sin convertirlo a Hojas de cálculo de Google. Tiene que quedar con todas las pestañas y sus nombres tal cual (Productos, Datos del local, Banners, Premios).
+1. Subí `datos/productos.xlsx` a Google Drive y usalo así, sin convertirlo a Hojas de cálculo de Google. Tiene que quedar con todas las pestañas y sus nombres tal cual (Productos, Datos del local y Banners).
 2. Abrilo y tocá **Compartir**. En **Acceso general**, elegí **Cualquier persona con el enlace**, como **Lector**. Como **Editor**, agregá solo el Gmail de quienes la van a cambiar.
 3. Tocá **Copiar enlace**. Empieza con `https://docs.google.com/spreadsheets/d/`.
 4. Poné ese enlace en la variable `PLANILLA_GOOGLE_URL`:
@@ -169,14 +212,14 @@ Si algo falla:
 | --- | --- |
 | Productos: nombre, marca, precio, stock, promos y fotos | Planilla, pestaña Productos (las fotos que no están en la planilla, en `public/productos`) |
 | Cómo quedan las fotos de productos (tamaño, margen, luz y sombra) | `scripts/recortar_fotos.py` |
-| Si se puede comprar en la página (carrito, cuentas y puntos) | Planilla, pestaña Datos del local (Compras en la página) |
-| Nombre del local, WhatsApp, email, teléfono, dirección, horarios, redes, envíos, cuotas, reglas de puntos y Data Fiscal | Planilla, pestaña Datos del local |
+| Si se puede comprar en la página, con el carrito | Planilla, pestaña Datos del local (Compras en la página) |
+| Nombre del local, WhatsApp, email, teléfono, dirección, horarios, redes, envíos, cuotas y Data Fiscal | Planilla, pestaña Datos del local |
 | Cómo se cuentan los envíos (los textos) | `src/lib/shipping.ts` |
 | Medios de pago (pie de página, inicio y fichas) | `src/config/store.ts` (`payments`) |
 | Logo del local (PNG sin fondo; va en el encabezado, el menú del celular y el pie) | `src/assets/logo.png`: se reemplaza por otro con el mismo nombre y el ancho se ajusta solo |
 | Banners del inicio | Planilla, pestaña Banners |
-| Premios de la tienda de puntos | Planilla, pestaña Premios |
-| Datos de respaldo, los que se usan si la planilla no trae ese dato (los de contacto ya son los del local) | `src/config/store.ts`, `src/data/banners.ts` y `src/data/rewards.ts` |
+| Puntos de los clientes, premios y cada cuántos pesos se suma 1 punto | Planilla de puntos, la privada (ver [Puntos por DNI](#puntos-por-dni)) |
+| Datos de respaldo, los que se usan si la planilla no trae ese dato (los de contacto ya son los del local) | `src/config/store.ts` y `src/data/banners.ts` |
 | Franja "Versión de prueba" (apagada) y año del pie de página | `src/config/store.ts` (`demoMode` y `copyrightYear`) |
 | Fotos que se pueden elegir para los banners | `src/data/banners.ts` (y la hoja Listas) |
 | Secciones por mascota (Perros, Gatos, Otras mascotas) | `src/lib/species.ts` |
@@ -190,11 +233,11 @@ Una marca nueva usa uno de los colores de la lista, siempre el mismo. Para elegi
 ## Qué es de ejemplo y hay que reemplazar
 
 - Los datos de contacto ya son los del local: WhatsApp, teléfono, dirección, horarios, Instagram y logo. Faltan el email y el Facebook, que no se muestran hasta completarlos (pestaña Datos del local).
-- Banners, premios y reglas de puntos. Los productos y los precios ya son los del Excel del local; los que no tienen precio quedaron sin publicar.
+- Los banners. Los productos y los precios ya son los del Excel del local; los que no tienen precio quedaron sin publicar.
+- Los premios y el valor del punto, en la planilla de puntos: hay que confirmarlos con el local antes de conectarla, porque lo que se publica hay que cumplirlo.
 - Envíos: son sin cargo hasta unas 10 cuadras del local (16/12/2026), y si es más lejos se consulta por WhatsApp. Falta confirmar la compra mínima: la página dice que hay, como el Instagram del local, sin decir de cuánto. Las cuotas sin interés están en **No** hasta que el local las confirme (pestaña Datos del local).
 - El logo Data Fiscal no se muestra hasta cargar el código de ARCA (ver [Data Fiscal](#data-fiscal)).
 - Las fotos que dicen "Foto ilustrativa": cambiarlas por fotos de lo que vende el local. Las de las marcas, confirmarlas con las distribuidoras.
-- Las cuentas no tienen contraseña y todo queda guardado en el navegador de quien prueba: el local no las ve.
 - Los pedidos no se guardan en la página: llegan al WhatsApp del local.
 - El texto del botón de arrepentimiento conviene revisarlo con el contador o el abogado del local.
 
@@ -203,8 +246,8 @@ Una marca nueva usa uno de los colores de la lista, siempre el mismo. Para elegi
 1. Completar los datos que faltan del local: el email y el Facebook, para que aparezcan en la página, la compra mínima de los envíos y el código de Data Fiscal.
 2. Completar los productos que no tienen precio (en la planilla, con Publicar No).
 3. Dominio y hosting a nombre del local.
-4. Más adelante, cuando el local lo quiera (por ahora, la página es un catálogo): cuentas de verdad (email y contraseña, o Google), carrito, puntos y pago online con Mercado Pago, con la cuenta a nombre del local. Los clientes, los puntos y los pedidos se guardan en una base de datos privada, nunca en la planilla publicada.
-5. Panel privado para el local: los pedidos con los datos de entrega y si están pagados, y los clientes con sus puntos.
+4. Los puntos: confirmar con el local los premios, cada cuántos pesos se suma 1 punto y si los puntos vencen (por ahora, no vencen), y [conectar la planilla](#conectar-la-planilla-de-puntos).
+5. Más adelante, cuando el local lo quiera (por ahora, la página es un catálogo): carrito y pago online con Mercado Pago, con la cuenta a nombre del local. Los pedidos se guardan en una base de datos privada, nunca en la planilla publicada, y el local los ve en un panel con los datos de entrega y si están pagados.
 
 ## Créditos de las fotos
 
@@ -225,14 +268,15 @@ Cómo se lee la planilla:
 - `src/lib/planilla-source.ts` decide de dónde sale: de la planilla de Google si está `PLANILLA_GOOGLE_URL`, o de `datos/productos.xlsx`. La lectura del archivo queda en caché (`"use cache"`) con la fecha de modificación como parte de la clave: si se guarda la planilla, se vuelve a leer. Si no, se vuelve a leer cada hora, por las promos (ver más abajo). La última lectura buena de la de Google se guarda con `unstable_cache`, que en Vercel es la misma para todos los servidores y no se pierde cuando se reinician. Next.js tiene que correr desde esta carpeta (`process.cwd()`), porque las rutas se arman desde ahí.
 - Las páginas quedan guardadas ya armadas, y se arman de nuevo cuando cambia la planilla de Google (si no cambia, una vez por día). Cada una lleva la versión de la planilla con la que se armó, en la etiqueta `<meta name="planilla">` y en una marca (`versionTag`). En cada visita, `src/components/layout/KeepUpToDate.tsx` le pregunta la versión de ahora a `src/app/api/planilla/route.ts`. Si es otra, esa ruta vence todas las páginas que tienen la marca vieja, y el componente trae de nuevo la que se está viendo, sin recargarla. Con `datos/productos.xlsx` no hace falta: las páginas no llevan versión ni preguntan nada.
 - `src/lib/google-sheets.ts` convierte el enlace que pega el local (el de "Publicar en la Web" o el de compartir) en el de descarga en `.xlsx`.
-- `src/lib/planilla-workbook.ts` reparte las pestañas entre `planilla.ts` (productos), `planilla-local.ts` (datos del local), `planilla-banners.ts` y `planilla-premios.ts`. Ninguno lee archivos, así que sirven igual para el Excel de esta carpeta o la planilla de Google. Aceptan varios títulos de columna para cada dato (por ejemplo "Precio", "Precio de venta" o "PVP"), y montos escritos como `38.900` o `$ 38.900,50`, si la celda es texto (en la de Google, un `38.900` ya llega convertido en 38,9). El precio más bajo que se publica es `MIN_AMOUNT`, en `planilla.ts`: si el local vende algo más barato, hay que bajarlo ahí y en la validación de la columna Precio.
+- `src/lib/planilla-workbook.ts` reparte las pestañas entre `planilla.ts` (productos), `planilla-local.ts` (datos del local) y `planilla-banners.ts`. Ninguno lee archivos, así que sirven igual para el Excel de esta carpeta o la planilla de Google. Aceptan varios títulos de columna para cada dato (por ejemplo "Precio", "Precio de venta" o "PVP"), y montos escritos como `38.900` o `$ 38.900,50`, si la celda es texto (en la de Google, un `38.900` ya llega convertido en 38,9). El precio más bajo que se publica es `MIN_AMOUNT`, en `planilla.ts`: si el local vende algo más barato, hay que bajarlo ahí y en la validación de la columna Precio.
 - Las promos se resuelven al leer la planilla (`parsePromo`, en `planilla.ts`), con el día de hoy en la Argentina (`argentinaToday`, en `src/lib/dates.ts`): fuera de sus fechas, el producto queda con su precio y sin `promo`. Por eso la lectura del archivo se renueva cada hora (`cacheLife("hours")`), y la de Google, que se renueva cada minuto, cambia de versión cuando una promo empieza o termina: las páginas se arman de nuevo como con cualquier cambio de la planilla. `new Date()` se puede usar ahí porque corre dentro de `"use cache"` o de `unstable_cache`. `planilla-workbook.ts` saca los banners que llevan a Promociones cuando no hay ninguna. Las fechas se escriben con funciones propias (`shortDate` y `longDate`), sin `Intl`, para que salgan iguales en el servidor y en el navegador.
-- `src/lib/catalog.ts` es lo único que usa el resto de la página para pedir los datos: `getProducts()`, `getStore()`, `getBanners()` y `getRewards()`, desde los componentes del servidor. Los componentes del cliente leen los datos del local con `useStore()`, de `src/components/layout/StoreProvider.tsx`, que se carga en `src/app/layout.tsx`.
+- `src/lib/catalog.ts` es lo único que usa el resto de la página para pedir los datos: `getProducts()`, `getStore()` y `getBanners()`, desde los componentes del servidor. Los componentes del cliente leen los datos del local con `useStore()`, de `src/components/layout/StoreProvider.tsx`, que se carga en `src/app/layout.tsx`.
 - `src/app/producto/[slug]/page.tsx` y `src/app/marcas/[marca]/page.tsx` usan `ensureStatic = "navigation"`: la primera visita a un producto o una marca que se agregó después de publicar el sitio espera a que se arme su página, en vez de recibir un "no encontrado" hecho con los datos viejos. Y cuando de verdad no está, ese aviso se guarda 5 minutos como mucho (`src/lib/not-found.ts`), por si se publica después. Las categorías no lo necesitan: son una lista fija del código y se arman todas al compilar.
 - Las marcas salen de la columna Marca (`findBrand`, en `planilla.ts`). Se comparan sin tildes, espacios, guiones ni mayúsculas (`brandKey`), y las que no están en `src/data/brands.ts` se suman con el nombre como está escrito la primera vez. `getBrands()`, de `catalog.ts`, junta las dos.
 - Las fotos de Google Drive se ven desde `src/app/fotos/[foto]/route.ts`, no directo desde Google, que corta cuando hay muchas visitas. Esa ruta entrega solo las que están en la planilla, achicadas a 900 px en WebP, y el CDN guarda cada una 30 días. El nombre lleva el código del producto y el final del código de Drive: al cambiar el enlace cambia el nombre, y nadie sigue viendo la anterior. El código completo no llega al navegador (`drivePhotos`). Si Google no la entrega, la ruta manda a "Foto próximamente" por un minuto y lo anota en los registros. La primera dirección de Google que se usa (`lh3.googleusercontent.com/d/...`) no está documentada; si deja de andar, se usa la miniatura de Drive (`src/lib/google-drive.ts`).
 - El logo Data Fiscal (`store.dataFiscal`) va en el pie. De lo que pegan en la planilla se toma solo el enlace, y solo si es de `arca.gob.ar` o `afip.gob.ar`. La imagen sale del sitio de ARCA, como en el código que ellos dan.
-- `store.onlineShop` (de "Compras en la página") prende el carrito, la cuenta y los puntos. Con `false`, el encabezado, los menús, el pie, el inicio, las tarjetas y la ficha no los muestran; `/carrito`, `/cuenta` y `/puntos` muestran `ShopComingSoon`, y `planilla-workbook.ts` saca los banners que llevan ahí (`isShopLink`, en `src/lib/shop.ts`).
-- `src/config/store.ts`, `src/data/banners.ts` y `src/data/rewards.ts` tienen los datos de respaldo, que se usan cuando la planilla no trae ese dato. Los de contacto de `store.ts` ya son los del local, salvo el email y el Facebook, que están en `null` y no se muestran. Los banners y los premios siguen siendo de ejemplo.
+- `store.onlineShop` (de "Compras en la página") prende el carrito, y `pointsEnabled()` (de `src/lib/puntos-source.ts`), los puntos. Lo que está apagado no aparece en el encabezado, los menús, el pie, el inicio ni los productos; `/carrito` o `/puntos` muestran `ShopComingSoon`, y `planilla-workbook.ts` saca los banners que llevan ahí (`isOffLink`, en `src/lib/shop.ts`).
+- `src/config/store.ts` y `src/data/banners.ts` tienen los datos de respaldo, que se usan cuando la planilla no trae ese dato. Los de contacto de `store.ts` ya son los del local, salvo el email y el Facebook, que están en `null` y no se muestran. Los banners siguen siendo de ejemplo.
+- Los puntos: `src/lib/puntos-source.ts` le hace un POST con `{ "dni": "…" }` a la aplicación web de Apps Script (`doPost`, en `datos/puntos.gs`), que contesta `{ valor, premios, puntos }`, o `{ error }`. Sin DNI contesta solo la parte pública, que se guarda 5 minutos para armar `/puntos`. La consulta de un DNI (`src/app/api/puntos/route.ts`) nunca se guarda, y el DNI viaja en el cuerpo del pedido, no en la dirección, para que no quede en registros ni en historiales. Los puntos los calculan las fórmulas de la planilla: el programa solo suma la columna Puntos de ese DNI. El freno de 30 consultas vive en la memoria de cada servidor, así que complica las pruebas masivas pero no las impide.
 - `src/components/product/ProductPhoto.tsx` muestra las `.webp` de `public/productos` tal cual, sin el optimizador de imágenes: son cientos, y el plan gratis de Vercel incluye 5.000 transformaciones por mes (al pasarse, las fotos nuevas no se ven). Por eso tienen que estar ya livianas: las cargadas miden hasta 800 px y pesan 36 KB en promedio. Las `.jpg` y `.png` sí pasan por el optimizador. `next.config.ts` hace que el navegador las guarde una hora.
 - `scripts/recortar_fotos.py` (Python, aparte de Next): saca el fondo con ISNet por ONNX Runtime, corrige el balance de blancos, el contraste y la luz, saca el color del fondo de los bordes y arma un `.webp` de 900 × 900 con transparencia, el producto al 84 % y una sombra suave. Anota lo que ya procesó en `fotos-originales/.procesadas.json` (tamaño y fecha del archivo, y si va entera).

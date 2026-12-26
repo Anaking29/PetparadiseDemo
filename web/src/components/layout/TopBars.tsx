@@ -3,6 +3,7 @@ import { ArrowRight, MessageCircle, Sparkles, Store, Tag, Truck } from "lucide-r
 import { getPromoProducts, getStore } from "@/lib/catalog";
 import { cn } from "@/lib/format";
 import { promoSummary } from "@/lib/product";
+import { pointsEnabled } from "@/lib/puntos-source";
 import { shippingHeadline } from "@/lib/shipping";
 
 export function DemoBar() {
@@ -16,7 +17,7 @@ export function DemoBar() {
 // Con promos vigentes, la primera es un enlace a las promos, y las demás se corren: cada una aparece en una pantalla más
 // ancha que sin promos, para que entren en una sola línea.
 export async function AnnouncementBar() {
-  const [{ shipping, onlineShop }, promos] = await Promise.all([getStore(), getPromoProducts()]);
+  const [{ shipping }, promos] = await Promise.all([getStore(), getPromoProducts()]);
   const hasPromos = promos.length > 0;
   return (
     <div className="bg-brand-950 text-brand-100">
@@ -39,11 +40,11 @@ export async function AnnouncementBar() {
           Retiro sin cargo en el local
         </li>
         <li className={cn("hidden items-center gap-1.5", hasPromos ? "lg:flex" : "md:flex")}>
-          {onlineShop ? (
-            <>
+          {pointsEnabled() ? (
+            <Link href="/puntos" className="flex items-center gap-1.5 hover:text-white">
               <Sparkles className="size-4 text-mango-300" aria-hidden="true" />
-              Sumá puntos con cada compra
-            </>
+              Sumá puntos con tu DNI
+            </Link>
           ) : (
             <>
               <MessageCircle className="size-4 text-mango-300" aria-hidden="true" />

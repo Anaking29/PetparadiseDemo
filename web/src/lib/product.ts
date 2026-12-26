@@ -61,10 +61,6 @@ export function pricePerKg(product: Product) {
   return product.weightKg ? Math.round(product.price / product.weightKg) : null;
 }
 
-export function pointsFor(amount: number, points: StoreSettings["points"]) {
-  return Math.floor(amount / points.pesosPerPoint);
-}
-
 /** Si el monto alcanza para el envío gratis. Cuando es gratis siempre, no depende del monto: no se aclara en cada producto. */
 export function reachesFreeShipping(amount: number, { freeFrom }: StoreSettings["shipping"]) {
   return freeFrom !== null && freeFrom > 0 && amount >= freeFrom;

@@ -8,14 +8,13 @@ import { useStore } from "@/components/layout/StoreProvider";
 import { QuantityStepper } from "@/components/ui/QuantityStepper";
 import { cart, cartDrawer } from "@/lib/cart";
 import { shortDate } from "@/lib/dates";
-import { cn, formatARS, formatNumber } from "@/lib/format";
+import { cn, formatARS } from "@/lib/format";
 import {
   discountPercent,
   getCategoryName,
   installmentValue,
   isOutOfStock,
   maxQuantity,
-  pointsFor,
   pricePerKg,
   reachesFreeShipping,
   unitsLeft,
@@ -111,11 +110,6 @@ export function ProductCard({ product, eager = false }: { product: Product; eage
           <p className="h-5 text-sm text-gray-400 line-through">{product.listPrice ? formatARS(product.listPrice) : ""}</p>
           <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
             <span className="font-display text-[1.6rem] font-semibold leading-none text-brand-700">{formatARS(product.price)}</span>
-            {store.onlineShop && (
-              <span className="whitespace-nowrap rounded-full bg-mango-100 px-2 py-0.5 text-[11px] font-extrabold text-mango-700" title="Puntos que sumás">
-                +{formatNumber(pointsFor(product.price, store.points))} pts
-              </span>
-            )}
           </div>
           <p className="mt-1.5 space-x-1 text-xs leading-relaxed text-gray-500">
             {perKg !== null && <span className="font-semibold">{formatARS(perKg)} el kg</span>}

@@ -81,7 +81,7 @@ export type StoreSettings = {
   /** Muestra la franja "Versión de prueba" arriba de todo. */
   demoMode: boolean;
   /**
-   * Si se puede comprar en la página: carrito, cuentas y tienda de puntos.
+   * Si se puede comprar en la página, con el carrito.
    * Con false la página es un catálogo: muestra productos y precios, y las consultas van por WhatsApp.
    */
   onlineShop: boolean;
@@ -107,7 +107,6 @@ export type StoreSettings = {
   shipping: { freeFrom: number | null; zone: string; minimum: number | boolean };
   /** Cuotas sin interés que se muestran en los precios, o null para no mostrarlas. */
   installments: { count: number } | null;
-  points: { pesosPerPoint: number; welcomeBonus: number };
   /** A dónde lleva el logo Data Fiscal de ARCA (Formulario 960 D), que va en el pie. null mientras falte. */
   dataFiscal: string | null;
 };

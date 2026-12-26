@@ -1,18 +1,16 @@
-// Junta las pestañas de la planilla: Productos, Datos del local, Banners y Premios.
+// Junta las pestañas de la planilla: Productos, Datos del local y Banners.
 // Solo la de productos es obligatoria. Las otras, si faltan o no tienen nada para publicar,
 // usan los datos de ejemplo: así una planilla que solo tiene los productos sigue andando.
 // No lee archivos: recibe las hojas ya leídas (del Excel del proyecto o de la planilla de Google).
 import { storeDefaults } from "@/config/store";
 import { defaultBannersFor } from "@/data/banners";
-import { defaultRewards } from "@/data/rewards";
 import { normalizeText } from "./format";
 import { parseCatalogRows, type SheetRow } from "./planilla";
 import { parseBannerRows } from "./planilla-banners";
 import { parseStoreRows } from "./planilla-local";
-import { parseRewardRows } from "./planilla-premios";
 import { isOnSale } from "./product";
-import { isShopLink } from "./shop";
-import type { Banner, Product, Reward, StoreSettings } from "./types";
+import { isOffLink } from "./shop";
+import type { Banner, Product, StoreSettings } from "./types";
 
 export type Sheet = { sheet: string; data: SheetRow[] };
 
@@ -22,7 +20,6 @@ export type PlanillaData = {
   drivePhotos: Record<string, string>;
   store: StoreSettings;
   banners: Banner[];
-  rewards: Reward[];
   /** Problemas puntuales, con la pestaña y la fila: esa fila no se publica, o se publica sin el dato con problemas. */
   warnings: string[];
   summary: {
@@ -38,18 +35,21 @@ export type PlanillaData = {
 const TAB_NAMES = {
   store: ["datos del local", "datos", "local", "datos de la tienda"],
   banners: ["banners", "banner", "carrusel"],
-  rewards: ["premios", "tienda de puntos", "canjes"],
 };
-const HELP_TABS = ["como usar", "listas", "ayuda", "instrucciones"];
+// Las que no son de productos. Premios quedó de cuando los puntos estaban en esta planilla: ahora tienen la suya.
+const HELP_TABS = ["como usar", "listas", "ayuda", "instrucciones", "premios"];
 
-export function parsePlanilla(sheets: Sheet[], options: { photoFiles: string[]; today?: string }): PlanillaData {
+/** points: si los puntos están prendidos. Si no, los banners que llevan ahí no se muestran. */
+export function parsePlanilla(
+  sheets: Sheet[],
+  options: { photoFiles: string[]; points: boolean; today?: string },
+): PlanillaData {
   const byName = (names: string[]) => sheets.find((sheet) => names.includes(normalizeText(sheet.sheet)));
   const storeSheet = byName(TAB_NAMES.store);
   const bannerSheet = byName(TAB_NAMES.banners);
-  const rewardSheet = byName(TAB_NAMES.rewards);
   // Los productos van en la pestaña "Productos". Si ninguna se llama así (por ejemplo, "Hoja1"),
   // se usa la primera que no sea de las otras.
-  const otherSheets = [storeSheet, bannerSheet, rewardSheet];
+  const otherSheets = [storeSheet, bannerSheet];
   const productSheet =
     byName(["productos"]) ??
     sheets.find((sheet) => !otherSheets.includes(sheet) && !HELP_TABS.includes(normalizeText(sheet.sheet)));
@@ -80,34 +80,22 @@ export function parsePlanilla(sheets: Sheet[], options: { photoFiles: string[]; 
     const result = parseBannerRows(bannerSheet.data, catalog.brands);
     banners = withoutEmptyPromos(result.banners);
     addWarnings(bannerSheet.sheet, result.warnings);
-    // Sin compras en la página no se muestran el carrito, la cuenta ni la tienda de puntos: los banners
-    // que llevan ahí no se publican, y vuelven solos al prender las compras.
-    if (!store.onlineShop) banners = banners.filter((banner) => !(banner.cta && isShopLink(banner.cta.href)));
+    // Los banners que llevan al carrito o a los puntos vuelven solos cuando se prende esa parte.
+    const parts = { onlineShop: store.onlineShop, points: options.points };
+    banners = banners.filter((banner) => !(banner.cta && isOffLink(banner.cta.href, parts)));
     if (banners.length === 0) warnings.push(`${bannerSheet.sheet}: no hay ningún banner para publicar, así que se muestran los de ejemplo.`);
   }
-  if (banners.length === 0) banners = withoutEmptyPromos(defaultBannersFor(store.onlineShop));
+  if (banners.length === 0) banners = withoutEmptyPromos(defaultBannersFor(options.points));
 
-  let rewards: Reward[] = [];
-  if (rewardSheet) {
-    const result = parseRewardRows(rewardSheet.data);
-    rewards = result.rewards;
-    addWarnings(rewardSheet.sheet, result.warnings);
-    if (rewards.length === 0) warnings.push(`${rewardSheet.sheet}: no hay ningún premio para publicar, así que se muestran los de ejemplo.`);
-  }
-  if (rewards.length === 0) rewards = defaultRewards;
-
-  const missingTabs = [
-    storeSheet ? null : "Datos del local",
-    bannerSheet ? null : "Banners",
-    rewardSheet ? null : "Premios",
-  ].filter((tab): tab is string => tab !== null);
+  const missingTabs = [storeSheet ? null : "Datos del local", bannerSheet ? null : "Banners"].filter(
+    (tab): tab is string => tab !== null,
+  );
 
   return {
     products: catalog.products,
     drivePhotos: catalog.drivePhotos,
     store,
     banners,
-    rewards,
     warnings,
     summary: { ...catalog.summary, missingTabs },
   };

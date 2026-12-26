@@ -20,6 +20,11 @@
 # production
 /build
 
+# la planilla de puntos tiene DNI de clientes: nunca va a GitHub. Solo se sube la de ejemplo, con clientes inventados
+/datos/*[Pp]untos*
+!/datos/puntos-ejemplo.xlsx
+!/datos/puntos.gs
+
 # fotos originales de productos: quedan en la compu (las listas van a public/productos)
 /fotos-originales/
 __pycache__/

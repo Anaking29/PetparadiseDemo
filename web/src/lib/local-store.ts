@@ -1,5 +1,5 @@
 // Pequeño "store" guardado en el navegador (localStorage), para usar con useSyncExternalStore.
-// Lo usan el carrito y la cuenta de prueba. Cuando haya backend, la cuenta pasa al servidor.
+// Lo usa el carrito.
 import { useSyncExternalStore } from "react";
 
 type Listener = () => void;
@@ -7,8 +7,8 @@ type Listener = () => void;
 const noopSubscribe = () => () => {};
 
 /**
- * true solo en el navegador. Sirve para no mostrar un instante "carrito vacío" o el
- * formulario de ingreso antes de leer lo guardado en localStorage.
+ * true solo en el navegador. Sirve para no mostrar un instante "carrito vacío" antes de leer
+ * lo guardado en localStorage.
  */
 export function useHydrated() {
   return useSyncExternalStore(noopSubscribe, () => true, () => false);

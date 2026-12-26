@@ -13,6 +13,7 @@ import { cache } from "react";
 import readXlsxFile from "read-excel-file/node";
 import { toXlsxDownloadUrl } from "./google-sheets";
 import { parsePlanilla, type PlanillaData, type Sheet } from "./planilla-workbook";
+import { pointsEnabled } from "./puntos-source";
 
 // Next.js corre desde la carpeta del proyecto (web), así que las rutas se arman desde ahí.
 const PLANILLA = path.join(process.cwd(), "datos", "productos.xlsx");
@@ -51,7 +52,7 @@ export const loadPlanilla = cache(async (): Promise<PlanillaData | GooglePlanill
   }
   // La fecha en que se guardó la planilla y la lista de fotos forman parte de la clave del caché:
   // si cambia cualquiera de las dos, la planilla se vuelve a leer. Si no, se usa la lectura anterior.
-  const data = await readFilePlanilla(PLANILLA, modified, photos);
+  const data = await readFilePlanilla(PLANILLA, modified, photos, pointsEnabled());
   // La clave del resumen incluye los datos porque, al cambiar el código, la planilla se vuelve a leer igual.
   logSummary(
     `archivo:${modified}:${fingerprint(data)}`,
@@ -113,23 +114,24 @@ function getGoogleUrl() {
 async function savedGooglePlanilla(url: string, photoFiles: string[], maxAge: number): Promise<GooglePlanilla> {
   // unstable_cache suma a la clave el código de la función, y al compilar no queda igual en las páginas que en app/api.
   // El de una función armada con bind() es siempre el mismo.
-  const read = downloadGooglePlanilla.bind(null, url, photoFiles);
+  const points = pointsEnabled();
+  const read = downloadGooglePlanilla.bind(null, url, photoFiles, points);
   // Con cada publicación del sitio se empieza de cero, porque puede cambiar qué datos se guardan.
-  const key = ["planilla-de-google", process.env.VERCEL_DEPLOYMENT_ID ?? "", url, fingerprint(photoFiles)];
+  const key = ["planilla-de-google", process.env.VERCEL_DEPLOYMENT_ID ?? "", url, fingerprint([photoFiles, points])];
   const saved = await unstable_cache(read, key, { revalidate: maxAge })();
   return JSON.parse(gunzipSync(Buffer.from(saved, "base64")).toString());
 }
 
 /** Lee la planilla de Google y la devuelve lista para guardar. Comprimida ocupa 20 KB en vez de 150. */
-async function downloadGooglePlanilla(url: string, photoFiles: string[]) {
+async function downloadGooglePlanilla(url: string, photoFiles: string[], points: boolean) {
   try {
-    const data = parsePlanilla(await downloadSheets(url), { photoFiles });
+    const data = parsePlanilla(await downloadSheets(url), { photoFiles, points });
     if (data.products.length === 0) throw new Error("La planilla de Google no tiene ningún producto para publicar.");
     if (memory.__planillaProblem) {
       memory.__planillaProblem = undefined;
       console.info("Planilla de Google: se volvió a leer bien.");
     }
-    const version = fingerprint([data.products, data.store, data.banners, data.rewards]);
+    const version = fingerprint([data.products, data.store, data.banners]);
     return gzipSync(JSON.stringify({ ...data, version } satisfies GooglePlanilla)).toString("base64");
   } catch (error) {
     unstable_rethrow(error);
@@ -167,7 +169,7 @@ async function downloadSheets(url: string) {
   }
 }
 
-async function readFilePlanilla(file: string, modified: number, photoFiles: string[]) {
+async function readFilePlanilla(file: string, modified: number, photoFiles: string[], points: boolean) {
   "use cache";
   // Se vuelve a leer cada hora aunque no cambie, para que las promos empiecen y terminen el día que dice la planilla.
   // (La de Google se vuelve a leer cada minuto, así que eso ya pasa solo.)
@@ -180,7 +182,7 @@ async function readFilePlanilla(file: string, modified: number, photoFiles: stri
   } catch (error) {
     throw new Error(`No pude abrir la planilla (¿está guardada como .xlsx?): ${reason(error)}`);
   }
-  return parsePlanilla(sheets, { photoFiles });
+  return parsePlanilla(sheets, { photoFiles, points });
 }
 
 function listPhotos() {
@@ -212,7 +214,7 @@ function logSummary(version: string, label: string, data: PlanillaData) {
   console.info(
     `Planilla (${label}): ${count(published, "producto publicado", "productos publicados")}, ` +
       `${count(hidden, "oculto", "ocultos")}, ${withoutPhoto} sin foto · ${count(data.banners.length, "banner", "banners")} · ` +
-      `${count(data.rewards.length, "premio", "premios")} · ${count(data.warnings.length, "aviso", "avisos")}.`,
+      `${count(data.warnings.length, "aviso", "avisos")}.`,
   );
   if (missingTabs.length > 0) {
     console.info(

@@ -23,7 +23,7 @@ export async function generateMetadata(): Promise<Metadata> {
       template: `%s | ${store.name}`,
     },
     description: store.onlineShop
-      ? "Alimentos, snacks y accesorios para perros, gatos y otras mascotas. Envíos a domicilio, retiro en el local y tienda de puntos."
+      ? "Alimentos, snacks y accesorios para perros, gatos y otras mascotas. Envíos a domicilio y retiro en el local."
       : "Alimentos, snacks y accesorios para perros, gatos y otras mascotas. Mirá los precios y consultanos por WhatsApp.",
     // Con qué versión de la planilla se armó cada página: la lee KeepUpToDate.
     other: version ? { planilla: version } : undefined,

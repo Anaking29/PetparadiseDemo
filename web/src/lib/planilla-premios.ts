@@ -1,4 +1,4 @@
-// Lee la pestaña "Premios": los premios de la tienda de puntos, en el mismo orden que la planilla.
+// Lee la pestaña "Premios" de la planilla de puntos (ver puntos-source.ts), en el mismo orden.
 import { clean, findHeader, isBlankRow, parseAmount, parseYesNo, slugify, text, type SheetRow } from "./planilla";
 import type { Reward, RewardIcon } from "./types";
 
@@ -12,8 +12,8 @@ const COLUMN_TITLES: Record<Field, string[]> = {
   publish: ["publicar", "mostrar", "mostrar en la web", "en la web"],
 };
 
-// Dibujos que se pueden elegir en la columna Ícono. La lista desplegable de la planilla
-// (hoja Listas) usa los nombres con mayúscula: Hueso, Camión, Cupón, Regalo, Porcentaje y Paquete.
+// Dibujos que se pueden elegir en la columna Ícono. La lista desplegable de la planilla usa los nombres
+// con mayúscula: Hueso, Camión, Cupón, Regalo, Porcentaje y Paquete.
 const ICON_NAMES: Record<string, RewardIcon> = {
   hueso: "bone",
   camion: "truck",

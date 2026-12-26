@@ -6,6 +6,7 @@ import { FacebookIcon, InstagramIcon, WhatsAppIcon } from "@/components/icons";
 import { PageHero, SectionHeading } from "@/components/ui/Section";
 import { photos } from "@/data/images";
 import { getStore } from "@/lib/catalog";
+import { pointsEnabled } from "@/lib/puntos-source";
 import { shippingDetails } from "@/lib/shipping";
 import type { StoreSettings } from "@/lib/types";
 import { whatsappLink } from "@/lib/whatsapp";
@@ -126,7 +127,7 @@ export default async function ContactoPage() {
           </ul>
         </div>
 
-        <ContactForm />
+        <ContactForm points={pointsEnabled()} />
       </section>
 
       <section id="envios" className="container-page mt-16 scroll-mt-40">

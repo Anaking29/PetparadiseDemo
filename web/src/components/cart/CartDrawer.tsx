@@ -2,20 +2,17 @@
 
 import Link from "next/link";
 import { useEffect, useRef } from "react";
-import { ShoppingBag, Sparkles, Trash, Truck, X } from "lucide-react";
+import { ShoppingBag, Trash, Truck, X } from "lucide-react";
 import { useStore } from "@/components/layout/StoreProvider";
 import { ProductPhoto } from "@/components/product/ProductPhoto";
 import { QuantityStepper } from "@/components/ui/QuantityStepper";
 import { cart, cartDrawer, cartSummary, useCartDrawerOpen, useCartItems } from "@/lib/cart";
-import { cn, formatARS, formatPoints } from "@/lib/format";
-import { pointsFor } from "@/lib/product";
+import { cn, formatARS } from "@/lib/format";
 
 export function CartDrawer() {
-  const store = useStore();
   const open = useCartDrawerOpen();
   const items = useCartItems();
   const { subtotal, count } = cartSummary(items);
-  const points = pointsFor(subtotal, store.points);
   const closeButton = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -117,10 +114,6 @@ export function CartDrawer() {
                 <span className="font-bold">Subtotal</span>
                 <span className="font-display text-2xl font-semibold">{formatARS(subtotal)}</span>
               </div>
-              <p className="flex items-center gap-2 rounded-xl bg-mango-100 px-3 py-2 text-sm font-bold text-mango-700">
-                <Sparkles className="size-4" aria-hidden="true" />
-                Con esta compra sumás {formatPoints(points)}
-              </p>
               <Link
                 href="/carrito"
                 onClick={cartDrawer.close}

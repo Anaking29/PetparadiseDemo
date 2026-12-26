@@ -4,7 +4,8 @@ import { Clock, Mail, MapPin, Phone, Undo2 } from "lucide-react";
 import { FacebookIcon, InstagramIcon, WhatsAppIcon } from "@/components/icons";
 import { payments } from "@/config/store";
 import { getPromoProducts, getStore } from "@/lib/catalog";
-import { isShopLink } from "@/lib/shop";
+import { pointsEnabled } from "@/lib/puntos-source";
+import { isOffLink } from "@/lib/shop";
 import { whatsappLink } from "@/lib/whatsapp";
 import { Logo } from "./Logo";
 
@@ -14,24 +15,22 @@ const shopLinks = [
   { href: "/otras-mascotas", label: "Otras mascotas" },
   { href: "/marcas", label: "Marcas" },
   { href: "/promociones", label: "Promociones" },
-  { href: "/puntos", label: "Tienda de puntos" },
+  { href: "/puntos", label: "Mis puntos" },
 ];
 
 const helpLinks = [
   { href: "/contacto", label: "Contacto" },
   { href: "/contacto#envios", label: "Envíos y retiros" },
-  { href: "/puntos#preguntas", label: "Cómo funcionan los puntos" },
-  { href: "/cuenta", label: "Mi cuenta" },
+  { href: "/puntos#como-funciona", label: "Cómo funcionan los puntos" },
   { href: "/arrepentimiento", label: "Botón de arrepentimiento" },
 ];
 
 export async function Footer() {
   const [store, promos] = await Promise.all([getStore(), getPromoProducts()]);
-  // Sin compras en la página, no hay enlaces a la cuenta ni a la tienda de puntos; sin promos, tampoco a Promociones.
+  // Sin puntos o sin promos, no hay enlaces a esas páginas.
+  const parts = { onlineShop: store.onlineShop, points: pointsEnabled() };
   const visible = (links: { href: string; label: string }[]) =>
-    links.filter(
-      (link) => (store.onlineShop || !isShopLink(link.href)) && (promos.length > 0 || link.href !== "/promociones"),
-    );
+    links.filter((link) => !isOffLink(link.href, parts) && (promos.length > 0 || link.href !== "/promociones"));
   return (
     <footer className="mt-20 bg-brand-950 text-brand-100">
       <div className="container-page grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1.3fr]">

@@ -29,17 +29,16 @@ export function bannerPhoto(name: BannerPhotoName) {
   return { image: photo.image, imagePosition: photo.position };
 }
 
-// Los textos no nombran montos (como los pesos por punto): copiados a la planilla quedan fijos,
-// y no cambiarían si después se cambia ese dato en "Datos del local".
+// No nombra premios ni montos: salen de la planilla de puntos y pueden cambiar.
 const pointsBanner: Banner = {
   ...bannerPhoto("puntos"),
-  eyebrow: "Tienda de puntos",
+  eyebrow: "Puntos",
   title: "Cada compra suma puntos",
-  text: "Sumás puntos con cada compra y los canjeás por snacks, juguetes y descuentos.",
-  cta: { label: "Conocé la tienda de puntos", href: "/puntos" },
+  text: "Decinos tu DNI cuando comprás en el local y canjeá tus puntos por premios.",
+  cta: { label: "Ver mis puntos", href: "/puntos" },
 };
 
-// Va en lugar del de la tienda de puntos cuando no se puede comprar en la página.
+// Va en lugar del de los puntos cuando están apagados.
 const localBanner: Banner = {
   ...bannerPhoto("local"),
   eyebrow: "Visitanos",
@@ -67,7 +66,7 @@ const defaultBanners: Banner[] = [
   pointsBanner,
 ];
 
-/** Los banners de ejemplo. Sin compras en la página, el de la tienda de puntos se cambia por uno del local. */
-export function defaultBannersFor(onlineShop: boolean): Banner[] {
-  return onlineShop ? defaultBanners : defaultBanners.map((banner) => (banner === pointsBanner ? localBanner : banner));
+/** Los banners de ejemplo. Con los puntos apagados, el de los puntos se cambia por uno del local. */
+export function defaultBannersFor(points: boolean): Banner[] {
+  return points ? defaultBanners : defaultBanners.map((banner) => (banner === pointsBanner ? localBanner : banner));
 }

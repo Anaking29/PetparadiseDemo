@@ -8,7 +8,7 @@ export const storeDefaults: StoreSettings = {
   /** Con true, muestra arriba de todo la franja "Versión de prueba · Los precios todavía no están confirmados". */
   demoMode: false,
   /**
-   * Por ahora la página es un catálogo, sin carrito ni cuentas. Para vender por la página se prende
+   * Por ahora la página es un catálogo, sin carrito. Para vender por la página se prende
    * desde la planilla: "Compras en la página: Sí" en la pestaña "Datos del local".
    */
   onlineShop: false,
@@ -38,13 +38,6 @@ export const storeDefaults: StoreSettings = {
   },
 
   installments: null,
-
-  points: {
-    /** Cada cuántos pesos de compra se suma 1 punto. */
-    pesosPerPoint: 100,
-    /** Puntos de regalo al crear la cuenta. */
-    welcomeBonus: 500,
-  },
 
   dataFiscal: null,
 };

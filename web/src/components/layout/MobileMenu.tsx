@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { ChevronDown, Menu, MessageCircle, Sparkles, Tag, User, X } from "lucide-react";
+import { ChevronDown, Menu, MessageCircle, Sparkles, Tag, X } from "lucide-react";
 import { CategoryIcon, WhatsAppIcon } from "@/components/icons";
 import { cn } from "@/lib/format";
 import type { NavData, NavLink } from "@/lib/nav";
@@ -132,15 +132,10 @@ export function MobileMenu({ nav }: { nav: NavData }) {
             </ul>
 
             <div className="mt-2 grid gap-1 border-t border-black/5 pt-3">
-              {store.onlineShop && (
-                <>
-                  <Link href="/puntos" onClick={close} className="flex items-center gap-3 rounded-xl px-4 py-3 font-bold hover:bg-brand-50">
-                    <Sparkles className="size-5 text-mango-500" aria-hidden="true" /> Tienda de puntos
-                  </Link>
-                  <Link href="/cuenta" onClick={close} className="flex items-center gap-3 rounded-xl px-4 py-3 font-bold hover:bg-brand-50">
-                    <User className="size-5 text-brand-600" aria-hidden="true" /> Mi cuenta
-                  </Link>
-                </>
+              {nav.points && (
+                <Link href="/puntos" onClick={close} className="flex items-center gap-3 rounded-xl px-4 py-3 font-bold hover:bg-brand-50">
+                  <Sparkles className="size-5 text-mango-500" aria-hidden="true" /> Mis puntos
+                </Link>
               )}
               <Link href="/contacto" onClick={close} className="flex items-center gap-3 rounded-xl px-4 py-3 font-bold hover:bg-brand-50">
                 <MessageCircle className="size-5 text-brand-600" aria-hidden="true" /> Contacto

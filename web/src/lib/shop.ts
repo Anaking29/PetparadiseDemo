@@ -1,10 +1,9 @@
-// Las partes de la página que existen solo si se puede comprar en ella (store.onlineShop):
-// el carrito, las cuentas y la tienda de puntos. Con las compras apagadas, la página es un catálogo.
+// Las partes de la página que se prenden y se apagan: el carrito, si se puede comprar en la página (store.onlineShop),
+// y los puntos, si está conectada su planilla (pointsEnabled, en puntos-source.ts).
 
-const SHOP_PAGES = ["/carrito", "/cuenta", "/puntos"];
-
-/** Si un enlace de la página lleva al carrito, a la cuenta o a la tienda de puntos. */
-export function isShopLink(href: string) {
-  const path = href.split(/[?#]/)[0].replace(/\/+$/, "") || "/";
-  return SHOP_PAGES.some((page) => path === page || path.startsWith(`${page}/`));
+/** Si un enlace de la página lleva a una parte que está apagada. */
+export function isOffLink(href: string, { onlineShop, points }: { onlineShop: boolean; points: boolean }) {
+  const path = href.split(/[?#]/)[0];
+  const leadsTo = (page: string) => path === page || path.startsWith(`${page}/`);
+  return (!onlineShop && leadsTo("/carrito")) || (!points && leadsTo("/puntos"));
 }

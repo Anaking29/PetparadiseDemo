@@ -1,98 +1,77 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import { Gift, ShoppingBag, Sparkles, UserRound } from "lucide-react";
+import { Gift, IdCard, Sparkles } from "lucide-react";
 import { ShopComingSoon } from "@/components/layout/ShopComingSoon";
-import { PointsBalance, RewardsGrid } from "@/components/points/Rewards";
+import { PointsCheck, PointsProvider, Rewards } from "@/components/points/Points";
 import { Breadcrumbs, SectionHeading } from "@/components/ui/Section";
 import { photos } from "@/data/images";
-import { getRewards, getStore } from "@/lib/catalog";
-import { formatARS, formatNumber, formatPoints } from "@/lib/format";
-import { pointsFor } from "@/lib/product";
+import { getStore } from "@/lib/catalog";
+import { formatARS, formatPoints } from "@/lib/format";
+import { pointsFor, type PointsProgram } from "@/lib/puntos";
+import { getPointsProgram, pointsEnabled } from "@/lib/puntos-source";
 import type { StoreSettings } from "@/lib/types";
+import { whatsappLink } from "@/lib/whatsapp";
 
 export const metadata: Metadata = {
-  title: "Tienda de puntos",
-  description: "Sumá puntos con cada compra y canjealos por snacks, juguetes y descuentos.",
+  title: "Puntos",
+  description: "Mirá con tu DNI cuántos puntos tenés y qué premios podés canjear en el local.",
 };
 
-function stepsFor({ points }: StoreSettings) {
+function stepsFor(program: PointsProgram | null) {
   return [
     {
-      icon: UserRound,
-      title: "Creá tu cuenta",
-      text:
-        points.welcomeBonus > 0
-          ? `Es gratis y te regalamos ${formatNumber(points.welcomeBonus)} puntos para empezar.`
-          : "Es gratis y la creás en un minuto.",
+      icon: IdCard,
+      title: "Decinos tu DNI al pagar",
+      text: program
+        ? `Cada ${formatARS(10000)} sumás ${formatPoints(pointsFor(10000, program.pesosPerPoint))}. Una compra de ${formatARS(38900)} suma ${formatPoints(pointsFor(38900, program.pesosPerPoint))}.`
+        : "Con cada compra en el local sumás puntos.",
     },
-    { icon: ShoppingBag, title: "Comprá y sumá", text: `Sumás 1 punto cada ${formatARS(points.pesosPerPoint)}, online o en el local.` },
-    { icon: Gift, title: "Canjeá premios", text: "Elegí tu premio y usá el código en tu próxima compra." },
-  ];
-}
-
-function faqsFor({ points }: StoreSettings) {
-  return [
-    {
-      q: "¿Cuánto vale cada punto?",
-      a: `Sumás 1 punto por cada ${formatARS(points.pesosPerPoint)} de compra. Por ejemplo, una bolsa de ${formatARS(38900)} te da ${formatPoints(pointsFor(38900, points))}.`,
-    },
-    {
-      q: "¿Las compras en el local también suman?",
-      a: "Sí. Al pagar en el local, decinos tu email o DNI y los puntos se cargan en tu cuenta.",
-    },
-    {
-      q: "¿Los puntos vencen?",
-      a: "Los puntos duran 12 meses desde que los sumás.",
-    },
-    {
-      q: "¿Cómo uso un premio?",
-      a: "Al canjear te damos un código. Mostralo en el local o mandalo por WhatsApp cuando hagas tu pedido.",
-    },
+    { icon: Sparkles, title: "Mirá cuántos tenés", text: "Acá, cuando quieras, con tu DNI y sin contraseña." },
+    { icon: Gift, title: "Canjealos en el local", text: "Vení con tu DNI y elegí el premio. Los puntos se descuentan en el momento." },
   ];
 }
 
 export default async function PuntosPage() {
-  const [store, rewards] = await Promise.all([getStore(), getRewards()]);
-  // Los puntos se suman comprando en la página: sin compras, la tienda de puntos no se muestra.
-  if (!store.onlineShop) {
+  const store = await getStore();
+  if (!pointsEnabled()) {
     return (
       <section className="container-page pt-6">
-        <Breadcrumbs items={[{ label: "Tienda de puntos" }]} />
-        <ShopComingSoon title="Próximamente: tienda de puntos" />
+        <Breadcrumbs items={[{ label: "Puntos" }]} />
+        <ShopComingSoon title="Próximamente: puntos con tus compras" />
       </section>
     );
   }
+  const program = await getPointsProgram();
   return (
-    <>
+    <PointsProvider program={program}>
       <section className="container-page pt-6">
-        <Breadcrumbs items={[{ label: "Tienda de puntos" }]} />
+        <Breadcrumbs items={[{ label: "Puntos" }]} />
         <div className="relative mt-4 overflow-hidden rounded-[2rem] bg-brand-700 text-white">
           <Image src={photos.dogAndCat} alt="" fill preload sizes="(min-width: 1280px) 1232px, 100vw" className="object-cover object-[center_60%] opacity-30" />
           <div className="absolute inset-0 bg-linear-to-r from-brand-800 via-brand-800/85 to-brand-800/30" />
-          <div className="relative grid gap-8 px-6 py-12 sm:px-10 sm:py-16 lg:grid-cols-[1.3fr_1fr] lg:items-center">
+          <div className="relative grid gap-7 px-5 py-8 sm:px-10 sm:py-14 lg:grid-cols-[1.2fr_1fr] lg:items-center lg:gap-12">
             <div>
-              <span className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-xs font-extrabold uppercase tracking-wider">
-                <Sparkles className="size-4 text-mango-300" aria-hidden="true" /> {store.name} Club
-              </span>
-              <h1 className="mt-4 text-4xl font-semibold leading-tight sm:text-6xl">Tienda de puntos</h1>
-              <p className="mt-4 max-w-lg text-lg text-white/90">
-                Cada compra suma. Juntá puntos y canjealos por snacks, juguetes, envíos gratis y descuentos.
+              <h1 className="text-4xl font-semibold leading-tight sm:text-6xl">¿Cuántos puntos tenés?</h1>
+              <p className="mt-3 max-w-lg text-lg text-white/90 sm:mt-4">
+                Cada compra en el local suma. Mirá cuántos puntos juntaste y qué podés canjear.
               </p>
             </div>
-            <PointsBalance />
+            <PointsCheck />
           </div>
         </div>
       </section>
 
-      <section className="container-page mt-12">
+      <Rewards />
+
+      <section id="como-funciona" className="container-page mt-14 scroll-mt-40">
+        <SectionHeading title="Cómo funciona" />
         <ol className="grid gap-4 md:grid-cols-3">
-          {stepsFor(store).map(({ icon: Icon, title, text }, i) => (
+          {stepsFor(program).map(({ icon: Icon, title, text }) => (
             <li key={title} className="flex gap-4 rounded-3xl bg-white p-6 shadow-sm ring-1 ring-black/5">
               <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-brand-600 text-white">
                 <Icon className="size-6" aria-hidden="true" />
               </span>
               <span>
-                <span className="text-xs font-extrabold uppercase tracking-wider text-brand-600">Paso {i + 1}</span>
                 <span className="block font-display text-xl font-semibold">{title}</span>
                 <span className="mt-1 block text-sm text-gray-600">{text}</span>
               </span>
@@ -101,25 +80,49 @@ export default async function PuntosPage() {
         </ol>
       </section>
 
-      <section className="container-page mt-14">
-        <SectionHeading title="Premios para canjear" subtitle="Premios y puntos de ejemplo, hasta que el local defina los suyos." />
-        <RewardsGrid rewards={rewards} />
-      </section>
+      <PrivacyNotice store={store} />
+    </PointsProvider>
+  );
+}
 
-      <section id="preguntas" className="container-page mt-14 scroll-mt-40">
-        <SectionHeading title="Preguntas frecuentes" subtitle="Reglas de ejemplo, hasta que el local defina las suyas." />
-        <div className="grid gap-3 md:grid-cols-2">
-          {faqsFor(store).map((faq) => (
-            <details key={faq.q} className="group rounded-2xl bg-white p-5 shadow-sm ring-1 ring-black/5 open:ring-brand-200">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-3 font-bold">
-                {faq.q}
-                <span className="grid size-7 shrink-0 place-items-center rounded-full bg-brand-50 text-brand-700 transition group-open:rotate-45">+</span>
-              </summary>
-              <p className="mt-3 text-gray-600">{faq.a}</p>
-            </details>
-          ))}
-        </div>
-      </section>
-    </>
+/**
+ * Lo que hay que informar antes de pedir el DNI: artículo 6 de la Ley 25.326 y Resolución AAIP 14/2018, de donde sale
+ * el último párrafo, que va textual. Dice lo mismo que la pestaña Cartel de la planilla de puntos: si cambia uno,
+ * hay que cambiar el otro.
+ */
+function PrivacyNotice({ store }: { store: StoreSettings }) {
+  return (
+    <section id="tus-datos" className="container-page mt-14 scroll-mt-40">
+      <div className="rounded-3xl bg-white p-6 text-sm leading-relaxed text-gray-700 shadow-sm ring-1 ring-black/5 sm:p-8">
+        <h2 className="text-xl font-semibold text-ink">Qué hacemos con tu DNI</h2>
+        <p className="mt-3">
+          Lo guardamos junto con lo que pagaste en cada compra, en una planilla privada del local (en Google), solo para
+          sumar tus puntos y canjear premios. No se lo damos a nadie. En la página, quien escriba tu DNI ve cuántos puntos
+          tenés y nada más.
+        </p>
+        <p className="mt-3">
+          Darlo es voluntario: si preferís no hacerlo, comprás igual, pero no sumás puntos. Fijate que lo carguemos bien: si
+          el número está mal, los puntos no te quedan a vos.
+        </p>
+        <p className="mt-3">
+          El responsable es {store.name}, {store.contact.address}. Podés pedirnos ver, corregir o borrar tus datos, gratis,
+          en el local o{" "}
+          <a
+            href={whatsappLink(store.whatsapp, `¡Hola ${store.name}! Quería consultar por mis datos del sistema de puntos.`)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-bold text-brand-700 underline"
+          >
+            por WhatsApp
+          </a>
+          .
+        </p>
+        <p className="mt-3 text-xs text-gray-600">
+          La AGENCIA DE ACCESO A LA INFORMACIÓN PÚBLICA, en su carácter de Órgano de Control de la Ley N° 25.326, tiene la
+          atribución de atender las denuncias y reclamos que interpongan quienes resulten afectados en sus derechos por
+          incumplimiento de las normas vigentes en materia de protección de datos personales.
+        </p>
+      </div>
+    </section>
   );
 }

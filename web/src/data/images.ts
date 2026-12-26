@@ -28,7 +28,6 @@ export const photos = {
   promoBanner: unsplash("photo-1773710982462-c48b93f4525c", 1800, 700),
   brandsBanner: unsplash("photo-1548199973-03cce0bbc87b", 1800, 700),
   contactBanner: unsplash("photo-1765382119933-77efd0ee2921", 1800, 700),
-  accountCat: unsplash("photo-1647806422508-0322f33e270b", 1000, 1000),
   notFoundDog: unsplash("photo-1583337130417-3346a1be7dee", 1000, 1000),
 
   catDogFood: unsplash("photo-1714068691210-073dc52c6c1d", 1600, 1000),

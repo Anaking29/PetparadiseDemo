@@ -5,8 +5,8 @@ import { getStore } from "@/lib/catalog";
 import { whatsappLink } from "@/lib/whatsapp";
 
 /**
- * Lo que muestran el carrito, la cuenta y la tienda de puntos mientras no se puede comprar en la página
- * (store.onlineShop). Así un enlace viejo o compartido no lleva a una página rota.
+ * Lo que muestran el carrito y los puntos mientras están apagados (ver lib/shop.ts). Así un enlace viejo
+ * o compartido no lleva a una página rota.
  */
 export async function ShopComingSoon({ title }: { title: string }) {
   const store = await getStore();

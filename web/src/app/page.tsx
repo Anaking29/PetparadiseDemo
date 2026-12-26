@@ -5,14 +5,13 @@ import {
   Clock,
   CreditCard,
   Gift,
+  IdCard,
   MapPin,
   MessageCircle,
-  ShoppingBag,
   Sparkles,
   Store,
   Tag,
   Truck,
-  UserRound,
 } from "lucide-react";
 import { HeroCarousel } from "@/components/home/HeroCarousel";
 import { WhatsAppIcon } from "@/components/icons";
@@ -31,25 +30,22 @@ import {
   getStore,
 } from "@/lib/catalog";
 import { longDate } from "@/lib/dates";
-import { cn, formatARS, formatNumber } from "@/lib/format";
+import { cn } from "@/lib/format";
 import { promoSummary } from "@/lib/product";
+import { pointsEnabled } from "@/lib/puntos-source";
 import { shippingSummary } from "@/lib/shipping";
 import type { Product, Species, StoreSettings } from "@/lib/types";
 import { whatsappLink } from "@/lib/whatsapp";
 
 // Lo que no está confirmado (por ejemplo, las cuotas) no se promete.
-function benefitsFor({ shipping, installments, onlineShop }: StoreSettings) {
-  const advice = { icon: MessageCircle, title: "Te asesoramos", text: "Escribinos por WhatsApp" };
+function benefitsFor({ shipping, installments }: StoreSettings) {
   return [
     { icon: Truck, ...shippingSummary(shipping) },
     { icon: Store, title: "Retiro en el local", text: "Sin cargo, listo en el día" },
     installments
       ? { icon: CreditCard, title: `${installments.count} cuotas sin interés`, text: "Con tarjetas de crédito" }
-      : onlineShop
-        ? advice
-        : { icon: CreditCard, title: "Medios de pago", text: payments.summary },
-    // Los puntos se suman comprando en la página: sin compras, va el asesoramiento por WhatsApp.
-    onlineShop ? { icon: Sparkles, title: "Sumá puntos", text: "Canjealos por premios" } : advice,
+      : { icon: CreditCard, title: "Medios de pago", text: payments.summary },
+    { icon: MessageCircle, title: "Te asesoramos", text: "Escribinos por WhatsApp" },
   ];
 }
 
@@ -218,25 +214,23 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* Tienda de puntos (solo si se puede comprar en la página) */}
-      {store.onlineShop && (
+      {/* Puntos por DNI (si está conectada su planilla) */}
+      {pointsEnabled() && (
         <section className="container-page mt-16">
           <div className="grid overflow-hidden rounded-[2rem] bg-brand-700 text-white md:grid-cols-[1.15fr_1fr]">
             <div className="p-8 sm:p-12">
               <span className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-xs font-extrabold uppercase tracking-wider">
-                <Sparkles className="size-4 text-mango-300" aria-hidden="true" /> Tienda de puntos
+                <Sparkles className="size-4 text-mango-300" aria-hidden="true" /> Puntos
               </span>
               <h2 className="mt-4 text-4xl font-semibold leading-tight sm:text-5xl">Cada compra suma. Canjeá tus puntos por premios.</h2>
               <p className="mt-4 max-w-lg text-white/85">
-                Sumás 1 punto cada {formatARS(store.points.pesosPerPoint)} que gastás, online o en el local.
-                {store.points.welcomeBonus > 0 &&
-                  ` Y al crear tu cuenta te regalamos ${formatNumber(store.points.welcomeBonus)} puntos.`}
+                Con tu DNI alcanza: no hay que crear ninguna cuenta ni acordarse de una contraseña.
               </p>
               <ol className="mt-7 grid gap-3 sm:grid-cols-3">
                 {[
-                  { icon: UserRound, text: "Creá tu cuenta gratis" },
-                  { icon: ShoppingBag, text: "Comprá y sumá puntos" },
-                  { icon: Gift, text: "Canjealos por premios" },
+                  { icon: IdCard, text: "Decinos tu DNI al pagar" },
+                  { icon: Sparkles, text: "Mirá acá cuántos tenés" },
+                  { icon: Gift, text: "Canjealos en el local" },
                 ].map(({ icon: Icon, text }, i) => (
                   <li key={text} className="flex items-center gap-3 rounded-2xl bg-white/10 p-3 text-sm font-bold">
                     <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-mango-400 text-ink">
@@ -249,14 +243,12 @@ export default async function HomePage() {
                   </li>
                 ))}
               </ol>
-              <div className="mt-8 flex flex-wrap gap-3">
-                <Link href="/cuenta" className="rounded-2xl bg-mango-400 px-6 py-3.5 font-extrabold text-ink transition hover:bg-mango-300">
-                  Crear mi cuenta
-                </Link>
-                <Link href="/puntos" className="rounded-2xl bg-white/10 px-6 py-3.5 font-extrabold transition hover:bg-white/20">
-                  Ver premios
-                </Link>
-              </div>
+              <Link
+                href="/puntos"
+                className="mt-8 inline-block rounded-2xl bg-mango-400 px-6 py-3.5 font-extrabold text-ink transition hover:bg-mango-300"
+              >
+                Ver mis puntos
+              </Link>
             </div>
             <div className="relative min-h-72">
               <Image src={photos.dogAndCat} alt="Un perro y un gato abrazados en el pasto" fill sizes="(min-width: 768px) 45vw, 100vw" className="object-cover" />

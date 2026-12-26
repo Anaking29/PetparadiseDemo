@@ -1,11 +1,10 @@
 import Form from "next/form";
 import Link from "next/link";
-import { Search } from "lucide-react";
+import { Search, Sparkles } from "lucide-react";
 import { CartButton } from "@/components/cart/CartButton";
 import { getStore } from "@/lib/catalog";
 import { getNavData } from "@/lib/nav";
 import { cn } from "@/lib/format";
-import { AccountButton } from "./AccountButton";
 import { DesktopNav } from "./DesktopNav";
 import { Logo } from "./Logo";
 import { MobileMenu } from "./MobileMenu";
@@ -31,13 +30,16 @@ export async function Header() {
         */}
         <SearchBar className="hidden md:flex md:max-w-[calc(100%-16.5rem)] lg:max-w-lg xl:max-w-xl" />
         <div className="flex items-center justify-end gap-1 md:flex-1 md:basis-0">
-          {/* La cuenta y el carrito, solo si se puede comprar en la página. */}
-          {store.onlineShop && (
-            <>
-              <AccountButton />
-              <CartButton />
-            </>
+          {/* En la compu, los puntos están en el menú. */}
+          {navData.points && (
+            <Link
+              href="/puntos"
+              className="flex items-center gap-1.5 rounded-full bg-white/15 px-3.5 py-2 text-sm font-extrabold transition hover:bg-white/25 md:hidden"
+            >
+              <Sparkles className="size-4 text-mango-300" aria-hidden="true" /> Mis puntos
+            </Link>
           )}
+          {store.onlineShop && <CartButton />}
         </div>
       </div>
       <div className="px-4 pb-3 md:hidden">

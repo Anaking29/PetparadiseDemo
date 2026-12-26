@@ -1,6 +1,7 @@
 // Los menús del encabezado. Salen de los productos publicados: una categoría o una mascota sin productos
-// no aparece, y el enlace a Promociones solo está si hay alguna.
+// no aparece, y los enlaces a Promociones y a Puntos solo están si hay.
 import { getBrandsInUse, getCategoriesInUse, getPromoProducts } from "./catalog";
+import { pointsEnabled } from "./puntos-source";
 import { allSpecies } from "./species";
 import type { Species } from "./types";
 
@@ -13,6 +14,8 @@ export type NavData = {
   brands: NavLink[];
   /** Si hay productos en promoción. */
   promos: boolean;
+  /** Si los puntos están prendidos. */
+  points: boolean;
 };
 
 /** Cuántas marcas entran en el menú Marcas. Todas están en la página /marcas. */
@@ -37,5 +40,6 @@ export async function getNavData(): Promise<NavData> {
       .sort((a, b) => a.name.localeCompare(b.name, "es"))
       .map((brand) => ({ name: brand.name, href: `/marcas/${brand.slug}`, slug: brand.slug })),
     promos: promos.length > 0,
+    points: pointsEnabled(),
   };
 }

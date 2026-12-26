@@ -2,16 +2,14 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ArrowLeft, CreditCard, ShoppingBag, Sparkles, Store, Trash, Truck } from "lucide-react";
+import { ArrowLeft, CreditCard, ShoppingBag, Store, Trash, Truck } from "lucide-react";
 import { WhatsAppIcon } from "@/components/icons";
 import { useStore } from "@/components/layout/StoreProvider";
 import { ProductPhoto } from "@/components/product/ProductPhoto";
 import { QuantityStepper } from "@/components/ui/QuantityStepper";
 import { cart, cartSummary, useCartItems, type CartItem } from "@/lib/cart";
-import { useDemoUser } from "@/lib/demo-auth";
-import { cn, formatARS, formatPoints } from "@/lib/format";
+import { cn, formatARS } from "@/lib/format";
 import { useHydrated } from "@/lib/local-store";
-import { pointsFor } from "@/lib/product";
 import { shippingCost } from "@/lib/shipping";
 import { whatsappLink } from "@/lib/whatsapp";
 import { FreeShippingProgress } from "./CartDrawer";
@@ -55,13 +53,11 @@ export function CartView() {
   const store = useStore();
   const hydrated = useHydrated();
   const items = useCartItems();
-  const user = useDemoUser();
   const [delivery, setDelivery] = useState<Delivery>("envio");
   const [buyer, setBuyer] = useState<Buyer>(emptyBuyer);
   // Los avisos de datos faltantes aparecen recién cuando intentan mandar el pedido.
   const [showProblems, setShowProblems] = useState(false);
   const { subtotal, count } = cartSummary(items);
-  const points = pointsFor(subtotal, store.points);
 
   if (!hydrated) {
     return <div className="h-96 animate-pulse rounded-3xl bg-white ring-1 ring-black/5" aria-hidden="true" />;
@@ -89,9 +85,7 @@ export function CartView() {
 
   const homeDelivery = shippingCost(subtotal, store.shipping);
   const deliveryCost = delivery === "retiro" ? "Gratis" : homeDelivery;
-  // Con la cuenta abierta, si dejan el nombre vacío se usa el de la cuenta.
-  const filled: Buyer = { ...buyer, name: buyer.name.trim() || user?.name || "" };
-  const problems = buyerProblems(filled, delivery);
+  const problems = buyerProblems(buyer, delivery);
   const shownProblems = showProblems ? problems : {};
   const edit = (field: keyof Buyer) => (event: React.ChangeEvent<HTMLInputElement>) => {
     const value = event.target.value;
@@ -190,20 +184,6 @@ export function CartView() {
           </div>
         </dl>
 
-        <p className="mt-4 flex items-start gap-2 rounded-xl bg-mango-100 px-3 py-2.5 text-sm font-bold text-mango-700">
-          <Sparkles className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-          {user ? (
-            <span>Vas a sumar {formatPoints(points)} en tu cuenta.</span>
-          ) : (
-            <span>
-              <Link href="/cuenta" className="underline">
-                Ingresá a tu cuenta
-              </Link>{" "}
-              para sumar {formatPoints(points)} con esta compra.
-            </span>
-          )}
-        </p>
-
         <fieldset className="mt-5 space-y-3">
           <legend className="mb-2 text-sm font-extrabold">Tus datos para el pedido</legend>
           <BuyerInput
@@ -211,7 +191,7 @@ export function CartView() {
             label="Nombre y apellido"
             value={buyer.name}
             onChange={edit("name")}
-            placeholder={user?.name ?? "Por ejemplo: Ana López"}
+            placeholder="Por ejemplo: Ana López"
             autoComplete="name"
             problem={shownProblems.name}
           />
@@ -256,7 +236,7 @@ export function CartView() {
           <span className="rounded-full bg-gray-200 px-2 py-0.5 text-[11px]">Próximamente</span>
         </button>
         <a
-          href={whatsappLink(store.whatsapp, orderMessage(store.name, items, subtotal, delivery, filled))}
+          href={whatsappLink(store.whatsapp, orderMessage(store.name, items, subtotal, delivery, buyer))}
           onClick={sendOrder}
           target="_blank"
           rel="noopener noreferrer"

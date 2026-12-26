@@ -72,7 +72,6 @@ export const cart = {
   },
 };
 
-/** Los puntos de la compra se calculan aparte, con pointsFor(subtotal, store.points). */
 export function cartSummary(items: CartItem[]) {
   const subtotal = items.reduce((sum, item) => sum + item.price * item.qty, 0);
   const count = items.reduce((sum, item) => sum + item.qty, 0);

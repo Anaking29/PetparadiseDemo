@@ -20,8 +20,6 @@ type Key =
   | "shippingZone"
   | "shippingMinimum"
   | "installments"
-  | "pesosPerPoint"
-  | "welcomeBonus"
   | "dataFiscal";
 
 // Cómo se puede llamar cada dato en la planilla (sin tildes y en minúscula).
@@ -50,8 +48,6 @@ const KEY_NAMES: Record<Key, string[]> = {
   shippingZone: ["zona de envio", "zona de envios", "zonas de envio", "zona"],
   shippingMinimum: ["compra minima para envios", "compra minima para envio", "compra minima", "minimo para envios", "pedido minimo"],
   installments: ["cuotas sin interes", "cuotas"],
-  pesosPerPoint: ["pesos por punto", "cada cuantos pesos se suma un punto"],
-  welcomeBonus: ["puntos de regalo al crear la cuenta", "puntos de regalo", "puntos de bienvenida", "bono de bienvenida"],
   dataFiscal: ["data fiscal", "datos fiscales", "formulario 960", "qr de arca", "qr de afip"],
 };
 
@@ -215,18 +211,6 @@ export function parseStoreRows(rows: SheetRow[], defaults: StoreSettings): { sto
         } else {
           store.installments = count === 1 ? null : { count };
         }
-        break;
-      }
-      case "pesosPerPoint": {
-        const amount = parseAmount(cell);
-        if (amount === null || amount < 1) keepDefault(`"${value}" no es un monto en pesos`);
-        else store.points.pesosPerPoint = Math.round(amount);
-        break;
-      }
-      case "welcomeBonus": {
-        const amount = parseYesNo(cell) === false ? 0 : parseAmount(cell);
-        if (amount === null || amount < 0) keepDefault(`"${value}" no es una cantidad de puntos`);
-        else store.points.welcomeBonus = Math.round(amount);
         break;
       }
       case "dataFiscal":
