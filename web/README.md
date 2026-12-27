@@ -172,7 +172,7 @@ Para que las fotos nuevas se vean iguales y prolijas (sin fondo, con buena luz y
 
    Procesa las fotos nuevas y las que cambiaron (para rehacer todas, agregá `--todas`). Tarda unos segundos por foto.
 4. **Revisalas** en `fotos-originales\_antes-y-despues.jpg`, que muestra cada foto antes y después. Si a alguna le falta un pedazo (pasa cuando el paquete no entra entero en la foto), sacá otra; o, para usarla entera, sin sacarle el fondo y solo con la luz corregida, volvé a correr el comando agregando al final `--sin-recorte PER-0001` (varios códigos, separados por comas). Esa elección queda anotada hasta que cambies la foto.
-5. **Listo.** Las fotos quedan en `public/productos` como `PER-0001.webp` y la página las encuentra solas por el código (la columna **Foto** puede quedar vacía, o con el enlace que ya trae). Se suben a la página con el resto de los cambios. Si reemplazaste una foto por otra con el mismo nombre, quien ya había visto la anterior puede tardar hasta una hora en ver la nueva.
+5. **Listo.** Las fotos quedan en `public/productos` como `PER-0001.webp` y la página las encuentra solas por el código (la columna **Foto** puede quedar vacía, o con el enlace que ya trae). Se suben a la página con el resto de los cambios. Si reemplazaste una foto por otra con el mismo nombre, quien ya había visto la anterior puede tardar en ver la nueva: hasta una hora en Vercel y hasta una semana en Hostinger. Si tiene que verse ya, subí la foto a Google Drive y pegá su enlace en la planilla.
 
 Si hay que instalar el recortador en otra compu (hace falta [Python](https://www.python.org/downloads/) 3.10 o más nuevo):
 
@@ -209,11 +209,11 @@ Si algo falla:
 
 ## Publicar en Hostinger
 
-Sirve cualquiera de sus planes de hosting web, y se configura una sola vez. Algún botón puede tener otro nombre.
+La página está publicada ahí desde el 26/12/2026, en una dirección temporal hasta que se conecte el dominio. Ya quedó configurada: cada cambio que se sube a GitHub se publica solo, en unos 2 minutos. Estos pasos son por si hay que hacerlo de nuevo o para otra página. El panel está en inglés:
 
-1. En **Sitios web**, agregá un sitio y elegí la opción de subir una aplicación web con tu código (**Web app** o **Push your code, we host it**). Para probar, usá el dominio temporal. Si pregunta dónde está tu público, elegí Argentina.
-2. Elegí **Importar tu repositorio de Git**, conectá la cuenta de GitHub, dale acceso solo a este repositorio y elegilo.
-3. Revisá la configuración antes de publicar:
+1. En **Websites**, tocá **Add website** (o **Continue**, si recién compraste el plan) y contestá: **No** (no hay un sitio para mudar), **I'm a developer or I use a coding agent**, **Push your code, we host it**, **Continue with temporary domain** y **South America (Brazil)**, que es el servidor más cercano.
+2. Elegí **Import your Git repository** → **Connect with GitHub**, dale acceso solo a este repositorio (**Only select repositories**), elegilo y dejá la rama `main`.
+3. Revisá la configuración. Detecta casi todo solo, pero propone Node 22 y `npm run build`: hay que cambiar esos dos.
 
    | Dato | Valor |
    | --- | --- |
@@ -221,14 +221,17 @@ Sirve cualquiera de sus planes de hosting web, y se configura una sola vez. Alg�
    | Rama | `main` |
    | Versión de Node.js | 24.x |
    | Directorio raíz | `web` |
-   | Comando de compilación | `build:hostinger` |
+   | Comando de compilación | `npm run build:hostinger` |
    | Gestor de paquetes | npm |
    | Directorio de salida | `.next` |
 
-4. En las variables de entorno, cargá `PLANILLA_GOOGLE_URL` y, si los puntos ya están confirmados, `PUNTOS_GOOGLE_URL`. Si propone otras, borralas o dejalas vacías.
-5. Publicá y revisá la página en la dirección temporal. Cuando esté bien, conectá el dominio desde el panel de la página.
+4. En **Environment variables**, cargá `PLANILLA_GOOGLE_URL` y, si los puntos ya están confirmados, `PUNTOS_GOOGLE_URL`.
+5. Tocá **Deploy** y revisá la página en la dirección temporal. Cuando esté bien, conectá el dominio desde el panel de la página.
 
-El comando tiene que ser `build:hostinger` y no `build`: `build` usa Turbopack, y desde Next.js 16.3.3 los servidores de Hostinger no pueden compilar así ([lo explican acá](https://www.hostinger.com/support/how-to-fix-next-js-16-turbopack-build-errors-on-hostinger/)). Después, cada cambio que se sube a GitHub se publica solo.
+El comando tiene que ser `build:hostinger` y no `build`: `build` usa Turbopack, y desde Next.js 16.3.3 los servidores de Hostinger no pueden compilar así ([lo explican acá](https://www.hostinger.com/support/how-to-fix-next-js-16-turbopack-build-errors-on-hostinger/)).
+
+- **Avisos normales**: el registro del armado repite `Attempted to load @next/swc-linux-x64-gnu, but an error occurred`. No es una falla: ese servidor usa un Linux más viejo y Next.js sigue con otra versión de esa pieza.
+- **Vulnerabilidades**: si el panel avisa que hay (**Fix vulnerabilities**), casi siempre es una versión vieja de Next.js. En vez de usar **Auto-fix**, actualizala acá, probá la página y subí el cambio, para que quede en GitHub: `npm install --save-exact next@latest` y `npm install --save-dev --save-exact eslint-config-next@latest`.
 
 ## Dónde se cambia cada cosa
 
@@ -269,7 +272,7 @@ Una marca nueva usa uno de los colores de la lista, siempre el mismo. Para elegi
 
 1. Completar los datos que faltan del local: el email y el Facebook, para que aparezcan en la página, la compra mínima de los envíos y el código de Data Fiscal.
 2. Completar los productos que no tienen precio (en la planilla, con Publicar No).
-3. [Publicar en Hostinger](#publicar-en-hostinger) y registrar el dominio a nombre del local.
+3. Registrar el dominio a nombre del local y conectarlo en [Hostinger](#publicar-en-hostinger).
 4. Los puntos: confirmar con el local los premios, cada cuántos pesos se suma 1 punto y si los puntos vencen (por ahora, no vencen), y [conectar la planilla](#conectar-la-planilla-de-puntos).
 5. Más adelante, cuando el local lo quiera (por ahora, la página es un catálogo): carrito y pago online con Mercado Pago, con la cuenta a nombre del local. Los pedidos se guardan en una base de datos privada, nunca en la planilla publicada, y el local los ve en un panel con los datos de entrega y si están pagados.
 
