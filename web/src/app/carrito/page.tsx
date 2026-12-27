@@ -4,7 +4,7 @@ import { ShopComingSoon } from "@/components/layout/ShopComingSoon";
 import { Breadcrumbs } from "@/components/ui/Section";
 import { getStore } from "@/lib/catalog";
 
-export const metadata: Metadata = { title: "Carrito" };
+export const metadata: Metadata = { title: "Carrito", robots: { index: false } };
 
 export default async function CarritoPage() {
   const store = await getStore();

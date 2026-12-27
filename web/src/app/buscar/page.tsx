@@ -2,12 +2,16 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Search } from "lucide-react";
+import { WhatsAppIcon } from "@/components/icons";
 import { ProductBrowser } from "@/components/product/ProductBrowser";
 import { Breadcrumbs } from "@/components/ui/Section";
-import { searchProducts } from "@/lib/catalog";
+import { getStore, searchProducts } from "@/lib/catalog";
+import { cn } from "@/lib/format";
+import type { SearchResult } from "@/lib/search";
 import { allSpecies, speciesLabels } from "@/lib/species";
+import { searchQuestion, whatsappLink } from "@/lib/whatsapp";
 
-export const metadata: Metadata = { title: "Buscar" };
+export const metadata: Metadata = { title: "Buscar", robots: { index: false } };
 
 export default function BuscarPage({ searchParams }: PageProps<"/buscar">) {
   return (
@@ -23,7 +27,9 @@ export default function BuscarPage({ searchParams }: PageProps<"/buscar">) {
 async function Results({ searchParams }: Pick<PageProps<"/buscar">, "searchParams">) {
   const { q } = await searchParams;
   const query = (Array.isArray(q) ? q[0] : q)?.trim() ?? "";
-  const results = await searchProducts(query);
+  const [store, result] = await Promise.all([getStore(), searchProducts(query)]);
+  const askLink = whatsappLink(store.whatsapp, searchQuestion(store.name, query));
+  const notice = searchNotice(result);
 
   return (
     <>
@@ -36,23 +42,51 @@ async function Results({ searchParams }: Pick<PageProps<"/buscar">, "searchParam
           "¿Qué estás buscando?"
         )}
       </h1>
+      {result.products.length > 0 && notice && (
+        <p className="mt-3 max-w-3xl text-gray-700">
+          {notice.text}{" "}
+          {notice.canAsk && (
+            <a href={askLink} target="_blank" rel="noopener noreferrer" className="font-extrabold text-brand-700 hover:underline">
+              Preguntanos por WhatsApp si lo tenemos
+            </a>
+          )}
+        </p>
+      )}
       <div className="mt-8">
-        {results.length > 0 ? (
+        {result.products.length > 0 ? (
           // key: con otra búsqueda, los filtros empiezan de cero.
-          <ProductBrowser key={query} products={results} showSpeciesFilter />
+          <ProductBrowser key={query} products={result.products} showSpeciesFilter />
         ) : (
           <div className="flex flex-col items-center gap-3 rounded-3xl bg-white px-6 py-16 text-center ring-1 ring-black/5">
             <Search className="size-10 text-brand-300" aria-hidden="true" />
             <p className="font-display text-xl font-semibold">
-              {query ? "No encontramos productos con esa búsqueda" : "Escribí el nombre de un producto o una marca"}
+              {query ? "No lo encontramos en la página" : "Escribí el nombre de un producto o una marca"}
             </p>
-            <p className="text-gray-600">Probá con otras palabras, por ejemplo “gato”, “snacks” o “Pedigree”.</p>
+            <p className="max-w-md text-gray-600">
+              {query
+                ? "Puede que lo tengamos en el local: preguntanos. También podés probar con otras palabras."
+                : "Por ejemplo “comida para gatos”, “piedritas” o “Pedigree”."}
+            </p>
+            {query && (
+              <a
+                href={askLink}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-2 flex items-center gap-2 rounded-2xl bg-whatsapp px-6 py-3.5 font-extrabold text-ink transition hover:bg-whatsapp-dark"
+              >
+                <WhatsAppIcon className="size-5" /> Preguntar por WhatsApp
+              </a>
+            )}
             <div className="mt-2 flex flex-wrap justify-center gap-2">
               {allSpecies.map((species) => (
                 <Link
                   key={species}
                   href={`/${species}`}
-                  className="rounded-xl bg-brand-600 px-5 py-2.5 font-extrabold text-white hover:bg-brand-700"
+                  className={cn(
+                    "rounded-xl px-5 py-2.5 font-extrabold transition",
+                    // Si buscó algo que no está, el botón que se destaca es el de WhatsApp.
+                    query ? "bg-white text-brand-700 ring-1 ring-black/10 hover:bg-brand-50" : "bg-brand-600 text-white hover:bg-brand-700",
+                  )}
                 >
                   Ver {speciesLabels[species].toLowerCase()}
                 </Link>
@@ -63,6 +97,17 @@ async function Results({ searchParams }: Pick<PageProps<"/buscar">, "searchParam
       </div>
     </>
   );
+}
+
+/** Lo que hay que aclarar cuando lo que se muestra no es justo lo que buscó. */
+function searchNotice({ similar, missing, partial, corrected }: SearchResult) {
+  const quote = (words: string[]) => words.map((word) => `“${word}”`).join(" ni ");
+  if (similar.length > 0) return { text: `No tenemos ${quote(similar)} en la página, pero esto puede servirte.`, canAsk: true };
+  if (missing.length > 0) return { text: `No encontramos nada con ${quote(missing)}. Esto es lo más parecido.`, canAsk: true };
+  if (partial === "words") return { text: "Ningún producto tiene todo lo que buscás. Estos son los más parecidos.", canAsk: true };
+  if (partial === "weight") return { text: "No tenemos ese peso en la página. Estos son los más parecidos.", canAsk: true };
+  if (corrected) return { text: `Te mostramos los resultados de “${corrected}”.`, canAsk: false };
+  return null;
 }
 
 function ResultsSkeleton() {

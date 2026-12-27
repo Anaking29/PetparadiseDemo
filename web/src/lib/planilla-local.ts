@@ -7,6 +7,7 @@ import type { StoreSettings } from "./types";
 
 type Key =
   | "name"
+  | "website"
   | "onlineShop"
   | "whatsapp"
   | "whatsappMessage"
@@ -25,6 +26,7 @@ type Key =
 // Cómo se puede llamar cada dato en la planilla (sin tildes y en minúscula).
 const KEY_NAMES: Record<Key, string[]> = {
   name: ["nombre del local", "nombre", "nombre de la tienda", "local"],
+  website: ["pagina web", "sitio web", "web", "pagina", "direccion de la pagina", "direccion web", "dominio"],
   onlineShop: [
     "compras en la pagina",
     "compras por la pagina",
@@ -83,6 +85,19 @@ function socialUrl(raw: string, site: "instagram.com" | "facebook.com"): string 
   return /^\w[\w.-]*$/.test(user) ? `https://${site}/${user}` : null;
 }
 
+/**
+ * "www.local.com.ar" o "http://www.local.com.ar/" → "https://www.local.com.ar". null si es otra cosa, por ejemplo un
+ * mail o el enlace de una red social: con una dirección equivocada, Google dejaría de mostrar la página.
+ */
+function websiteUrl(raw: string): string | null {
+  try {
+    const { hostname, href } = new URL(/^https?:\/\//i.test(raw) ? raw : `https://${raw}`);
+    return /\.[a-z]{2,}$/.test(hostname) && /^https?:\/\/[^/:@]+\/$/.test(href) ? `https://${hostname}` : null;
+  } catch {
+    return null;
+  }
+}
+
 export function parseStoreRows(rows: SheetRow[], defaults: StoreSettings): { store: StoreSettings; warnings: string[] } {
   const header = findHeader(
     rows,
@@ -126,6 +141,12 @@ export function parseStoreRows(rows: SheetRow[], defaults: StoreSettings): { sto
       case "name":
         store.name = value;
         break;
+      case "website": {
+        const url = websiteUrl(value);
+        if (url) store.website = url;
+        else keepDefault(`"${value}" no es la dirección de una página (por ejemplo www.local.com.ar)`);
+        break;
+      }
       case "onlineShop": {
         const enabled = parseYesNo(cell);
         if (enabled === null) keepDefault(`"${value}" tiene que ser Sí o No`);

@@ -5,6 +5,11 @@ import type { StoreSettings } from "@/lib/types";
 // del local (de su Instagram).
 export const storeDefaults: StoreSettings = {
   name: "Pet Paradise",
+  /**
+   * La dirección temporal que dio Hostinger. Cuando el local tenga su dominio, se pone en la planilla ("Página web" en
+   * la pestaña "Datos del local"): si no, los enlaces que se comparten siguen buscando la foto en esta.
+   */
+  website: "https://teeming-lightpink-anteater-94.hostingersite.com",
   /** Con true, muestra arriba de todo la franja "Versión de prueba · Los precios todavía no están confirmados". */
   demoMode: false,
   /**

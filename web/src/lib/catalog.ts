@@ -3,10 +3,10 @@
 // los componentes "use client" leen los datos del local con useStore().
 import { brandColor, brands } from "@/data/brands";
 import { categories } from "@/data/categories";
-import { loadPlanilla } from "./planilla-source";
+import { downloadDrivePhoto } from "./google-drive";
+import { loadPlanilla, readPhotoFile } from "./planilla-source";
 import { discountPercent, isOnSale, isOutOfStock } from "./product";
-import { normalizeText } from "./format";
-import { speciesLabels } from "./species";
+import { search } from "./search";
 import type { Product, Species } from "./types";
 
 export async function getStore() {
@@ -31,6 +31,13 @@ export async function getProducts() {
 export async function getDrivePhotoId(src: string) {
   const { drivePhotos } = await loadPlanilla();
   return Object.hasOwn(drivePhotos, src) ? drivePhotos[src] : null;
+}
+
+/** La foto de un producto. null si no tiene o si es de otra página: solo sirve para las propias (ver isReadyPhoto). */
+export async function readProductPhoto({ image }: Product) {
+  const driveId = await getDrivePhotoId(image);
+  if (driveId) return (await downloadDrivePhoto(driveId))?.data ?? null;
+  return image.startsWith("/productos/") ? readPhotoFile(image) : null;
 }
 
 export async function getProductsBySpecies(species: Species) {
@@ -86,16 +93,7 @@ export async function getBestSellers() {
 }
 
 export async function searchProducts(query: string) {
-  const words = normalizeText(query).split(/\s+/).filter(Boolean);
-  if (words.length === 0) return [];
-  return (await getProducts()).filter((product) => {
-    const category = categories.find((c) => c.slug === product.category)?.name ?? "";
-    const species = product.species.map((s) => speciesLabels[s]).join(" ");
-    const haystack = normalizeText(
-      [product.name, product.brand?.name ?? "", category, species, product.description].join(" "),
-    );
-    return words.every((word) => haystack.includes(word));
-  });
+  return search(await getProducts(), query);
 }
 
 export async function getRelatedProducts(product: Product, limit = 4) {

@@ -78,6 +78,8 @@ export type Banner = {
 /** Datos del local. Salen de la pestaña "Datos del local" de la planilla; lo que falte, de config/store.ts. */
 export type StoreSettings = {
   name: string;
+  /** La dirección de la página, sin la barra del final ("https://www.local.com.ar"). La usan lib/seo.ts y el sitemap. */
+  website: string;
   /** Muestra la franja "Versión de prueba" arriba de todo. */
   demoMode: boolean;
   /**

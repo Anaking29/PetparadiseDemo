@@ -1,10 +1,8 @@
-import type { Metadata } from "next";
-import { SpeciesPage } from "@/components/catalog/SpeciesPage";
+import { SpeciesPage, speciesMetadata } from "@/components/catalog/SpeciesPage";
 
-export const metadata: Metadata = {
-  title: "Perros",
-  description: "Alimento balanceado, snacks y accesorios para perros.",
-};
+export function generateMetadata() {
+  return speciesMetadata({ species: "perros" });
+}
 
 export default function PerrosPage() {
   return <SpeciesPage species="perros" />;

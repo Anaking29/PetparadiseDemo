@@ -1,12 +1,35 @@
-import { WhatsAppIcon } from "@/components/icons";
-import { getStore } from "@/lib/catalog";
-import { whatsappLink } from "@/lib/whatsapp";
+"use client";
 
-export async function WhatsAppButton() {
-  const store = await getStore();
+import { useEffect, useSyncExternalStore } from "react";
+import { WhatsAppIcon } from "@/components/icons";
+import { createMemoryStore } from "@/lib/local-store";
+import { whatsappLink } from "@/lib/whatsapp";
+import { useStore } from "./StoreProvider";
+
+/** El mensaje que pidió la página que se está viendo. undefined: el general, de los datos del local. */
+const pageMessage = createMemoryStore<string | undefined>(undefined);
+
+/**
+ * Cambia el mensaje del botón flotante mientras se ve la página que lo pone (la ficha de un producto, por ejemplo).
+ * No alcanza con mirar si está en la página: al pasar a otra, Next.js no borra la anterior, la deja escondida.
+ */
+export function WhatsAppMessage({ message }: { message: string }) {
+  useEffect(() => {
+    pageMessage.set(message);
+    return () => {
+      if (pageMessage.get() === message) pageMessage.set(undefined);
+    };
+  }, [message]);
+  return null;
+}
+
+/** El botón flotante de todas las páginas. */
+export function WhatsAppButton() {
+  const store = useStore();
+  const message = useSyncExternalStore(pageMessage.subscribe, pageMessage.get, pageMessage.getServerSnapshot);
   return (
     <a
-      href={whatsappLink(store.whatsapp)}
+      href={whatsappLink(store.whatsapp, message)}
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Escribinos por WhatsApp"

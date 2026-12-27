@@ -5,6 +5,7 @@
 // - Si no, lee el archivo datos/productos.xlsx del proyecto (sirve para probar en la compu).
 // Leer las pestañas (planilla-workbook.ts) y el resto de la página no cambia según de dónde salga.
 import { readdirSync, statSync } from "node:fs";
+import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { gunzipSync, gzipSync } from "node:zlib";
 import { cacheLife, cacheTag, unstable_cache } from "next/cache";
@@ -191,6 +192,11 @@ function listPhotos() {
   } catch {
     return [];
   }
+}
+
+/** Una foto de public/productos ("/productos/GAT-0001.webp"), o null si no está. */
+export async function readPhotoFile(src: string) {
+  return readFile(path.join(PHOTOS_DIR, path.basename(src))).catch(() => null);
 }
 
 function reason(error: unknown) {

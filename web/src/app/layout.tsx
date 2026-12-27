@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Fredoka, Nunito } from "next/font/google";
 import { Suspense } from "react";
 import { CartDrawer } from "@/components/cart/CartDrawer";
@@ -9,6 +9,7 @@ import { StoreProvider } from "@/components/layout/StoreProvider";
 import { AnnouncementBar, DemoBar } from "@/components/layout/TopBars";
 import { WhatsAppButton } from "@/components/layout/WhatsAppButton";
 import { getDataVersion, getStore } from "@/lib/catalog";
+import { callToAction, openGraph, storeTagline } from "@/lib/seo";
 import "./globals.css";
 
 const fredoka = Fredoka({ subsets: ["latin"], variable: "--font-fredoka", display: "swap" });
@@ -17,18 +18,24 @@ const nunito = Nunito({ subsets: ["latin"], variable: "--font-nunito", display: 
 export async function generateMetadata(): Promise<Metadata> {
   const store = await getStore();
   const version = await getDataVersion();
+  const tagline = storeTagline(store);
   return {
+    metadataBase: new URL(store.website),
     title: {
-      default: `${store.name} | Pet shop online`,
+      default: `${store.name} | ${tagline}`,
       template: `%s | ${store.name}`,
     },
-    description: store.onlineShop
-      ? "Alimentos, snacks y accesorios para perros, gatos y otras mascotas. Envíos a domicilio y retiro en el local."
-      : "Alimentos, snacks y accesorios para perros, gatos y otras mascotas. Mirá los precios y consultanos por WhatsApp.",
+    description: `${tagline}: alimentos, snacks y accesorios para perros, gatos y otras mascotas. ${callToAction(store)}`,
+    // La dirección de cada página en store.website, sin lo que se le agrega al final: es la que muestra Google.
+    alternates: { canonical: "./" },
+    openGraph: openGraph(store),
     // Con qué versión de la planilla se armó cada página: la lee KeepUpToDate.
     other: version ? { planilla: version } : undefined,
   };
 }
+
+/** El color de la barra del navegador en el celu: el del encabezado (brand-600). */
+export const viewport: Viewport = { themeColor: "#12837a" };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const store = await getStore();

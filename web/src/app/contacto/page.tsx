@@ -3,10 +3,12 @@ import type { ReactNode } from "react";
 import { CalendarClock, Clock, Mail, MapPin, Navigation, Phone, Store, Truck, type LucideIcon } from "lucide-react";
 import { ContactForm } from "@/components/contact/ContactForm";
 import { FacebookIcon, InstagramIcon, WhatsAppIcon } from "@/components/icons";
+import { JsonLd } from "@/components/ui/JsonLd";
 import { PageHero, SectionHeading } from "@/components/ui/Section";
 import { photos } from "@/data/images";
 import { getStore } from "@/lib/catalog";
 import { pointsEnabled } from "@/lib/puntos-source";
+import { storeData } from "@/lib/seo";
 import { shippingDetails } from "@/lib/shipping";
 import type { StoreSettings } from "@/lib/types";
 import { whatsappLink } from "@/lib/whatsapp";
@@ -46,6 +48,7 @@ export default async function ContactoPage() {
   const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(store.contact.mapsQuery)}`;
   return (
     <>
+      <JsonLd data={storeData(store)} />
       <PageHero
         title="Contacto"
         subtitle="¿Tenés una duda o querés hacer un pedido? Escribinos y te ayudamos a elegir lo mejor para tu mascota."

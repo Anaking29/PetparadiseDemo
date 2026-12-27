@@ -12,10 +12,14 @@ import { getPointsProgram, pointsEnabled } from "@/lib/puntos-source";
 import type { StoreSettings } from "@/lib/types";
 import { whatsappLink } from "@/lib/whatsapp";
 
-export const metadata: Metadata = {
-  title: "Puntos",
-  description: "Mirá con tu DNI cuántos puntos tenés y qué premios podés canjear en el local.",
-};
+export function generateMetadata(): Metadata {
+  return {
+    title: "Puntos",
+    description: "Mirá con tu DNI cuántos puntos tenés y qué premios podés canjear en el local.",
+    // Mientras están apagados, que Google no muestre una página que dice "Próximamente".
+    robots: pointsEnabled() ? undefined : { index: false },
+  };
+}
 
 function stepsFor(program: PointsProgram | null) {
   return [

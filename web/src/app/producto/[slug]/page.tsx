@@ -3,15 +3,18 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CircleCheck, Clock, CreditCard, Info, Store, Truck } from "lucide-react";
 import { WhatsAppIcon } from "@/components/icons";
+import { WhatsAppMessage } from "@/components/layout/WhatsAppButton";
 import { AddToCart } from "@/components/product/AddToCart";
 import { ProductGrid } from "@/components/product/ProductGrid";
 import { ProductPhoto } from "@/components/product/ProductPhoto";
+import { JsonLd } from "@/components/ui/JsonLd";
 import { Breadcrumbs, SectionHeading } from "@/components/ui/Section";
 import { payments } from "@/config/store";
 import { getCategory, getProductBySlug, getProducts, getRelatedProducts, getStore } from "@/lib/catalog";
 import { formatARS } from "@/lib/format";
 import { keepNotFoundBriefly } from "@/lib/not-found";
 import { discountPercent, installmentValue, largeImage, photoNote, pricePerKg, promoPeriod } from "@/lib/product";
+import { breadcrumbData, openGraph, productData, productSummary } from "@/lib/seo";
 import { shippingSummary } from "@/lib/shipping";
 import { speciesLabels } from "@/lib/species";
 import type { Product } from "@/lib/types";
@@ -31,7 +34,7 @@ export async function generateMetadata({ params }: PageProps<"/producto/[slug]">
   const product = await getProductBySlug(slug);
   if (!product) return { title: "Producto no encontrado" };
   const store = await getStore();
-  return { title: product.name, description: product.description || `Comprá ${product.name} en ${store.name}.` };
+  return { title: product.name, description: productSummary(store, product), openGraph: openGraph(store, product) };
 }
 
 export default async function ProductPage({ params }: PageProps<"/producto/[slug]">) {
@@ -52,6 +55,7 @@ export default async function ProductPage({ params }: PageProps<"/producto/[slug
   const perKg = pricePerKg(product);
   const installment = installmentValue(product.price, store.installments);
   const note = photoNote(product);
+  const question = productQuestion(store.name, product);
   const perks = [
     { icon: Truck, ...shippingSummary(store.shipping) },
     { icon: Store, title: "Retiro en el local", text: "Sin cargo" },
@@ -60,15 +64,17 @@ export default async function ProductPage({ params }: PageProps<"/producto/[slug
       : { icon: CreditCard, title: "Medios de pago", text: payments.summary },
   ];
 
+  const crumbs = [
+    { label: speciesLabels[species], href: `/${species}` },
+    { label: category?.name ?? "Productos", href: `/${species}/${product.category}` },
+    { label: product.name },
+  ];
+
   return (
     <div className="container-page pt-6">
-      <Breadcrumbs
-        items={[
-          { label: speciesLabels[species], href: `/${species}` },
-          { label: category?.name ?? "Productos", href: `/${species}/${product.category}` },
-          { label: product.name },
-        ]}
-      />
+      <JsonLd data={[productData(store, product), breadcrumbData(store, crumbs)]} />
+      <WhatsAppMessage message={question} />
+      <Breadcrumbs items={crumbs} />
 
       <div className="mt-6 grid gap-8 lg:grid-cols-2 lg:gap-12">
         <div>
@@ -132,7 +138,7 @@ export default async function ProductPage({ params }: PageProps<"/producto/[slug
                   <AddToCart product={product} />
                 </div>
                 <a
-                  href={whatsappLink(store.whatsapp, productQuestion(store.name, product))}
+                  href={whatsappLink(store.whatsapp, question)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="mt-3 flex items-center justify-center gap-2 rounded-2xl border-2 border-whatsapp py-3 font-extrabold text-ink transition hover:bg-whatsapp/10"
@@ -144,7 +150,7 @@ export default async function ProductPage({ params }: PageProps<"/producto/[slug
               // Sin compras en la página, consultar por WhatsApp es el botón principal.
               <>
                 <a
-                  href={whatsappLink(store.whatsapp, productQuestion(store.name, product))}
+                  href={whatsappLink(store.whatsapp, question)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="mt-5 flex h-12 items-center justify-center gap-2 rounded-2xl bg-whatsapp text-base font-extrabold text-ink transition hover:bg-whatsapp-dark active:scale-[0.99]"

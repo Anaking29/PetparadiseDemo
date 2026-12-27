@@ -17,6 +17,7 @@ import { HeroCarousel } from "@/components/home/HeroCarousel";
 import { WhatsAppIcon } from "@/components/icons";
 import { ProductCarousel } from "@/components/product/ProductCarousel";
 import { ProductGrid } from "@/components/product/ProductGrid";
+import { JsonLd } from "@/components/ui/JsonLd";
 import { SectionHeading } from "@/components/ui/Section";
 import { payments } from "@/config/store";
 import { photos } from "@/data/images";
@@ -33,6 +34,7 @@ import { longDate } from "@/lib/dates";
 import { cn } from "@/lib/format";
 import { promoSummary } from "@/lib/product";
 import { pointsEnabled } from "@/lib/puntos-source";
+import { storeData, storeTagline, websiteData } from "@/lib/seo";
 import { shippingSummary } from "@/lib/shipping";
 import type { Product, Species, StoreSettings } from "@/lib/types";
 import { whatsappLink } from "@/lib/whatsapp";
@@ -138,7 +140,10 @@ export default async function HomePage() {
 
   return (
     <>
-      <h1 className="sr-only">{store.name}: pet shop online con alimentos, snacks y accesorios para perros, gatos y otras mascotas</h1>
+      <JsonLd data={[storeData(store), websiteData(store)]} />
+      <h1 className="sr-only">
+        {store.name}: {storeTagline(store).replace("Pet", "pet")} con alimentos, snacks y accesorios para perros, gatos y otras mascotas
+      </h1>
       <HeroCarousel slides={banners} />
 
       {/* Beneficios */}

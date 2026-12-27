@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { SpeciesPage } from "@/components/catalog/SpeciesPage";
+import { SpeciesPage, speciesMetadata } from "@/components/catalog/SpeciesPage";
 import { categoriesFor, getCategory } from "@/lib/catalog";
 
 export async function generateStaticParams() {
@@ -9,8 +9,7 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps<"/gatos/[categoria]">): Promise<Metadata> {
   const { categoria } = await params;
-  const category = getCategory(categoria);
-  return { title: category ? `${category.name} para gatos` : "Gatos" };
+  return speciesMetadata({ species: "gatos", categorySlug: categoria });
 }
 
 export default async function GatosCategoriaPage({ params }: PageProps<"/gatos/[categoria]">) {

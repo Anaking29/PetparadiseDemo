@@ -24,12 +24,15 @@ Prototipo de la tienda, con los productos del local (pasados de su Excel el 10/1
 - **Catálogo** (como está ahora): sin carrito. Cada producto tiene un botón **Consultar** que abre WhatsApp con el nombre y el código del producto.
 - **Inicio**: carrusel de destacados, las promos (en un recuadro de color, apenas abajo, mientras haya alguna), accesos a Perros, Gatos y Otras mascotas, categorías, más vendidos (si los hay), marcas y datos del local (y los puntos, cuando estén conectados).
 - **Perros**, **Gatos** y **Otras mascotas** (aves, conejos y roedores, animales de granja): categorías (alimento seco y húmedo, snacks, juguetes, accesorios, piedras sanitarias, antiparasitarios), filtros y orden por precio. Las categorías sin productos no aparecen, y las listas largas se ven de a 24 productos, con un botón **Ver más productos**.
-- **Marcas**, **Promociones**, buscador y ficha de cada producto, con precio por kilo y cuotas.
+- **Marcas**, **Promociones** y ficha de cada producto, con precio por kilo y cuotas.
+- **Buscador**: entiende plurales, errores de tipeo ("wiskas"), otras formas de decir lo mismo ("comida para gatitos", "piedritas"), pesos ("15kg") y códigos ("PER-0097"). Si algo no está, lo dice, muestra lo más parecido y ofrece preguntar por WhatsApp.
 - **Promos**: cada una tiene en la planilla su precio y sus fechas, y empieza y termina sola. Mientras hay alguna, aparecen en el inicio, en la barra de arriba, en el menú y en Promociones. Cada producto muestra el precio de siempre tachado, el descuento y hasta cuándo vale, y el mensaje de WhatsApp dice el precio de la promo.
 - **Carrito** (con las compras prendidas): pide nombre, celular y dirección de entrega (la dirección, solo si es envío) y manda el pedido por WhatsApp con todos esos datos. El pago con Mercado Pago figura como "Próximamente".
 - **Puntos** (cuando esté conectada su planilla): el cliente pone el DNI, sin contraseña, y ve cuántos puntos tiene y qué puede canjear. El canje es en el local.
 - **Contacto**: formulario que arma el mensaje de WhatsApp, datos del local, envíos y retiro.
-- **Botón de arrepentimiento** (Ley 24.240), página 404 y botón flotante de WhatsApp en todas las páginas.
+- **Enlaces con foto**: al compartir la página por WhatsApp, Instagram o Facebook, aparece una imagen con el logo del local y, si es un producto, su foto.
+- **Botón flotante de WhatsApp** en todas las páginas. En un producto, el mensaje ya lo nombra.
+- **Botón de arrepentimiento** (Ley 24.240), página 404 y un aviso con el botón de WhatsApp por si algo falla.
 - Se adapta al celular.
 - Los productos, marcas, fotos, precios, stock, promos, banners y datos del local (WhatsApp, dirección, horarios, envíos y cuotas) salen de una planilla: se cambian sin tocar código. Los puntos y los premios salen de otra, que es privada.
 
@@ -40,7 +43,7 @@ La página lee todo de una planilla con estas pestañas. Mientras no esté conec
 | Pestaña | Qué tiene |
 | --- | --- |
 | **Productos** | Un producto por fila: nombre, marca, animal, categoría, precio, stock, promo y foto. |
-| **Datos del local** | Nombre del local, si se puede comprar en la página, WhatsApp, teléfono, email, dirección, horarios, redes, envíos, cuotas sin interés y Data Fiscal. Una fila por dato: se completa la columna Valor. |
+| **Datos del local** | Nombre del local, si se puede comprar en la página, WhatsApp, teléfono, email, dirección, horarios, redes, envíos, cuotas sin interés, Data Fiscal y la dirección de la página. Una fila por dato: se completa la columna Valor. |
 | **Banners** | Los banners grandes del inicio: título, texto, botón, a dónde lleva y foto (elegida de una lista). |
 
 Solo **Productos** es obligatoria. Si falta otra pestaña, o no tiene nada para publicar, la página usa los datos de ejemplo para esa parte.
@@ -55,6 +58,7 @@ Solo **Productos** es obligatoria. Si falta otra pestaña, o no tiene nada para 
 - **Ocultar un producto o un banner sin borrarlo**: poné **No** en **Publicar**.
 - **Email y Facebook del local**: mientras estén vacíos (o digan **No**) en Datos del local, la página no los muestra, y los formularios de Contacto y del botón de arrepentimiento van solo por WhatsApp. Al completarlos, aparecen solos.
 - **Envíos**: en Datos del local. **Envío gratis** lleva **Sí** si es siempre gratis dentro de la zona, un monto si es gratis a partir de una compra, o **No** si se cobra. **Zona de envío** dice hasta dónde llegan, y **Compra mínima para envíos**, el monto (o **Sí** para decir que hay un mínimo sin decir cuánto, o **No** si no piden).
+- **Página web**: la dirección de la página, por ejemplo `www.milocal.com.ar`. Hace falta recién cuando el local tenga su dominio: se agrega una fila con ese nombre en Datos del local. La usan Google y la foto de los enlaces compartidos. Si no está, vale la dirección temporal de Hostinger.
 - **Logo Data Fiscal de ARCA**: ver [Data Fiscal](#data-fiscal).
 - **Prender las compras en la página**: ver [Compras en la página](#compras-en-la-página).
 - **Fotos de productos**: la columna **Foto** tiene el enlace de la foto de cada producto. Para cambiarla, se sube la nueva a Google Drive y se pega su enlace en lugar del que está. Si la columna está vacía, la página usa la de `public/productos` que tiene el código como nombre (por ejemplo `PER-0001.webp`). Si no hay ninguna, aparece "Foto próximamente". Las que terminan en `.ilustrativa.webp` muestran algo parecido, no ese producto, y la página lo aclara. Ver [Fotos de productos](#fotos-de-productos).
@@ -226,12 +230,14 @@ La página está publicada ahí desde el 26/12/2026, en una dirección temporal 
    | Directorio de salida | `.next` |
 
 4. En **Environment variables**, cargá `PLANILLA_GOOGLE_URL` y, si los puntos ya están confirmados, `PUNTOS_GOOGLE_URL`.
-5. Tocá **Deploy** y revisá la página en la dirección temporal. Cuando esté bien, conectá el dominio desde el panel de la página.
+5. Tocá **Deploy** y revisá la página en la dirección temporal. Cuando esté bien, conectá el dominio desde el panel de la página (**Domains** → **Connect domain**).
+6. Con el dominio andando, agregá en la planilla, en Datos del local, la fila **Página web** con esa dirección. Si no, los enlaces que se comparten y lo que lee Google siguen apuntando a la temporal.
+7. Para que Google la encuentre antes, cargala en [Google Search Console](https://search.google.com/search-console) y mandale el mapa del sitio, que es la dirección de la página con `/sitemap.xml` al final. En la dirección temporal no sirve: Hostinger no deja entrar a Google.
 
 El comando tiene que ser `build:hostinger` y no `build`: `build` usa Turbopack, y desde Next.js 16.3.3 los servidores de Hostinger no pueden compilar así ([lo explican acá](https://www.hostinger.com/support/how-to-fix-next-js-16-turbopack-build-errors-on-hostinger/)).
 
 - **Avisos normales**: el registro del armado repite `Attempted to load @next/swc-linux-x64-gnu, but an error occurred`. No es una falla: ese servidor usa un Linux más viejo y Next.js sigue con otra versión de esa pieza.
-- **Vulnerabilidades**: si el panel avisa que hay (**Fix vulnerabilities**), casi siempre es una versión vieja de Next.js. En vez de usar **Auto-fix**, actualizala acá, probá la página y subí el cambio, para que quede en GitHub: `npm install --save-exact next@latest` y `npm install --save-dev --save-exact eslint-config-next@latest`.
+- **Vulnerabilidades**: si el panel avisa que hay (**Fix vulnerabilities**), casi siempre es una versión vieja de Next.js. En vez de usar **Auto-fix**, actualizala acá, probá la página y subí el cambio, para que quede en GitHub: `npm install --save-exact next@latest` y `npm install --save-dev --save-exact eslint-config-next@latest`. El mail que manda Hostinger puede llegar cuando ya está arreglado: lo que vale es la fecha y el resultado de la última revisión, en **Security** → **Vulnerabilities**.
 
 ## Dónde se cambia cada cosa
 
@@ -241,6 +247,11 @@ El comando tiene que ser `build:hostinger` y no `build`: `build` usa Turbopack, 
 | Cómo quedan las fotos de productos (tamaño, margen, luz y sombra) | `scripts/recortar_fotos.py` |
 | Si se puede comprar en la página, con el carrito | Planilla, pestaña Datos del local (Compras en la página) |
 | Nombre del local, WhatsApp, email, teléfono, dirección, horarios, redes, envíos, cuotas y Data Fiscal | Planilla, pestaña Datos del local |
+| Dirección de la página | Planilla, pestaña Datos del local (Página web); mientras no esté, `src/config/store.ts` (`website`) |
+| Palabras que entiende el buscador ("piedritas", "comida", "gatitos") | `src/data/search-words.ts` |
+| Imagen de los enlaces compartidos | `src/lib/share-image.ts` (el diseño) y `src/assets/compartir.jpg` (la foto de las páginas que no son de un producto) |
+| Títulos y descripciones para Google y los enlaces compartidos | `src/lib/seo.ts`, `src/components/catalog/SpeciesPage.tsx` (secciones) y el `metadata` de cada página |
+| Ícono de la pestaña y el que queda al agregar la página a la pantalla del celular | `src/app/icon.svg` y `favicon.ico`; `src/app/apple-icon.png` |
 | Cómo se cuentan los envíos (los textos) | `src/lib/shipping.ts` |
 | Medios de pago (pie de página, inicio y fichas) | `src/config/store.ts` (`payments`) |
 | Logo del local (PNG sin fondo; va en el encabezado, el menú del celular y el pie) | `src/assets/logo.png`: se reemplaza por otro con el mismo nombre y el ancho se ajusta solo |
@@ -272,13 +283,13 @@ Una marca nueva usa uno de los colores de la lista, siempre el mismo. Para elegi
 
 1. Completar los datos que faltan del local: el email y el Facebook, para que aparezcan en la página, la compra mínima de los envíos y el código de Data Fiscal.
 2. Completar los productos que no tienen precio (en la planilla, con Publicar No).
-3. Registrar el dominio a nombre del local y conectarlo en [Hostinger](#publicar-en-hostinger).
+3. Registrar el dominio a nombre del local, conectarlo en [Hostinger](#publicar-en-hostinger) y ponerlo en la planilla (Página web).
 4. Los puntos: confirmar con el local los premios, cada cuántos pesos se suma 1 punto y si los puntos vencen (por ahora, no vencen), y [conectar la planilla](#conectar-la-planilla-de-puntos).
 5. Más adelante, cuando el local lo quiera (por ahora, la página es un catálogo): carrito y pago online con Mercado Pago, con la cuenta a nombre del local. Los pedidos se guardan en una base de datos privada, nunca en la planilla publicada, y el local los ve en un panel con los datos de entrega y si están pagados.
 
 ## Créditos de las fotos
 
-- Animales, banners y fotos ilustrativas de productos: [Unsplash](https://unsplash.com) (licencia Unsplash).
+- Animales, banners, imagen de los enlaces compartidos y fotos ilustrativas de productos: [Unsplash](https://unsplash.com) (licencia Unsplash).
 - Alpiste y mijo: Steve Hurst, USDA-NRCS PLANTS Database (dominio público), de [Wikimedia Commons](https://commons.wikimedia.org). El fondo está cambiado.
 - Envases de productos: fotos oficiales de cada marca o de quien la distribuye. Las marcas, los envases y esas fotos son de sus dueños.
 - Recortador: modelo ISNet `isnet-general-use` (licencia Apache 2.0, del proyecto [rembg](https://github.com/danielgatis/rembg)) con [ONNX Runtime](https://onnxruntime.ai) (licencia MIT).
@@ -288,7 +299,7 @@ Una marca nueva usa uno de los colores de la lista, siempre el mismo. Para elegi
 Next.js 16 (App Router con Cache Components), React 19, TypeScript y Tailwind CSS 4.
 
 - `npm run build`: compila la versión de producción.
-- `npm run build:hostinger`: lo mismo con webpack, para Hostinger, que además le agrega `output: "standalone"` a la configuración. `datos` y `public/productos` entran solas en esa versión, porque el código las nombra.
+- `npm run build:hostinger`: lo mismo con webpack, para Hostinger, que además le agrega `output: "standalone"` a la configuración. `datos`, `public/productos` y las imágenes de `src/assets` que lee el servidor entran solas en esa versión, porque el código las nombra.
 - `npm run lint`: revisa el código.
 
 Cómo se lee la planilla:
@@ -298,6 +309,11 @@ Cómo se lee la planilla:
 - `src/lib/google-sheets.ts` convierte el enlace que pega el local (el de "Publicar en la Web" o el de compartir) en el de descarga en `.xlsx`.
 - `src/lib/planilla-workbook.ts` reparte las pestañas entre `planilla.ts` (productos), `planilla-local.ts` (datos del local) y `planilla-banners.ts`. Ninguno lee archivos, así que sirven igual para el Excel de esta carpeta o la planilla de Google. Aceptan varios títulos de columna para cada dato (por ejemplo "Precio", "Precio de venta" o "PVP"), y montos escritos como `38.900` o `$ 38.900,50`, si la celda es texto (en la de Google, un `38.900` ya llega convertido en 38,9). El precio más bajo que se publica es `MIN_AMOUNT`, en `planilla.ts`: si el local vende algo más barato, hay que bajarlo ahí y en la validación de la columna Precio.
 - Las promos se resuelven al leer la planilla (`parsePromo`, en `planilla.ts`), con el día de hoy en la Argentina (`argentinaToday`, en `src/lib/dates.ts`): fuera de sus fechas, el producto queda con su precio y sin `promo`. Por eso la lectura del archivo se renueva cada hora (`cacheLife("hours")`), y la de Google, que se renueva cada minuto, cambia de versión cuando una promo empieza o termina: las páginas se arman de nuevo como con cualquier cambio de la planilla. `new Date()` se puede usar ahí porque corre dentro de `"use cache"` o de `unstable_cache`. `planilla-workbook.ts` saca los banners que llevan a Promociones cuando no hay ninguna. Las fechas se escriben con funciones propias (`shortDate` y `longDate`), sin `Intl`, para que salgan iguales en el servidor y en el navegador.
+- El buscador (`src/lib/search.ts`) compara raíces de palabras: "perros" y "perra" son "perr". Cada búsqueda recorre todos los productos (unos 10 ms). Si una palabra no está en ninguno, prueba con la que más se le parece por cómo suena y por cuántas letras cambian. Nunca muestra algo para otra mascota. Lo que devuelve además de los productos (`corrected`, `similar`, `missing`, `partial`) es para que `/buscar` aclare qué está mostrando.
+- `src/lib/seo.ts` arma lo que se ve afuera de la página: la imagen y los textos de los enlaces compartidos (Open Graph) y los datos para Google (JSON-LD). Todas las direcciones salen de `store.website`. `sitemap.ts` y `robots.ts`, en `src/app`, también.
+- `src/app/fotos/compartir/[imagen]/route.ts` arma con `sharp` la imagen de cada enlace en el momento, en 1200 × 630 y JPG, y el CDN la guarda un día. Sin precio, porque WhatsApp guarda la que ya mostró. Los productos con foto ilustrativa llevan la imagen general, para que nadie crea que es la del producto.
+- Al pasar de una página a otra, Next.js no borra la anterior: la deja escondida (`cacheComponents` usa `<Activity>`). Por eso, para saber qué página se está viendo no alcanza con buscar algo en el documento: hay que usar un efecto, como `WhatsAppMessage` (`src/components/layout/WhatsAppButton.tsx`), que cambia el mensaje del botón flotante.
+- `src/app/error.tsx` se ve si falla una página, y `src/app/global-error.tsx`, si falla hasta el encabezado. Los encabezados de seguridad están en `next.config.ts`.
 - `src/lib/catalog.ts` es lo único que usa el resto de la página para pedir los datos: `getProducts()`, `getStore()` y `getBanners()`, desde los componentes del servidor. Los componentes del cliente leen los datos del local con `useStore()`, de `src/components/layout/StoreProvider.tsx`, que se carga en `src/app/layout.tsx`.
 - `src/app/producto/[slug]/page.tsx` y `src/app/marcas/[marca]/page.tsx` usan `ensureStatic = "navigation"`: la primera visita a un producto o una marca que se agregó después de publicar el sitio espera a que se arme su página, en vez de recibir un "no encontrado" hecho con los datos viejos. Y cuando de verdad no está, ese aviso se guarda 5 minutos como mucho (`src/lib/not-found.ts`), por si se publica después. Las categorías no lo necesitan: son una lista fija del código y se arman todas al compilar.
 - Las marcas salen de la columna Marca (`findBrand`, en `planilla.ts`). Se comparan sin tildes, espacios, guiones ni mayúsculas (`brandKey`), y las que no están en `src/data/brands.ts` se suman con el nombre como está escrito la primera vez. `getBrands()`, de `catalog.ts`, junta las dos.
