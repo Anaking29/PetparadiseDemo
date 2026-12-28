@@ -34,7 +34,7 @@ Prototipo de la tienda, con los productos del local (pasados de su Excel el 10/1
 - **Botón flotante de WhatsApp** en todas las páginas. En un producto, el mensaje ya lo nombra.
 - **Botón de arrepentimiento** (Ley 24.240), página 404 y un aviso con el botón de WhatsApp por si algo falla.
 - Se adapta al celular.
-- Los productos, marcas, fotos, precios, stock, promos, banners y datos del local (WhatsApp, dirección, horarios, envíos y cuotas) salen de una planilla: se cambian sin tocar código. Los puntos y los premios salen de otra, que es privada.
+- Los productos, marcas, fotos, precios, stock, promos, banners y datos del local (WhatsApp, dirección, horarios, envíos y cuotas) salen de una planilla: se cambian sin tocar código. Los precios llegan solos a esa planilla desde la lista de precios del local, que es un Excel. Los puntos y los premios salen de otra, que es privada.
 
 ## La planilla
 
@@ -45,20 +45,22 @@ La página lee todo de una planilla con estas pestañas. Mientras no esté conec
 | **Productos** | Un producto por fila: nombre, marca, animal, categoría, precio, stock, promo y foto. |
 | **Datos del local** | Nombre del local, si se puede comprar en la página, WhatsApp, teléfono, email, dirección, horarios, redes, envíos, cuotas sin interés, Data Fiscal y la dirección de la página. Una fila por dato: se completa la columna Valor. |
 | **Banners** | Los banners grandes del inicio: título, texto, botón, a dónde lleva y foto (elegida de una lista). |
+| **Avisos de la lista** | Qué pasó con la última lista de precios. Se completa sola (ver [Lista de precios](#lista-de-precios)). |
 
 Solo **Productos** es obligatoria. Si falta otra pestaña, o no tiene nada para publicar, la página usa los datos de ejemplo para esa parte.
 
-- **Cambiar un precio o el stock**: lo cambiás en la planilla. Los precios van sin puntos ni comas, por ejemplo 53300: la de Google usa los números como en Estados Unidos, y toma 53.300 como 53 pesos. Por eso la planilla no acepta un precio de menos de $500, y la página no lo publica. Con el archivo de esta carpeta se ve al guardar y recargar la página; con la planilla de Google, en unos minutos.
+- **Cambiar un precio**: el de los productos que tienen completo **Nombre en la lista** se cambia en el Excel de la lista (ver [Lista de precios](#lista-de-precios)). El de los demás, en la columna **Precio**. La planilla no acepta uno de menos de $500, por si falta un número, y la página no lo publica.
+- **Cambiar cualquier otra cosa**: con el archivo de esta carpeta, se ve al guardar y recargar la página; con la planilla de Google, en uno o dos minutos.
 - **Stock**: es opcional. Vacío, el producto se muestra disponible, sin decir cuántas unidades hay; con 0 aparece **Sin stock**, y con 5 o menos, "¡Últimas unidades!".
 - **Animal**: Perro, Gato, Perro y gato (el producto aparece en las dos secciones, por ejemplo las camas y colchonetas) u Otras mascotas (aves, conejos, roedores y granja).
 - **Marcas**: se eligen de la lista. Si es una marca nueva, se escribe igual (la planilla avisa que no está en la lista, pero la deja) y la página la agrega sola en Marcas, en los filtros y en el buscador. "Pro Plan", "ProPlan" y "PRO PLAN" cuentan como la misma. Para que también aparezca en la lista desplegable, agregala al final de la columna Marca de **Listas**.
 - **Productos sin precio**: quedan con **No** en **Publicar**. Cuando les pongas el precio, cambialo a **Sí**.
 - **Poner un producto en promo**: completá **Precio promo** (el precio con descuento) y **Promo hasta** (el último día, por ejemplo 31/12/2026). **Promo desde** es opcional: sin ella, la promo empieza apenas guardás. La promo empieza y termina sola en esas fechas, en hora de la Argentina, y el último día todavía vale. **Precio** sigue siendo el de siempre: durante la promo la página lo muestra tachado y calcula el descuento. Para sacar una promo antes, borrá el Precio promo.
-- **Fechas de las promos**: sin **Promo hasta** la promo no se publica, porque la ley de defensa del consumidor (24.240, art. 7) pide que una oferta diga hasta cuándo vale. Lo que se publica como oferta hay que respetarlo, así que conviene cargarlas con el local. Las fechas se escriben como texto, día/mes/año: la planilla de Google usa las fechas de Estados Unidos y, si las convirtiera, tomaría el 5/1 como 1 de mayo. Por eso esas dos columnas ya tienen formato de texto.
+- **Fechas de las promos**: sin **Promo hasta** la promo no se publica, porque la ley de defensa del consumidor (24.240, art. 7) pide que una oferta diga hasta cuándo vale. Lo que se publica como oferta hay que respetarlo, así que conviene cargarlas con el local. Las fechas se escriben día/mes/año, y esas dos columnas tienen formato de texto para que queden tal cual.
 - **Ocultar un producto o un banner sin borrarlo**: poné **No** en **Publicar**.
 - **Email y Facebook del local**: mientras estén vacíos (o digan **No**) en Datos del local, la página no los muestra, y los formularios de Contacto y del botón de arrepentimiento van solo por WhatsApp. Al completarlos, aparecen solos.
 - **Envíos**: en Datos del local. **Envío gratis** lleva **Sí** si es siempre gratis dentro de la zona, un monto si es gratis a partir de una compra, o **No** si se cobra. **Zona de envío** dice hasta dónde llegan, y **Compra mínima para envíos**, el monto (o **Sí** para decir que hay un mínimo sin decir cuánto, o **No** si no piden).
-- **Página web**: la dirección de la página, por ejemplo `www.milocal.com.ar`. Hace falta recién cuando el local tenga su dominio: se agrega una fila con ese nombre en Datos del local. La usan Google y la foto de los enlaces compartidos. Si no está, vale la dirección temporal de Hostinger.
+- **Página web**: la dirección de la página, por ejemplo `www.milocal.com.ar`. Se completa recién cuando el local tenga su dominio. La usan Google y la foto de los enlaces compartidos. Si no está, vale la dirección temporal de Hostinger.
 - **Logo Data Fiscal de ARCA**: ver [Data Fiscal](#data-fiscal).
 - **Prender las compras en la página**: ver [Compras en la página](#compras-en-la-página).
 - **Fotos de productos**: la columna **Foto** tiene el enlace de la foto de cada producto. Para cambiarla, se sube la nueva a Google Drive y se pega su enlace en lugar del que está. Si la columna está vacía, la página usa la de `public/productos` que tiene el código como nombre (por ejemplo `PER-0001.webp`). Si no hay ninguna, aparece "Foto próximamente". Las que terminan en `.ilustrativa.webp` muestran algo parecido, no ese producto, y la página lo aclara. Ver [Fotos de productos](#fotos-de-productos).
@@ -71,6 +73,40 @@ Si una fila tiene un problema, por ejemplo una categoría que no existe o un pre
 Planilla (datos/productos.xlsx, guardada 12/12/2026, 21:02:15): 552 productos publicados, 71 ocultos, 0 sin foto · 3 banners · 1 aviso.
 Planilla: Banners, fila 5 (Llegó Dogui a precio de fábrica): no tengo la foto "Perro y gato". Elegí una de la lista: Promos, Gatos, Puntos, Perros, Local, Otras mascotas.
 ```
+
+## Lista de precios
+
+Los precios salen del Excel **Lista de precios automatica**, el que arma el local con las listas de los proveedores. Como tiene los costos y las ganancias, queda en una carpeta **privada** de Google Drive: ni la página ni quien tenga el enlace de la planilla lo pueden ver. La planilla de la página tiene adentro un programa (`datos/lista-de-precios.gs`) que cada 5 minutos se fija si hay una lista nueva. Si hay, lee de la hoja **Lista ordenada** solo el nombre y el precio de venta, y cambia la columna Precio de Productos.
+
+Para cambiar los precios:
+
+1. Actualizá el Excel en la compu y guardalo. Siempre con Excel: Google no tiene algunas de sus fórmulas y, si se guarda desde ahí, la lista queda vacía.
+2. Subilo a la carpeta de Drive, en lugar del anterior. Si en la compu está instalado [Google Drive para computadoras](https://www.google.com/drive/download/), se puede trabajar directo en esa carpeta y se sube solo al guardarlo.
+3. En unos minutos cambian la planilla y la página. Para no esperar, en la planilla tocá **Lista de precios → Traer los precios ahora**.
+4. Mirá la pestaña **Avisos de la lista**: dice qué lista se usó, cuántos precios cambiaron y qué quedó sin cambiar.
+
+Para tener en cuenta:
+
+- **Qué productos la siguen**: los que tienen completa la columna **Nombre en la lista**, con el nombre que llevan en el Excel. No importan las mayúsculas, las tildes, los espacios ni los signos. Los que no están en la lista, como los accesorios, la tienen vacía y su precio se pone a mano en la columna Precio.
+- **Los que en la lista van por bulto y acá por unidad** llevan cuántas trae en **Unidades por bulto**: el precio de la lista se divide por ese número y se redondea a $100.
+- **Un precio cambiado a mano** en un producto que sigue la lista dura hasta que se guarde una lista nueva.
+- **Lo que no se cambia solo** queda con el precio que tenía, y aparece en los avisos: un producto que en la lista está en falta o se llama distinto, uno que está dos veces con precios distintos, o un precio que pasa a más del doble o a menos de la mitad (casi siempre es un error de la lista).
+- **Las promos no cambian solas**: si sube el Precio de un producto en promo, el Precio promo queda igual y aparece un aviso.
+- Si la última lista no se puede leer, siguen los precios de antes y el aviso dice por qué.
+
+### Conectar la lista de precios
+
+Se hace una sola vez, cuando la planilla ya está en Google (ver [Conectar la planilla de Google](#conectar-la-planilla-de-google)). Según el idioma de la cuenta, algún botón puede tener otro nombre.
+
+1. En Google Drive, creá una carpeta para la lista, afuera de las compartidas, y subí ahí el Excel. No la compartas: tiene los costos.
+2. Abrí la carpeta y copiá su dirección, la que aparece arriba en el navegador.
+3. En la planilla de la página, tocá **Extensiones → Apps Script**. Borrá lo que aparece, pegá todo el contenido de `datos/lista-de-precios.gs`, poné la dirección de la carpeta en `CARPETA`, entre las comillas, y guardalo con Ctrl + S.
+4. Arriba, elegí la función **preparar** y tocá **Ejecutar**. Google pide permiso para ver tus archivos de Drive, cambiar esta planilla y correr solo: se acepta como en el paso 3 de la [planilla de puntos](#conectar-la-planilla-de-puntos), y antes de **Continuar** hay que marcar **Seleccionar todos**. Abajo tiene que decir "Listo" y cuántos precios cambiaron; si no aparece, tocá **Ejecutar** de nuevo.
+5. Volvé a cargar la planilla. Arriba aparece el menú **Lista de precios**.
+
+El programa usa el permiso de quien lo instaló, y cualquiera que pueda editar la planilla puede cambiarlo. Por eso el enlace de la planilla va siempre como **Lector**, y como **Editor**, solo gente de confianza.
+
+Si más adelante cambia `datos/lista-de-precios.gs`, se pega de nuevo con la dirección de la carpeta y se ejecuta **preparar**. Si la planilla pasa a otra cuenta de Google, hay que repetir los pasos con esa cuenta.
 
 ## Compras en la página
 
@@ -109,7 +145,7 @@ Para tener en cuenta:
 
 Se hace una sola vez, mejor con la cuenta de Google del local. Según el idioma de la cuenta, algún botón puede tener otro nombre.
 
-1. Subí `datos/Puntos Pet Paradise.xlsx` a Google Drive, abrila y tocá **Archivo → Guardar como Hojas de cálculo de Google**. Se abre una copia: es la que se usa. Borrá el `.xlsx` de Drive para no confundirlas. (Esta sí se convierte; la de productos, no.)
+1. Subí `datos/Puntos Pet Paradise.xlsx` a Google Drive, abrila y tocá **Archivo → Guardar como Hojas de cálculo de Google**. Se abre una copia: es la que se usa. Borrá el `.xlsx` de Drive para no confundirlas.
 2. En la planilla, tocá **Extensiones → Apps Script**. Borrá lo que aparece, pegá todo el contenido de `datos/puntos.gs` y guardalo con Ctrl + S.
 3. Arriba, elegí la función **preparar** y tocá **Ejecutar**. Google pide permiso para que el programa use tus planillas: tocá **Revisar permisos** y elegí la cuenta. También avisa que no verificó la aplicación: es normal, porque es el programa que acabás de pegar. Tocá **Ir a** (el nombre del proyecto), que a veces está adentro de **Configuración avanzada**, y al final **Continuar**. Abajo tiene que decir "La planilla de puntos anda bien"; si no aparece, tocá **Ejecutar** de nuevo.
 4. Tocá **Implementar → Nueva implementación**. Al lado de "Seleccionar tipo", en el engranaje, elegí **App web**. En **Ejecutar como**, dejá **Yo**. En **Usuarios con acceso**, elegí **Cualquiera**, no la opción que pide una cuenta de Google. Tocá **Implementar**. Si Google vuelve a pedir permiso (**Autorizar acceso**), aceptalo como en el paso 3. Copiá la **URL** de la app web, que termina en `/exec`; el ID que aparece arriba no sirve.
@@ -191,18 +227,20 @@ Y bajá el modelo [isnet-general-use.onnx](https://github.com/danielgatis/rembg/
 
 Con la tienda online, la planilla se edita en Google y la página la lee sola. Se configura una sola vez:
 
-1. Subí `datos/productos.xlsx` a Google Drive y usalo así, sin convertirlo a Hojas de cálculo de Google. Tiene que quedar con todas las pestañas y sus nombres tal cual (Productos, Datos del local y Banners).
-2. Abrilo y tocá **Compartir**. En **Acceso general**, elegí **Cualquier persona con el enlace**, como **Lector**. Como **Editor**, agregá solo el Gmail de quienes la van a cambiar.
+1. Subí `datos/productos.xlsx` a Google Drive, abrilo y tocá **Archivo → Guardar como Hojas de cálculo de Google**. Se abre una copia: es la que se usa, porque la otra no puede llevar el programa de la [lista de precios](#lista-de-precios). Borrá el `.xlsx` de Drive para no confundirlas. Las pestañas tienen que quedar con sus nombres tal cual.
+2. En la copia, tocá **Compartir**. En **Acceso general**, elegí **Cualquier persona con el enlace**, como **Lector**. Como **Editor**, agregá solo el Gmail de quienes la van a cambiar.
 3. Tocá **Copiar enlace**. Empieza con `https://docs.google.com/spreadsheets/d/`.
 4. Poné ese enlace en la variable `PLANILLA_GOOGLE_URL`:
    - En Vercel: en el proyecto, **Environment Variables**. Después hay que volver a publicar la página (**Deployments** → los tres puntos del último → **Redeploy**).
    - En Hostinger: en el panel de la página, **Variables de entorno**, y después **Redeploy** (ver [Publicar en Hostinger](#publicar-en-hostinger)).
    - Para probar en la compu: creá en esta carpeta el archivo `.env.local` con la línea `PLANILLA_GOOGLE_URL=<el enlace>` y volvé a prender `npm run dev`.
-5. Listo. Los cambios aparecen en uno o dos minutos: la página mira la planilla en cada visita, como mucho una vez por minuto. El primero que entra después de un cambio puede ver lo anterior unos segundos, hasta que la página se corrige sola. Los que siguen ya ven lo nuevo.
+5. Para que los precios salgan de la lista del local, seguí con [Conectar la lista de precios](#conectar-la-lista-de-precios).
 
-Va siempre el enlace de esta planilla, nunca el de una con costos o ganancias: quien tenga el enlace la puede ver entera. Si hay que cambiar todo junto (por ejemplo, con una lista de precios nueva), en Drive se sube el archivo nuevo como otra versión del mismo (clic derecho → **Información del archivo** → **Administrar versiones** → **Subir nueva versión**) y el enlace no cambia.
+Los cambios aparecen en uno o dos minutos: la página mira la planilla en cada visita, como mucho una vez por minuto. El primero que entra después de un cambio puede ver lo anterior unos segundos, hasta que la página se corrige sola. Los que siguen ya ven lo nuevo.
 
-También sirve el enlace de **Archivo → Compartir → Publicar en la Web** de una planilla convertida a Hojas de cálculo (con **Documento completo**), pero Google tarda hasta 5 minutos más en actualizarla.
+Va siempre el enlace de esta planilla, nunca el de una con costos o ganancias: quien tenga el enlace la puede ver entera.
+
+También sirve el enlace de **Archivo → Compartir → Publicar en la Web** (con **Documento completo**), pero Google tarda hasta 5 minutos más en actualizarla.
 
 Para volver a usar el archivo de esta carpeta, borrá la variable (o el `.env.local`) y volvé a prender `npm run dev`: si no, Next no se da cuenta.
 
@@ -243,7 +281,8 @@ El comando tiene que ser `build:hostinger` y no `build`: `build` usa Turbopack, 
 
 | Qué | Dónde |
 | --- | --- |
-| Productos: nombre, marca, precio, stock, promos y fotos | Planilla, pestaña Productos (las fotos que no están en la planilla, en `public/productos`) |
+| Precios | El Excel de la [lista de precios](#lista-de-precios). Los de productos que no están ahí, planilla, pestaña Productos |
+| Productos: nombre, marca, stock, promos y fotos | Planilla, pestaña Productos (las fotos que no están en la planilla, en `public/productos`) |
 | Cómo quedan las fotos de productos (tamaño, margen, luz y sombra) | `scripts/recortar_fotos.py` |
 | Si se puede comprar en la página, con el carrito | Planilla, pestaña Datos del local (Compras en la página) |
 | Nombre del local, WhatsApp, email, teléfono, dirección, horarios, redes, envíos, cuotas y Data Fiscal | Planilla, pestaña Datos del local |
@@ -307,7 +346,8 @@ Cómo se lee la planilla:
 - `src/lib/planilla-source.ts` decide de dónde sale: de la planilla de Google si está `PLANILLA_GOOGLE_URL`, o de `datos/productos.xlsx`. La lectura del archivo queda en caché (`"use cache"`) con la fecha de modificación como parte de la clave: si se guarda la planilla, se vuelve a leer. Si no, se vuelve a leer cada hora, por las promos (ver más abajo). La última lectura buena de la de Google se guarda con `unstable_cache`, que en Vercel es la misma para todos los servidores y no se pierde cuando se reinician. Next.js tiene que correr desde esta carpeta (`process.cwd()`), porque las rutas se arman desde ahí.
 - Las páginas quedan guardadas ya armadas, y se arman de nuevo cuando cambia la planilla de Google (si no cambia, una vez por día). Cada una lleva la versión de la planilla con la que se armó, en la etiqueta `<meta name="planilla">` y en una marca (`versionTag`). En cada visita, `src/components/layout/KeepUpToDate.tsx` le pregunta la versión de ahora a `src/app/api/planilla/route.ts`. Si es otra, esa ruta vence todas las páginas que tienen la marca vieja, y el componente trae de nuevo la que se está viendo, sin recargarla. Con `datos/productos.xlsx` no hace falta: las páginas no llevan versión ni preguntan nada.
 - `src/lib/google-sheets.ts` convierte el enlace que pega el local (el de "Publicar en la Web" o el de compartir) en el de descarga en `.xlsx`.
-- `src/lib/planilla-workbook.ts` reparte las pestañas entre `planilla.ts` (productos), `planilla-local.ts` (datos del local) y `planilla-banners.ts`. Ninguno lee archivos, así que sirven igual para el Excel de esta carpeta o la planilla de Google. Aceptan varios títulos de columna para cada dato (por ejemplo "Precio", "Precio de venta" o "PVP"), y montos escritos como `38.900` o `$ 38.900,50`, si la celda es texto (en la de Google, un `38.900` ya llega convertido en 38,9). El precio más bajo que se publica es `MIN_AMOUNT`, en `planilla.ts`: si el local vende algo más barato, hay que bajarlo ahí y en la validación de la columna Precio.
+- `src/lib/planilla-workbook.ts` reparte las pestañas entre `planilla.ts` (productos), `planilla-local.ts` (datos del local) y `planilla-banners.ts`. Ninguno lee archivos, así que sirven igual para el Excel de esta carpeta o la planilla de Google. Aceptan varios títulos de columna para cada dato (por ejemplo "Precio", "Precio de venta" o "PVP"), y montos escritos como `38.900` o `$ 38.900,50`, si la celda es texto. El precio más bajo que se publica es `MIN_AMOUNT`, en `planilla.ts`: si el local vende algo más barato, hay que bajarlo ahí y en la validación de la columna Precio.
+- La página no sabe nada de la lista de precios: lee la columna Precio, como siempre. El que la cambia es `datos/lista-de-precios.gs`, que corre en Google, adentro de la planilla. Al Excel lo lee por dentro (un `.xlsx` es un `.zip` con un archivo de texto por hoja), con los valores que dejó guardados Excel, porque al abrirlo Google rehace las cuentas y no tiene `SORTBY`. Los productos se buscan por el nombre, sin mirar tildes, espacios, mayúsculas ni signos (`clave_`).
 - Las promos se resuelven al leer la planilla (`parsePromo`, en `planilla.ts`), con el día de hoy en la Argentina (`argentinaToday`, en `src/lib/dates.ts`): fuera de sus fechas, el producto queda con su precio y sin `promo`. Por eso la lectura del archivo se renueva cada hora (`cacheLife("hours")`), y la de Google, que se renueva cada minuto, cambia de versión cuando una promo empieza o termina: las páginas se arman de nuevo como con cualquier cambio de la planilla. `new Date()` se puede usar ahí porque corre dentro de `"use cache"` o de `unstable_cache`. `planilla-workbook.ts` saca los banners que llevan a Promociones cuando no hay ninguna. Las fechas se escriben con funciones propias (`shortDate` y `longDate`), sin `Intl`, para que salgan iguales en el servidor y en el navegador.
 - El buscador (`src/lib/search.ts`) compara raíces de palabras: "perros" y "perra" son "perr". Cada búsqueda recorre todos los productos (unos 10 ms). Si una palabra no está en ninguno, prueba con la que más se le parece por cómo suena y por cuántas letras cambian. Nunca muestra algo para otra mascota. Lo que devuelve además de los productos (`corrected`, `similar`, `missing`, `partial`) es para que `/buscar` aclare qué está mostrando.
 - `src/lib/seo.ts` arma lo que se ve afuera de la página: la imagen y los textos de los enlaces compartidos (Open Graph) y los datos para Google (JSON-LD). Todas las direcciones salen de `store.website`. `sitemap.ts` y `robots.ts`, en `src/app`, también.

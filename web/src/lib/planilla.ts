@@ -115,9 +115,9 @@ export function text(value: CellValue | undefined) {
 }
 
 /**
- * Un precio o un monto menor está mal escrito, y es mejor no publicarlo. La planilla de Google usa los números como en
- * Estados Unidos: si alguien escribe 53.300, queda guardado 53,3 y la página mostraría $53. El producto más barato del
- * local cuesta $500 (16/12/2026).
+ * Un precio o un monto menor está mal escrito, y es mejor no publicarlo. Por ejemplo, si la planilla de Google tiene los
+ * números como en Estados Unidos, 53.300 queda guardado 53,3 y la página mostraría $53. El producto más barato del local
+ * cuesta $500 (16/12/2026).
  */
 export const MIN_AMOUNT = 500;
 
@@ -146,8 +146,8 @@ function parseWeight(value: CellValue | undefined): number | null {
  * Una fecha de la planilla, como "2026-12-31", o null si no se entiende. Acepta 31/12/2026, 31/12/26, 31-12-2026,
  * 31.12.2026, 2026-12-31, "31 de diciembre de 2026", "31 dic" y las celdas guardadas como fecha. Sin el año, toma el
  * más cercano a hoy (today, como "2026-12-17"): el 5/1 escrito en diciembre es el de enero que viene.
- * Las columnas de fechas van con formato de texto en la planilla: la de Google usa las fechas como en Estados Unidos
- * (mes/día) y, si las convirtiera, el 5/1 quedaría como 1 de mayo.
+ * Las columnas de fechas van con formato de texto en la planilla: si Google las convirtiera con las fechas como en Estados
+ * Unidos (mes/día), el 5/1 quedaría como 1 de mayo.
  */
 export function parseDate(value: CellValue | undefined, today: string): string | null {
   if (value instanceof Date) return Number.isNaN(value.getTime()) ? null : value.toISOString().slice(0, 10);

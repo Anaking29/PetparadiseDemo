@@ -25,6 +25,9 @@
 !/datos/puntos-ejemplo.xlsx
 !/datos/puntos.gs
 
+# el Excel de la lista de precios tiene los costos y las ganancias: tampoco va a GitHub
+/datos/*[Ll]ista*de*precios*.xls*
+
 # fotos originales de productos: quedan en la compu (las listas van a public/productos)
 /fotos-originales/
 __pycache__/
