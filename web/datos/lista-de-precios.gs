@@ -86,7 +86,8 @@ function actualizar_() {
       avisos,
     );
     PropertiesService.getDocumentProperties().setProperty('lista', marca_(archivo));
-    return `Listo: ${cambios}. ${avisos.length === 0 ? 'No hay avisos.' : `Hay ${avisos.length} avisos en la pestaña ${AVISOS}.`}`;
+    const hay = avisos.length === 1 ? 'Hay 1 aviso' : `Hay ${avisos.length} avisos`;
+    return `Listo: ${cambios}. ${avisos.length === 0 ? 'No hay avisos.' : `${hay} en la pestaña ${AVISOS}.`}`;
   } finally {
     turno.releaseLock();
   }
