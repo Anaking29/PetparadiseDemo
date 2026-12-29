@@ -1,5 +1,5 @@
 // De dónde sale la planilla:
-// - Si está la variable PLANILLA_GOOGLE_URL (el enlace de "Publicar en la Web" de la planilla de Google),
+// - Si está la variable PLANILLA_GOOGLE_URL (el enlace de la planilla de Google, o el de su programa si es privada),
 //   la página lee esa planilla. En cada visita se fija si cambió, como mucho una vez por minuto, y si cambió
 //   vuelve a armar las páginas (app/api/planilla/route.ts).
 // - Si no, lee el archivo datos/productos.xlsx del proyecto (sirve para probar en la compu).
@@ -12,7 +12,7 @@ import { cacheLife, cacheTag, unstable_cache } from "next/cache";
 import { unstable_rethrow } from "next/navigation";
 import { cache } from "react";
 import readXlsxFile from "read-excel-file/node";
-import { toXlsxDownloadUrl } from "./google-sheets";
+import { isSheetProgram, toDownloadUrl } from "./google-sheets";
 import { parsePlanilla, type PlanillaData, type Sheet } from "./planilla-workbook";
 import { pointsEnabled } from "./puntos-source";
 
@@ -103,7 +103,7 @@ async function readGoogleVersion(url: string, photoFiles: string[]) {
 
 function getGoogleUrl() {
   const link = process.env.PLANILLA_GOOGLE_URL?.trim();
-  return link ? toXlsxDownloadUrl(link) : null;
+  return link ? toDownloadUrl(link) : null;
 }
 
 /**
@@ -146,20 +146,23 @@ async function downloadGooglePlanilla(url: string, photoFiles: string[], points:
 }
 
 async function downloadSheets(url: string) {
+  const program = isSheetProgram(url);
   let response: Response;
   try {
-    // Si Google tarda más de 10 segundos, se sigue con la última versión: puede haber un cliente esperando la página.
-    response = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(10_000) });
+    // Si Google tarda más, se sigue con la última versión: puede haber un cliente esperando la página.
+    response = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(program ? 20_000 : 10_000) });
   } catch (error) {
     unstable_rethrow(error);
     throw new Error(`No pude conectarme con la planilla de Google: ${reason(error)}`);
   }
-  if (!response.ok) {
-    throw new Error(`La planilla de Google respondió con un error (${response.status}). Revisá que siga publicada en la Web.`);
-  }
-  if ((response.headers.get("content-type") ?? "").includes("text/html")) {
+  const type = response.headers.get("content-type") ?? "";
+  if (type.includes("application/json")) return readProgramAnswer(await response.json());
+  if (!response.ok || type.includes("text/html")) {
     throw new Error(
-      "La planilla de Google no se pudo descargar como Excel. Revisá que esté publicada: Archivo → Compartir → Publicar en la Web.",
+      `La planilla de Google no se pudo leer (${response.status}). ` +
+        (program
+          ? "En Apps Script, en Implementar → Administrar implementaciones, tiene que ejecutarse como Yo y tener acceso cualquiera."
+          : "Revisá que esté publicada: Archivo → Compartir → Publicar en la Web."),
     );
   }
   try {
@@ -168,6 +171,13 @@ async function downloadSheets(url: string) {
     unstable_rethrow(error);
     throw new Error(`No pude leer la planilla de Google: ${reason(error)}`);
   }
+}
+
+/** Lo que contesta el programa de la planilla del local (doGet en datos/pet-paradise.gs): las hojas, ya leídas. */
+function readProgramAnswer(answer: { hojas?: Sheet[]; error?: string }) {
+  if (answer.error) throw new Error(`El programa de la planilla de Google avisa: ${answer.error}`);
+  if (!Array.isArray(answer.hojas)) throw new Error("El programa de la planilla de Google no mandó las hojas.");
+  return answer.hojas;
 }
 
 async function readFilePlanilla(file: string, modified: number, photoFiles: string[], points: boolean) {

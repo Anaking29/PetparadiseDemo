@@ -36,6 +36,40 @@ Prototipo de la tienda, con los productos del local (pasados de su Excel el 10/1
 - Se adapta al celular.
 - Los productos, marcas, fotos, precios, stock, promos, banners y datos del local (WhatsApp, dirección, horarios, envíos y cuotas) salen de una planilla: se cambian sin tocar código. Los precios llegan solos a esa planilla desde la lista de precios del local, que es un Excel. Los puntos y los premios salen de otra, que es privada.
 
+## El Google Sheets del local
+
+Es una sola planilla, **privada**, con todo: la lista de precios, los productos de la página y los puntos. Reemplaza a las tres de más abajo ([la planilla](#la-planilla), el Excel de la [lista de precios](#lista-de-precios) y la [planilla de puntos](#puntos-por-dni)), que siguen valiendo mientras no esté instalada.
+
+| Hoja | Para qué |
+| --- | --- |
+| **Inicio** | El índice, con el enlace a cada hoja. |
+| **marco para listas** | Donde se pega la lista del proveedor: el producto en la columna A y el costo en la B. |
+| **Lista ordenada** | Los precios de venta, por marca y animal. Se arma sola: ahí no se escribe. |
+| **Ganancias**, **Productos conocidos** y **Reglas** | Con qué se arma la lista. |
+| **Productos**, **Banners** y **Datos del local** | Lo que muestra la página, igual que en [la planilla](#la-planilla). |
+| **Avisos de la lista** | Qué precios no pasaron a la página, y por qué. |
+| **Cargar puntos**, **Premios**, **Valor del punto** y **Cartel** | Los [puntos por DNI](#puntos-por-dni). |
+| **Cómo usar** | Qué va en cada columna. |
+
+Al pegar una lista, **Lista ordenada** se arma en unos segundos. A los 5 o 10 minutos, cuando ya nadie la está tocando, los precios pasan a **Productos**, y en uno o dos minutos más los muestra la página. Para no esperar, tocá **Pet Paradise → Pasar los precios a la página ahora**. Qué productos siguen la lista y qué queda en los avisos es igual que en [Lista de precios](#lista-de-precios).
+
+La página no puede abrir esta planilla. Le pregunta a un programa que tiene adentro (`datos/pet-paradise.gs`), que contesta solo las columnas anotadas en `PARA_LA_PAGINA` y, de los puntos, los del DNI consultado. En cambio, quien puede abrir la planilla ve todo, también los costos: se comparte solo con gente de confianza, cuenta por cuenta, y nunca con **Cualquier persona con el enlace**.
+
+### Instalar el Google Sheets del local
+
+Se hace una sola vez, con la cuenta de Google del local. Según el idioma de la cuenta, algún botón puede tener otro nombre.
+
+1. Subí a Google Drive el Excel con todas las hojas (no está en esta carpeta, porque tiene los costos), abrilo y tocá **Archivo → Guardar como Hojas de cálculo de Google**. Se abre una copia: es la que se usa. Borrá el `.xlsx` de Drive para no confundirlas.
+2. En la copia, tocá **Extensiones → Apps Script**. Si dice **No se puede abrir el archivo**, es porque en ese navegador hay más de una cuenta de Google abierta: hacelo en una ventana de incógnito, solo con la del local. Borrá lo que aparece, pegá todo el contenido de `datos/pet-paradise.gs` y guardalo con Ctrl + S. En **Configuración del proyecto**, la zona horaria tiene que ser la de Buenos Aires.
+3. Arriba, elegí la función **preparar** y tocá **Ejecutar**. Google pide permiso para usar las hojas de cálculo de esa cuenta y para correr solo: se acepta como en el paso 3 de la [planilla de puntos](#conectar-la-planilla-de-puntos), y antes de **Continuar** hay que marcar **Seleccionar todos**. Abajo tiene que decir "Todo anda bien"; si no aparece, tocá **Ejecutar** de nuevo.
+4. Publicalo como **App web**, igual que en el paso 4 de la [planilla de puntos](#conectar-la-planilla-de-puntos), y copiá la dirección que termina en `/exec`. Al abrirla en el navegador tiene que decir "Todo anda bien" y cuántos productos hay en la página.
+5. Poné esa dirección en la variable `PLANILLA_GOOGLE_URL`. Cuando el local confirme los premios, poné la misma en `PUNTOS_GOOGLE_URL`. Dónde van las variables está en [Conectar la planilla de Google](#conectar-la-planilla-de-google).
+6. Volvé a cargar la planilla. Arriba aparece el menú **Pet Paradise**.
+
+La dirección del paso 4 es como una llave: con ella se puede preguntar por cualquier DNI. Va solo en esas variables: no se pasa por chat ni se sube a GitHub.
+
+Si más adelante cambia `datos/pet-paradise.gs`, se pega de nuevo y se publica en **Implementar → Administrar las implementaciones**, con el lápiz, eligiendo una versión nueva. Así la dirección no cambia.
+
 ## La planilla
 
 La página lee todo de una planilla con estas pestañas. Mientras no esté conectada la planilla de Google, usa el archivo `datos/productos.xlsx` de esta carpeta. La pestaña **Cómo usar** explica qué va en cada columna, y **Listas** tiene las opciones de las listas desplegables.
@@ -345,7 +379,8 @@ Cómo se lee la planilla:
 
 - `src/lib/planilla-source.ts` decide de dónde sale: de la planilla de Google si está `PLANILLA_GOOGLE_URL`, o de `datos/productos.xlsx`. La lectura del archivo queda en caché (`"use cache"`) con la fecha de modificación como parte de la clave: si se guarda la planilla, se vuelve a leer. Si no, se vuelve a leer cada hora, por las promos (ver más abajo). La última lectura buena de la de Google se guarda con `unstable_cache`, que en Vercel es la misma para todos los servidores y no se pierde cuando se reinician. Next.js tiene que correr desde esta carpeta (`process.cwd()`), porque las rutas se arman desde ahí.
 - Las páginas quedan guardadas ya armadas, y se arman de nuevo cuando cambia la planilla de Google (si no cambia, una vez por día). Cada una lleva la versión de la planilla con la que se armó, en la etiqueta `<meta name="planilla">` y en una marca (`versionTag`). En cada visita, `src/components/layout/KeepUpToDate.tsx` le pregunta la versión de ahora a `src/app/api/planilla/route.ts`. Si es otra, esa ruta vence todas las páginas que tienen la marca vieja, y el componente trae de nuevo la que se está viendo, sin recargarla. Con `datos/productos.xlsx` no hace falta: las páginas no llevan versión ni preguntan nada.
-- `src/lib/google-sheets.ts` convierte el enlace que pega el local (el de "Publicar en la Web" o el de compartir) en el de descarga en `.xlsx`.
+- `src/lib/google-sheets.ts` convierte el enlace que pega el local (el de "Publicar en la Web" o el de compartir) en el de descarga en `.xlsx`. Si es el de un programa (`script.google.com`), le agrega `?datos=pagina`: contesta un JSON `{ hojas: [{ sheet, data }] }`, con la misma forma que devuelve `read-excel-file`, o `{ error }`, y de ahí en más se lee igual que el `.xlsx`.
+- `datos/pet-paradise.gs` corre en Google, adentro del [Google Sheets del local](#el-google-sheets-del-local). `armarLista_` hace las mismas cuentas que las fórmulas del Excel de la lista. La lista se arma con `onEdit`, que Google llama sola y no necesita permiso; los precios los pasa `revisar`, cada 5 minutos, y solo si la lista quedó igual que en la vuelta anterior. Cuando contesta a la página (`doGet` y `doPost`), Google no da ninguna planilla por abierta: se busca por el código que guardó `preparar`.
 - `src/lib/planilla-workbook.ts` reparte las pestañas entre `planilla.ts` (productos), `planilla-local.ts` (datos del local) y `planilla-banners.ts`. Ninguno lee archivos, así que sirven igual para el Excel de esta carpeta o la planilla de Google. Aceptan varios títulos de columna para cada dato (por ejemplo "Precio", "Precio de venta" o "PVP"), y montos escritos como `38.900` o `$ 38.900,50`, si la celda es texto. El precio más bajo que se publica es `MIN_AMOUNT`, en `planilla.ts`: si el local vende algo más barato, hay que bajarlo ahí y en la validación de la columna Precio.
 - La página no sabe nada de la lista de precios: lee la columna Precio, como siempre. El que la cambia es `datos/lista-de-precios.gs`, que corre en Google, adentro de la planilla. Al Excel lo lee por dentro (un `.xlsx` es un `.zip` con un archivo de texto por hoja), con los valores que dejó guardados Excel, porque al abrirlo Google rehace las cuentas y no tiene `SORTBY`. Los productos se buscan por el nombre, sin mirar tildes, espacios, mayúsculas ni signos (`clave_`).
 - Las promos se resuelven al leer la planilla (`parsePromo`, en `planilla.ts`), con el día de hoy en la Argentina (`argentinaToday`, en `src/lib/dates.ts`): fuera de sus fechas, el producto queda con su precio y sin `promo`. Por eso la lectura del archivo se renueva cada hora (`cacheLife("hours")`), y la de Google, que se renueva cada minuto, cambia de versión cuando una promo empieza o termina: las páginas se arman de nuevo como con cualquier cambio de la planilla. `new Date()` se puede usar ahí porque corre dentro de `"use cache"` o de `unstable_cache`. `planilla-workbook.ts` saca los banners que llevan a Promociones cuando no hay ninguna. Las fechas se escriben con funciones propias (`shortDate` y `longDate`), sin `Intl`, para que salgan iguales en el servidor y en el navegador.
