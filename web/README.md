@@ -1,6 +1,6 @@
 # Pet Paradise · tienda online (prototipo)
 
-Prototipo de la tienda, con los productos del local (pasados de su Excel el 10/12/2026, con los precios de venta del 17/12/2026). Por ahora funciona como **catálogo**: muestra los productos y los precios, y las consultas van por WhatsApp. El carrito está hecho como demo y se prende desde la planilla (ver [Compras en la página](#compras-en-la-página)). Los puntos se prenden al conectar su propia planilla (ver [Puntos por DNI](#puntos-por-dni)).
+Prototipo de la tienda, con los productos del local (pasados de su Excel el 10/12/2026) y los precios de su lista. Por ahora funciona como **catálogo**: muestra los productos y los precios, y las consultas van por WhatsApp. El carrito está hecho como demo y se prende desde la planilla (ver [Compras en la página](#compras-en-la-página)). Los puntos están prendidos desde el 29/12/2026 (ver [Puntos por DNI](#puntos-por-dni)).
 
 ## Cómo verla en tu compu
 
@@ -22,69 +22,66 @@ Prototipo de la tienda, con los productos del local (pasados de su Excel el 10/1
 ## Qué tiene
 
 - **Catálogo** (como está ahora): sin carrito. Cada producto tiene un botón **Consultar** que abre WhatsApp con el nombre y el código del producto.
-- **Inicio**: carrusel de destacados, las promos (en un recuadro de color, apenas abajo, mientras haya alguna), accesos a Perros, Gatos y Otras mascotas, categorías, más vendidos (si los hay), marcas y datos del local (y los puntos, cuando estén conectados).
+- **Inicio**: carrusel de destacados, las promos (en un recuadro de color, apenas abajo, mientras haya alguna), accesos a Perros, Gatos y Otras mascotas, categorías, más vendidos (si los hay), marcas, puntos y datos del local.
 - **Perros**, **Gatos** y **Otras mascotas** (aves, conejos y roedores, animales de granja): categorías (alimento seco y húmedo, snacks, juguetes, accesorios, piedras sanitarias, antiparasitarios), filtros y orden por precio. Las categorías sin productos no aparecen, y las listas largas se ven de a 24 productos, con un botón **Ver más productos**.
 - **Marcas**, **Promociones** y ficha de cada producto, con precio por kilo y cuotas.
 - **Buscador**: entiende plurales, errores de tipeo ("wiskas"), otras formas de decir lo mismo ("comida para gatitos", "piedritas"), pesos ("15kg") y códigos ("PER-0097"). Si algo no está, lo dice, muestra lo más parecido y ofrece preguntar por WhatsApp.
 - **Promos**: cada una tiene en la planilla su precio y sus fechas, y empieza y termina sola. Mientras hay alguna, aparecen en el inicio, en la barra de arriba, en el menú y en Promociones. Cada producto muestra el precio de siempre tachado, el descuento y hasta cuándo vale, y el mensaje de WhatsApp dice el precio de la promo.
 - **Carrito** (con las compras prendidas): pide nombre, celular y dirección de entrega (la dirección, solo si es envío) y manda el pedido por WhatsApp con todos esos datos. El pago con Mercado Pago figura como "Próximamente".
-- **Puntos** (cuando esté conectada su planilla): el cliente pone el DNI, sin contraseña, y ve cuántos puntos tiene y qué puede canjear. El canje es en el local.
+- **Puntos**: el cliente pone el DNI, sin contraseña, y ve cuántos puntos tiene y qué puede canjear. El canje es en el local.
 - **Contacto**: formulario que arma el mensaje de WhatsApp, datos del local, envíos y retiro.
 - **Enlaces con foto**: al compartir la página por WhatsApp, Instagram o Facebook, aparece una imagen con el logo del local y, si es un producto, su foto.
 - **Botón flotante de WhatsApp** en todas las páginas. En un producto, el mensaje ya lo nombra.
 - **Botón de arrepentimiento** (Ley 24.240), página 404 y un aviso con el botón de WhatsApp por si algo falla.
 - Se adapta al celular.
-- Los productos, marcas, fotos, precios, stock, promos, banners y datos del local (WhatsApp, dirección, horarios, envíos y cuotas) salen de una planilla: se cambian sin tocar código. Los precios llegan solos a esa planilla desde la lista de precios del local, que es un Excel. Los puntos y los premios salen de otra, que es privada.
+- Los productos, marcas, fotos, precios, stock, promos, banners, puntos, premios y datos del local (WhatsApp, dirección, horarios, envíos y cuotas) salen de una planilla de Google: se cambian sin tocar código. Los precios se arman ahí mismo, con las listas de los proveedores.
 
 ## El Google Sheets del local
 
-Es una sola planilla, **privada**, con todo: la lista de precios, los productos de la página y los puntos. Reemplaza a las tres de más abajo ([la planilla](#la-planilla), el Excel de la [lista de precios](#lista-de-precios) y la [planilla de puntos](#puntos-por-dni)), que siguen valiendo mientras no esté instalada.
+Es una sola planilla, **privada**, con todo: la lista de precios, los productos de la página y los puntos. Está en la cuenta de Google del local, y la página sale de ahí desde el 29/12/2026.
 
 | Hoja | Para qué |
 | --- | --- |
 | **Inicio** | El índice, con el enlace a cada hoja. |
 | **marco para listas** | Donde se pega la lista del proveedor: el producto en la columna A y el costo en la B. |
 | **Lista ordenada** | Los precios de venta, por marca y animal. Se arma sola: ahí no se escribe. |
-| **Ganancias**, **Productos conocidos** y **Reglas** | Con qué se arma la lista. |
-| **Productos**, **Banners** y **Datos del local** | Lo que muestra la página, igual que en [la planilla](#la-planilla). |
+| **Ganancias**, **Productos conocidos** y **Reglas** | Con qué se arma la lista (ver [Lista de precios](#lista-de-precios)). |
+| **Productos**, **Banners** y **Datos del local** | Lo que muestra la página (ver [Las hojas de la página](#las-hojas-de-la-página)). |
 | **Avisos de la lista** | Qué precios no pasaron a la página, y por qué. |
-| **Cargar puntos**, **Premios**, **Valor del punto** y **Cartel** | Los [puntos por DNI](#puntos-por-dni). |
+| **Cargar puntos**, **Historial de puntos**, **Premios**, **Valor del punto** y **Cartel** | Los [puntos por DNI](#puntos-por-dni). |
 | **Cómo usar** | Qué va en cada columna. |
 
-Al pegar una lista, **Lista ordenada** se arma en unos segundos. A los 5 o 10 minutos, cuando ya nadie la está tocando, los precios pasan a **Productos**, y en uno o dos minutos más los muestra la página. Para no esperar, tocá **Pet Paradise → Pasar los precios a la página ahora**. Qué productos siguen la lista y qué queda en los avisos es igual que en [Lista de precios](#lista-de-precios).
-
-La página no puede abrir esta planilla. Le pregunta a un programa que tiene adentro (`datos/pet-paradise.gs`), que contesta solo las columnas anotadas en `PARA_LA_PAGINA` y, de los puntos, los del DNI consultado. En cambio, quien puede abrir la planilla ve todo, también los costos: se comparte solo con gente de confianza, cuenta por cuenta, y nunca con **Cualquier persona con el enlace**.
+La página no puede abrir esta planilla. Le pregunta a un programa que tiene adentro (`datos/pet-paradise.gs`), que contesta solo las columnas anotadas en `PARA_LA_PAGINA` y, de los puntos, los del DNI consultado. En cambio, quien puede abrir la planilla ve todo, también los costos, y quien puede editarla también puede cambiar el programa. Por eso se comparte solo con gente de confianza, cuenta por cuenta, y nunca con **Cualquier persona con el enlace**.
 
 ### Instalar el Google Sheets del local
 
-Se hace una sola vez, con la cuenta de Google del local. Según el idioma de la cuenta, algún botón puede tener otro nombre.
+Ya está instalado: estos pasos son por si hay que hacerlo de nuevo, siempre con la cuenta de Google del local. Según el idioma de la cuenta, algún botón puede tener otro nombre.
 
 1. Subí a Google Drive el Excel con todas las hojas (no está en esta carpeta, porque tiene los costos), abrilo y tocá **Archivo → Guardar como Hojas de cálculo de Google**. Se abre una copia: es la que se usa. Borrá el `.xlsx` de Drive para no confundirlas.
 2. En la copia, tocá **Extensiones → Apps Script**. Si dice **No se puede abrir el archivo**, es porque en ese navegador hay más de una cuenta de Google abierta: hacelo en una ventana de incógnito, solo con la del local. Borrá lo que aparece, pegá todo el contenido de `datos/pet-paradise.gs` y guardalo con Ctrl + S. En **Configuración del proyecto**, la zona horaria tiene que ser la de Buenos Aires.
-3. Arriba, elegí la función **preparar** y tocá **Ejecutar**. Google pide permiso para usar las hojas de cálculo de esa cuenta y para correr solo: se acepta como en el paso 3 de la [planilla de puntos](#conectar-la-planilla-de-puntos), y antes de **Continuar** hay que marcar **Seleccionar todos**. Abajo tiene que decir "Todo anda bien"; si no aparece, tocá **Ejecutar** de nuevo.
-4. Publicalo como **App web**, igual que en el paso 4 de la [planilla de puntos](#conectar-la-planilla-de-puntos), y copiá la dirección que termina en `/exec`. Al abrirla en el navegador tiene que decir "Todo anda bien" y cuántos productos hay en la página.
-5. Poné esa dirección en la variable `PLANILLA_GOOGLE_URL`. Cuando el local confirme los premios, poné la misma en `PUNTOS_GOOGLE_URL`. Dónde van las variables está en [Conectar la planilla de Google](#conectar-la-planilla-de-google).
+3. Arriba, elegí la función **preparar** y tocá **Ejecutar**. Google pide permiso para usar las hojas de cálculo de esa cuenta y para correr solo: tocá **Revisar permisos** y elegí la cuenta. También avisa que no verificó la aplicación: es normal, porque es el programa que acabás de pegar. Tocá **Ir a** (el nombre del proyecto), que a veces está adentro de **Configuración avanzada**, marcá **Seleccionar todos** y, al final, **Continuar**. Abajo tiene que decir "Todo anda bien"; si no aparece, tocá **Ejecutar** de nuevo.
+4. Tocá **Implementar → Nueva implementación**. Al lado de "Seleccionar tipo", en el engranaje, elegí **App web**. En **Ejecutar como**, dejá **Yo**. En **Usuarios con acceso**, elegí **Cualquiera**, no la opción que pide una cuenta de Google. Tocá **Implementar** y copiá la **URL** de la app web, que termina en `/exec`; el ID que aparece arriba no sirve. Al abrirla en el navegador tiene que decir "Todo anda bien" y cuántos productos hay en la página.
+5. Poné esa dirección en las variables `PLANILLA_GOOGLE_URL` y `PUNTOS_GOOGLE_URL` (ver [Conectar la planilla con la página](#conectar-la-planilla-con-la-página)).
 6. Volvé a cargar la planilla. Arriba aparece el menú **Pet Paradise**.
 
-La dirección del paso 4 es como una llave: con ella se puede preguntar por cualquier DNI. Va solo en esas variables: no se pasa por chat ni se sube a GitHub.
+La dirección del paso 4 es como una llave: con ella se puede preguntar por cualquier DNI, sin el freno de la página. Va solo en esas variables: no se pasa por chat ni se sube a GitHub.
 
 Si más adelante cambia `datos/pet-paradise.gs`, se pega de nuevo y se publica en **Implementar → Administrar las implementaciones**, con el lápiz, eligiendo una versión nueva. Así la dirección no cambia.
 
-## La planilla
+## Las hojas de la página
 
-La página lee todo de una planilla con estas pestañas. Mientras no esté conectada la planilla de Google, usa el archivo `datos/productos.xlsx` de esta carpeta. La pestaña **Cómo usar** explica qué va en cada columna, y **Listas** tiene las opciones de las listas desplegables.
+Del [Google Sheets del local](#el-google-sheets-del-local), la página lee estas tres hojas. Mientras no esté la variable `PLANILLA_GOOGLE_URL`, por ejemplo en la compu, usa las del archivo `datos/productos.xlsx` de esta carpeta. La hoja **Cómo usar** explica qué va en cada columna, y **Listas** tiene las opciones de las listas desplegables.
 
-| Pestaña | Qué tiene |
+| Hoja | Qué tiene |
 | --- | --- |
 | **Productos** | Un producto por fila: nombre, marca, animal, categoría, precio, stock, promo y foto. |
 | **Datos del local** | Nombre del local, si se puede comprar en la página, WhatsApp, teléfono, email, dirección, horarios, redes, envíos, cuotas sin interés, Data Fiscal y la dirección de la página. Una fila por dato: se completa la columna Valor. |
 | **Banners** | Los banners grandes del inicio: título, texto, botón, a dónde lleva y foto (elegida de una lista). |
-| **Avisos de la lista** | Qué pasó con la última lista de precios. Se completa sola (ver [Lista de precios](#lista-de-precios)). |
 
-Solo **Productos** es obligatoria. Si falta otra pestaña, o no tiene nada para publicar, la página usa los datos de ejemplo para esa parte.
+Si en la planilla de Google falta una de las tres, o le cambian el nombre, la página sigue mostrando lo último que pudo leer. Si **Banners** o **Datos del local** no tienen nada para publicar, usa los datos de ejemplo para esa parte.
 
-- **Cambiar un precio**: el de los productos que tienen completo **Nombre en la lista** se cambia en el Excel de la lista (ver [Lista de precios](#lista-de-precios)). El de los demás, en la columna **Precio**. La planilla no acepta uno de menos de $500, por si falta un número, y la página no lo publica.
-- **Cambiar cualquier otra cosa**: con el archivo de esta carpeta, se ve al guardar y recargar la página; con la planilla de Google, en uno o dos minutos.
+- **Cambiar un precio**: el de los productos que tienen completo **Nombre en la lista** se cambia en la [lista de precios](#lista-de-precios). El de los demás, en la columna **Precio**. La planilla no acepta uno de menos de $500, por si falta un número, y la página no lo publica.
+- **Cambiar cualquier otra cosa**: se ve en la página en uno o dos minutos. Con el archivo de esta carpeta, al guardarlo y recargar.
 - **Stock**: es opcional. Vacío, el producto se muestra disponible, sin decir cuántas unidades hay; con 0 aparece **Sin stock**, y con 5 o menos, "¡Últimas unidades!".
 - **Animal**: Perro, Gato, Perro y gato (el producto aparece en las dos secciones, por ejemplo las camas y colchonetas) u Otras mascotas (aves, conejos, roedores y granja).
 - **Marcas**: se eligen de la lista. Si es una marca nueva, se escribe igual (la planilla avisa que no está en la lista, pero la deja) y la página la agrega sola en Marcas, en los filtros y en el buscador. "Pro Plan", "ProPlan" y "PRO PLAN" cuentan como la misma. Para que también aparezca en la lista desplegable, agregala al final de la columna Marca de **Listas**.
@@ -99,7 +96,7 @@ Solo **Productos** es obligatoria. Si falta otra pestaña, o no tiene nada para 
 - **Prender las compras en la página**: ver [Compras en la página](#compras-en-la-página).
 - **Fotos de productos**: la columna **Foto** tiene el enlace de la foto de cada producto. Para cambiarla, se sube la nueva a Google Drive y se pega su enlace en lugar del que está. Si la columna está vacía, la página usa la de `public/productos` que tiene el código como nombre (por ejemplo `PER-0001.webp`). Si no hay ninguna, aparece "Foto próximamente". Las que terminan en `.ilustrativa.webp` muestran algo parecido, no ese producto, y la página lo aclara. Ver [Fotos de productos](#fotos-de-productos).
 - **Textos de los banners**: se publican tal cual. Si un banner nombra un descuento o una fecha, hay que cambiarlo cuando cambien las promos. Los que llevan a Promociones se ocultan solos mientras no hay ninguna promo.
-- **Nada de costos, proveedores ni DNI de clientes**: la planilla publicada en Google la puede ver cualquiera que tenga el enlace. Las columnas que la página no conoce no aparecen en la tienda, pero sí en la planilla publicada.
+- **Nada de costos, proveedores ni DNI de clientes en `datos/productos.xlsx`**: ese archivo se sube a GitHub, que es público.
 
 Si una fila tiene un problema, por ejemplo una categoría que no existe o un precio vacío, esa fila no se publica (o ese dato se reemplaza por el de ejemplo) y el resto sí. En la terminal donde corre `npm run dev`, o en los registros del hosting, aparece un resumen con cada problema, su pestaña y su número de fila:
 
@@ -110,37 +107,23 @@ Planilla: Banners, fila 5 (Llegó Dogui a precio de fábrica): no tengo la foto 
 
 ## Lista de precios
 
-Los precios salen del Excel **Lista de precios automatica**, el que arma el local con las listas de los proveedores. Como tiene los costos y las ganancias, queda en una carpeta **privada** de Google Drive: ni la página ni quien tenga el enlace de la planilla lo pueden ver. La planilla de la página tiene adentro un programa (`datos/lista-de-precios.gs`) que cada 5 minutos se fija si hay una lista nueva. Si hay, lee de la hoja **Lista ordenada** solo el nombre y el precio de venta, y cambia la columna Precio de Productos.
+Los precios salen de las listas de los proveedores, que se pegan en el [Google Sheets del local](#el-google-sheets-del-local). El programa de la planilla (`datos/pet-paradise.gs`) hace las mismas cuentas que hacía el Excel **Lista de precios automatica**. Cambiar ese Excel ya no cambia nada en la página.
 
 Para cambiar los precios:
 
-1. Actualizá el Excel en la compu y guardalo. Siempre con Excel: Google no tiene algunas de sus fórmulas y, si se guarda desde ahí, la lista queda vacía.
-2. Subilo a la carpeta de Drive, en lugar del anterior. Si en la compu está instalado [Google Drive para computadoras](https://www.google.com/drive/download/), se puede trabajar directo en esa carpeta y se sube solo al guardarlo.
-3. En unos minutos cambian la planilla y la página. Para no esperar, en la planilla tocá **Lista de precios → Traer los precios ahora**.
-4. Mirá la pestaña **Avisos de la lista**: dice qué lista se usó, cuántos precios cambiaron y qué quedó sin cambiar.
+1. En **marco para listas**, borrá la lista vieja de ese proveedor y pegá la nueva: el producto en la columna A y el costo en la B. Si los productos no dicen la marca, escribila en la columna E, en el primer renglón de esa lista: vale hasta el próximo renglón vacío. Para cambiar solo la ganancia de una marca, está en **Ganancias**.
+2. Mirá **Lista ordenada**, que se arma en unos segundos. Si en **Nota** dice Revisar, completá ese producto en **Productos conocidos**.
+3. A los 5 o 10 minutos, cuando ya nadie está tocando la lista, los precios pasan a **Productos**, y en uno o dos minutos más los muestra la página. Para no esperar, tocá **Pet Paradise → Pasar los precios a la página ahora**.
+4. Mirá **Avisos de la lista**: dice cuándo se pasaron los precios, cuántos cambiaron y qué quedó sin cambiar.
 
 Para tener en cuenta:
 
-- **Qué productos la siguen**: los que tienen completa la columna **Nombre en la lista**, con el nombre que llevan en el Excel. No importan las mayúsculas, las tildes, los espacios ni los signos. Los que no están en la lista, como los accesorios, la tienen vacía y su precio se pone a mano en la columna Precio.
+- **Qué productos la siguen**: los que en **Productos** tienen completa la columna **Nombre en la lista**, con el nombre que llevan en **Lista ordenada**. No importan las mayúsculas, las tildes, los espacios ni los signos. Los que no están en la lista, como los accesorios, la tienen vacía y su precio se pone a mano en la columna Precio.
 - **Los que en la lista van por bulto y acá por unidad** llevan cuántas trae en **Unidades por bulto**: el precio de la lista se divide por ese número y se redondea a $100.
-- **Un precio cambiado a mano** en un producto que sigue la lista dura hasta que se guarde una lista nueva.
-- **Lo que no se cambia solo** queda con el precio que tenía, y aparece en los avisos: un producto que en la lista está en falta o se llama distinto, uno que está dos veces con precios distintos, o un precio que pasa a más del doble o a menos de la mitad (casi siempre es un error de la lista).
+- **Un precio cambiado a mano** en un producto que sigue la lista dura hasta el próximo cambio en la lista.
+- **Lo que no se cambia solo** queda con el precio que tenía, y aparece en los avisos: un producto que en la lista está en falta o se llama distinto, uno que está dos veces con precios distintos, uno que queda en menos de $500, o un precio que pasa a más del doble o a menos de la mitad (casi siempre es un error de la lista).
 - **Las promos no cambian solas**: si sube el Precio de un producto en promo, el Precio promo queda igual y aparece un aviso.
-- Si la última lista no se puede leer, siguen los precios de antes y el aviso dice por qué.
-
-### Conectar la lista de precios
-
-Se hace una sola vez, cuando la planilla ya está en Google (ver [Conectar la planilla de Google](#conectar-la-planilla-de-google)). Según el idioma de la cuenta, algún botón puede tener otro nombre.
-
-1. En Google Drive, creá una carpeta para la lista, afuera de las compartidas, y subí ahí el Excel. No la compartas: tiene los costos.
-2. Abrí la carpeta y copiá su dirección, la que aparece arriba en el navegador.
-3. En la planilla de la página, tocá **Extensiones → Apps Script**. Borrá lo que aparece, pegá todo el contenido de `datos/lista-de-precios.gs`, poné la dirección de la carpeta en `CARPETA`, entre las comillas, y guardalo con Ctrl + S.
-4. Arriba, elegí la función **preparar** y tocá **Ejecutar**. Google pide permiso para ver tus archivos de Drive, cambiar esta planilla y correr solo: se acepta como en el paso 3 de la [planilla de puntos](#conectar-la-planilla-de-puntos), y antes de **Continuar** hay que marcar **Seleccionar todos**. Abajo tiene que decir "Listo" y cuántos precios cambiaron; si no aparece, tocá **Ejecutar** de nuevo.
-5. Volvé a cargar la planilla. Arriba aparece el menú **Lista de precios**.
-
-El programa usa el permiso de quien lo instaló, y cualquiera que pueda editar la planilla puede cambiarlo. Por eso el enlace de la planilla va siempre como **Lector**, y como **Editor**, solo gente de confianza.
-
-Si más adelante cambia `datos/lista-de-precios.gs`, se pega de nuevo con la dirección de la carpeta y se ejecuta **preparar**. Si la planilla pasa a otra cuenta de Google, hay que repetir los pasos con esa cuenta.
+- Si la lista queda vacía, siguen los precios de antes y el aviso lo dice.
 
 ## Compras en la página
 
@@ -153,19 +136,20 @@ Si la planilla no tiene ese dato, la página queda como catálogo. Para vender d
 
 ## Puntos por DNI
 
-Al cobrar, el local le pregunta el DNI a la persona y lo carga en la **planilla de puntos** con lo que pagó: los puntos se suman solos. El cliente entra a **Puntos** en la página, pone su DNI, sin contraseña, y ve cuántos tiene y qué puede canjear. Desde la página no se pide nada: va al local, muestra el documento y lo canjea ahí.
+Al cobrar, el local le pregunta el DNI a la persona y lo carga en [el Google Sheets del local](#el-google-sheets-del-local) con lo que pagó: los puntos se suman solos. El cliente entra a **Puntos** en la página, pone su DNI, sin contraseña, y ve cuántos tiene y qué puede canjear. Desde la página no se pide nada: va al local, muestra el documento, elige el premio y lo canjea ahí.
 
-La planilla de puntos es otra, aparte de la de productos, y es **privada**, porque tiene DNI de clientes y lo que pagó cada uno. La página no la puede abrir: le pregunta a un programa que la planilla tiene adentro (`datos/puntos.gs`), que contesta solo cuántos puntos tiene el DNI consultado, cada cuántos pesos se suma 1 punto y los premios.
+Esa planilla es **privada**, porque tiene DNI de clientes y lo que pagó cada uno. La página no la puede abrir: le pregunta al programa que tiene adentro (`datos/pet-paradise.gs`), que contesta solo cuántos puntos tiene el DNI consultado, cada cuántos pesos se suma 1 punto y los premios.
 
-| Pestaña | Qué tiene |
+| Hoja | Qué tiene |
 | --- | --- |
-| **Cargar puntos** | Un renglón por compra: el DNI, lo que pagó y, si canjea, el premio que se lleva. Los puntos, los que le quedan, los avisos y la fecha se completan solos. |
-| **Premios** | Los premios que se ven en la página y cuántos puntos cuesta cada uno. |
+| **Cargar puntos** | Arriba, el renglón amarillo donde se escriben el DNI y cuánto pagó. Al apretar Enter, el monto se borra y sus puntos se suman a los que ya tenía ese DNI. Si canjea un premio, lo que cuesta va en **Puntos que gasta**. Abajo queda un renglón por cliente, con su total. |
+| **Historial de puntos** | Todo lo que se cargó, con la fecha. La completa el programa: ahí no se escribe. |
+| **Premios** | Los premios que se ven en la página y cuántos puntos cuesta cada uno. Los cambios tardan unos 5 minutos en verse. Lo que se publica hay que cumplirlo. |
 | **Valor del punto** | Cada cuántos pesos se suma 1 punto. Se cambia agregando un renglón con el día desde el que vale: los puntos ya sumados quedan como están. |
 | **Cartel** | El aviso para imprimir y poner en la caja. |
 | **Cómo usar** | La explicación para quien atiende. |
 
-Mientras no esté conectada, la página publicada no nombra los puntos en ningún lado. En la compu, con `npm run dev`, se ven con clientes inventados (`datos/puntos-ejemplo.xlsx`): se puede probar con los DNI 88888888, 81234567, 82222222 y 83333333.
+Se prenden con la variable `PUNTOS_GOOGLE_URL` (ver [Conectar la planilla con la página](#conectar-la-planilla-con-la-página)). Sin ella, la página publicada no los nombra en ningún lado. En la compu, con `npm run dev`, se ven con clientes inventados (`datos/puntos-ejemplo.xlsx`): se puede probar con los DNI 88888888, 81234567, 82222222 y 83333333.
 
 Para tener en cuenta:
 
@@ -173,27 +157,11 @@ Para tener en cuenta:
 - La página frena a quien hace más de 30 consultas en 10 minutos.
 - **Hay que avisar para qué se usa el DNI antes de pedirlo** (Ley 25.326, art. 6, y Resolución AAIP 14/2018). Para eso están el cartel de la caja y el texto "Qué hacemos con tu DNI" de la página, que dicen lo mismo: si cambia uno, hay que cambiar el otro (`src/app/puntos/page.tsx`). Si un cliente pide ver sus datos, hay 10 días corridos para mostrárselos; si pide corregirlos o borrarlos, 5 días hábiles (arts. 14 y 16).
 - La ley también pide inscribir la base en el Registro Nacional de Bases de Datos Personales de la [AAIP](https://www.argentina.gob.ar/aaip/datospersonales/tramites). Conviene verlo con el contador del local.
-- **La planilla de verdad nunca va a GitHub**, que es público. El `.gitignore` frena todo lo que tenga "puntos" en el nombre dentro de `datos`, menos la de ejemplo y el programa.
+- **La planilla de verdad nunca va a GitHub**, que es público. Dentro de `datos`, el `.gitignore` frena los Excel que se llamen como ella o como la lista de precios, y todo lo que tenga "puntos" en el nombre, menos la de ejemplo.
 
-### Conectar la planilla de puntos
+Para corregir una carga, Ctrl + Z dos veces. Si ya pasó un rato, se carga lo mismo con un menos adelante: `-20000` en **Cuánto pagó** saca los puntos de $20.000.
 
-Se hace una sola vez, mejor con la cuenta de Google del local. Según el idioma de la cuenta, algún botón puede tener otro nombre.
-
-1. Subí `datos/Puntos Pet Paradise.xlsx` a Google Drive, abrila y tocá **Archivo → Guardar como Hojas de cálculo de Google**. Se abre una copia: es la que se usa. Borrá el `.xlsx` de Drive para no confundirlas.
-2. En la planilla, tocá **Extensiones → Apps Script**. Borrá lo que aparece, pegá todo el contenido de `datos/puntos.gs` y guardalo con Ctrl + S.
-3. Arriba, elegí la función **preparar** y tocá **Ejecutar**. Google pide permiso para que el programa use tus planillas: tocá **Revisar permisos** y elegí la cuenta. También avisa que no verificó la aplicación: es normal, porque es el programa que acabás de pegar. Tocá **Ir a** (el nombre del proyecto), que a veces está adentro de **Configuración avanzada**, y al final **Continuar**. Abajo tiene que decir "La planilla de puntos anda bien"; si no aparece, tocá **Ejecutar** de nuevo.
-4. Tocá **Implementar → Nueva implementación**. Al lado de "Seleccionar tipo", en el engranaje, elegí **App web**. En **Ejecutar como**, dejá **Yo**. En **Usuarios con acceso**, elegí **Cualquiera**, no la opción que pide una cuenta de Google. Tocá **Implementar**. Si Google vuelve a pedir permiso (**Autorizar acceso**), aceptalo como en el paso 3. Copiá la **URL** de la app web, que termina en `/exec`; el ID que aparece arriba no sirve.
-5. Abrí esa dirección en el navegador. Tiene que decir "La planilla de puntos anda bien: 1 punto cada $100 y 4 premios para canjear."
-6. En la planilla, cambiá los premios de ejemplo de **Premios** por los del local y revisá **Valor del punto**. Va antes de publicar, porque lo que se publica hay que cumplirlo.
-7. Poné la dirección del paso 4 en la variable `PUNTOS_GOOGLE_URL`, en el mismo lugar que `PLANILLA_GOOGLE_URL` (ver [Conectar la planilla de Google](#conectar-la-planilla-de-google)), y volvé a publicar la página.
-8. En la página, entrá a **Puntos** y consultá el DNI 88888888, que está inventado: tiene que tener 650 puntos. Después borrá lo escrito en los renglones amarillos de **Cargar puntos**.
-9. Para que cargue otra persona, tocá **Compartir** y agregá su cuenta de Google como **Editor**. Nunca la pongas en **Cualquier persona con el enlace**.
-
-La dirección del paso 4 es como una llave: con ella se puede preguntar por cualquier DNI, sin el freno de la página. Va solo en esa variable: no se pasa por chat ni se sube a GitHub.
-
-Si más adelante cambia `datos/puntos.gs`, se pega de nuevo y se publica en **Implementar → Administrar las implementaciones**, con el lápiz, eligiendo una versión nueva. Así la dirección no cambia. Lo que se carga en la planilla no necesita nada de esto.
-
-Si la página dice "No pudimos ver tus puntos", en los registros del hosting aparece el motivo: que Google no contestó, que la aplicación web no quedó abierta para cualquiera (paso 4) o que a la planilla le falta una pestaña. Los premios se siguen viendo mientras tanto, y cuando se arregla vuelve sola.
+Si la página dice "No pudimos ver tus puntos", en los registros del hosting aparece el motivo: que Google no contestó, que la app web no quedó abierta para cualquiera (paso 4 de [la instalación](#instalar-el-google-sheets-del-local)) o que a la planilla le falta una hoja. Los premios se siguen viendo mientras tanto, y cuando se arregla vuelve sola.
 
 ## Data Fiscal
 
@@ -257,26 +225,16 @@ python -m venv "$HOME\PetParadise-herramientas\recorte-de-fotos\venv"
 
 Y bajá el modelo [isnet-general-use.onnx](https://github.com/danielgatis/rembg/releases/download/v0.0.0/isnet-general-use.onnx) (unos 170 MB) a la carpeta `PetParadise-herramientas\recorte-de-fotos\modelos`. No lo pongas dentro de `web`: es muy grande para GitHub.
 
-## Conectar la planilla de Google
+## Conectar la planilla con la página
 
-Con la tienda online, la planilla se edita en Google y la página la lee sola. Se configura una sola vez:
+La página encuentra la planilla por dos variables: `PLANILLA_GOOGLE_URL` (los productos, los banners y los datos del local) y `PUNTOS_GOOGLE_URL` (los puntos). Las dos llevan la misma dirección, la del programa del [Google Sheets del local](#instalar-el-google-sheets-del-local).
 
-1. Subí `datos/productos.xlsx` a Google Drive, abrilo y tocá **Archivo → Guardar como Hojas de cálculo de Google**. Se abre una copia: es la que se usa, porque la otra no puede llevar el programa de la [lista de precios](#lista-de-precios). Borrá el `.xlsx` de Drive para no confundirlas. Las pestañas tienen que quedar con sus nombres tal cual.
-2. En la copia, tocá **Compartir**. En **Acceso general**, elegí **Cualquier persona con el enlace**, como **Lector**. Como **Editor**, agregá solo el Gmail de quienes la van a cambiar.
-3. Tocá **Copiar enlace**. Empieza con `https://docs.google.com/spreadsheets/d/`.
-4. Poné ese enlace en la variable `PLANILLA_GOOGLE_URL`:
-   - En Vercel: en el proyecto, **Environment Variables**. Después hay que volver a publicar la página (**Deployments** → los tres puntos del último → **Redeploy**).
-   - En Hostinger: en el panel de la página, **Variables de entorno**, y después **Redeploy** (ver [Publicar en Hostinger](#publicar-en-hostinger)).
-   - Para probar en la compu: creá en esta carpeta el archivo `.env.local` con la línea `PLANILLA_GOOGLE_URL=<el enlace>` y volvé a prender `npm run dev`.
-5. Para que los precios salgan de la lista del local, seguí con [Conectar la lista de precios](#conectar-la-lista-de-precios).
+- **En la página publicada**: en el panel de Hostinger, **Environment variables**. Al tocar **Apply changes** se publica de nuevo sola, en unos 2 minutos.
+- **Para probar en la compu**: creá en esta carpeta el archivo `.env.local`, con una línea para cada una (`PLANILLA_GOOGLE_URL=<la dirección>`), y volvé a prender `npm run dev`. Ese archivo no se sube a GitHub. Para volver a usar los de esta carpeta, borralo y volvé a prender `npm run dev`: si no, Next no se da cuenta.
 
 Los cambios aparecen en uno o dos minutos: la página mira la planilla en cada visita, como mucho una vez por minuto. El primero que entra después de un cambio puede ver lo anterior unos segundos, hasta que la página se corrige sola. Los que siguen ya ven lo nuevo.
 
-Va siempre el enlace de esta planilla, nunca el de una con costos o ganancias: quien tenga el enlace la puede ver entera.
-
-También sirve el enlace de **Archivo → Compartir → Publicar en la Web** (con **Documento completo**), pero Google tarda hasta 5 minutos más en actualizarla.
-
-Para volver a usar el archivo de esta carpeta, borrá la variable (o el `.env.local`) y volvé a prender `npm run dev`: si no, Next no se da cuenta.
+`PLANILLA_GOOGLE_URL` también acepta el enlace de una planilla común, compartida con **Cualquier persona con el enlace** como **Lector**, o publicada en la Web. Sirve solo para una sin costos ni DNI, como una copia de `datos/productos.xlsx`, porque la puede ver entera quien tenga el enlace. La del local, nunca.
 
 Si algo falla:
 
@@ -301,7 +259,7 @@ La página está publicada ahí desde el 26/12/2026, en una dirección temporal 
    | Gestor de paquetes | npm |
    | Directorio de salida | `.next` |
 
-4. En **Environment variables**, cargá `PLANILLA_GOOGLE_URL` y, si los puntos ya están confirmados, `PUNTOS_GOOGLE_URL`.
+4. En **Environment variables**, cargá `PLANILLA_GOOGLE_URL` y `PUNTOS_GOOGLE_URL` (ver [Conectar la planilla con la página](#conectar-la-planilla-con-la-página)).
 5. Tocá **Deploy** y revisá la página en la dirección temporal. Cuando esté bien, conectá el dominio desde el panel de la página (**Domains** → **Connect domain**).
 6. Con el dominio andando, agregá en la planilla, en Datos del local, la fila **Página web** con esa dirección. Si no, los enlaces que se comparten y lo que lee Google siguen apuntando a la temporal.
 7. Para que Google la encuentre antes, cargala en [Google Search Console](https://search.google.com/search-console) y mandale el mapa del sitio, que es la dirección de la página con `/sitemap.xml` al final. En la dirección temporal no sirve: Hostinger no deja entrar a Google.
@@ -315,7 +273,7 @@ El comando tiene que ser `build:hostinger` y no `build`: `build` usa Turbopack, 
 
 | Qué | Dónde |
 | --- | --- |
-| Precios | El Excel de la [lista de precios](#lista-de-precios). Los de productos que no están ahí, planilla, pestaña Productos |
+| Precios | Planilla, en la [lista de precios](#lista-de-precios). Los de productos que no están ahí, en la pestaña Productos |
 | Productos: nombre, marca, stock, promos y fotos | Planilla, pestaña Productos (las fotos que no están en la planilla, en `public/productos`) |
 | Cómo quedan las fotos de productos (tamaño, margen, luz y sombra) | `scripts/recortar_fotos.py` |
 | Si se puede comprar en la página, con el carrito | Planilla, pestaña Datos del local (Compras en la página) |
@@ -329,7 +287,7 @@ El comando tiene que ser `build:hostinger` y no `build`: `build` usa Turbopack, 
 | Medios de pago (pie de página, inicio y fichas) | `src/config/store.ts` (`payments`) |
 | Logo del local (PNG sin fondo; va en el encabezado, el menú del celular y el pie) | `src/assets/logo.png`: se reemplaza por otro con el mismo nombre y el ancho se ajusta solo |
 | Banners del inicio | Planilla, pestaña Banners |
-| Puntos de los clientes, premios y cada cuántos pesos se suma 1 punto | Planilla de puntos, la privada (ver [Puntos por DNI](#puntos-por-dni)) |
+| Puntos de los clientes, premios y cada cuántos pesos se suma 1 punto | Planilla, pestañas Cargar puntos, Premios y Valor del punto (ver [Puntos por DNI](#puntos-por-dni)) |
 | Datos de respaldo, los que se usan si la planilla no trae ese dato (los de contacto ya son los del local) | `src/config/store.ts` y `src/data/banners.ts` |
 | Franja "Versión de prueba" (apagada) y año del pie de página | `src/config/store.ts` (`demoMode` y `copyrightYear`) |
 | Fotos que se pueden elegir para los banners | `src/data/banners.ts` (y la hoja Listas) |
@@ -345,7 +303,6 @@ Una marca nueva usa uno de los colores de la lista, siempre el mismo. Para elegi
 
 - Los datos de contacto ya son los del local: WhatsApp, teléfono, dirección, horarios, Instagram y logo. Faltan el email y el Facebook, que no se muestran hasta completarlos (pestaña Datos del local).
 - Los banners. Los productos y los precios ya son los del Excel del local; los que no tienen precio quedaron sin publicar.
-- Los premios y el valor del punto, en la planilla de puntos: hay que confirmarlos con el local antes de conectarla, porque lo que se publica hay que cumplirlo.
 - Envíos: son sin cargo hasta unas 10 cuadras del local (16/12/2026), y si es más lejos se consulta por WhatsApp. Falta confirmar la compra mínima: la página dice que hay, como el Instagram del local, sin decir de cuánto. Las cuotas sin interés están en **No** hasta que el local las confirme (pestaña Datos del local).
 - El logo Data Fiscal no se muestra hasta cargar el código de ARCA (ver [Data Fiscal](#data-fiscal)).
 - Las fotos que dicen "Foto ilustrativa": cambiarlas por fotos de lo que vende el local. Las de las marcas, confirmarlas con las distribuidoras.
@@ -357,7 +314,7 @@ Una marca nueva usa uno de los colores de la lista, siempre el mismo. Para elegi
 1. Completar los datos que faltan del local: el email y el Facebook, para que aparezcan en la página, la compra mínima de los envíos y el código de Data Fiscal.
 2. Completar los productos que no tienen precio (en la planilla, con Publicar No).
 3. Registrar el dominio a nombre del local, conectarlo en [Hostinger](#publicar-en-hostinger) y ponerlo en la planilla (Página web).
-4. Los puntos: confirmar con el local los premios, cada cuántos pesos se suma 1 punto y si los puntos vencen (por ahora, no vencen), y [conectar la planilla](#conectar-la-planilla-de-puntos).
+4. Los puntos: ya están prendidos (29/12/2026), con los premios confirmados por el local. Falta definir si vencen; por ahora, no.
 5. Más adelante, cuando el local lo quiera (por ahora, la página es un catálogo): carrito y pago online con Mercado Pago, con la cuenta a nombre del local. Los pedidos se guardan en una base de datos privada, nunca en la planilla publicada, y el local los ve en un panel con los datos de entrega y si están pagados.
 
 ## Créditos de las fotos
@@ -380,9 +337,9 @@ Cómo se lee la planilla:
 - `src/lib/planilla-source.ts` decide de dónde sale: de la planilla de Google si está `PLANILLA_GOOGLE_URL`, o de `datos/productos.xlsx`. La lectura del archivo queda en caché (`"use cache"`) con la fecha de modificación como parte de la clave: si se guarda la planilla, se vuelve a leer. Si no, se vuelve a leer cada hora, por las promos (ver más abajo). La última lectura buena de la de Google se guarda con `unstable_cache`, que en Vercel es la misma para todos los servidores y no se pierde cuando se reinician. Next.js tiene que correr desde esta carpeta (`process.cwd()`), porque las rutas se arman desde ahí.
 - Las páginas quedan guardadas ya armadas, y se arman de nuevo cuando cambia la planilla de Google (si no cambia, una vez por día). Cada una lleva la versión de la planilla con la que se armó, en la etiqueta `<meta name="planilla">` y en una marca (`versionTag`). En cada visita, `src/components/layout/KeepUpToDate.tsx` le pregunta la versión de ahora a `src/app/api/planilla/route.ts`. Si es otra, esa ruta vence todas las páginas que tienen la marca vieja, y el componente trae de nuevo la que se está viendo, sin recargarla. Con `datos/productos.xlsx` no hace falta: las páginas no llevan versión ni preguntan nada.
 - `src/lib/google-sheets.ts` convierte el enlace que pega el local (el de "Publicar en la Web" o el de compartir) en el de descarga en `.xlsx`. Si es el de un programa (`script.google.com`), le agrega `?datos=pagina`: contesta un JSON `{ hojas: [{ sheet, data }] }`, con la misma forma que devuelve `read-excel-file`, o `{ error }`, y de ahí en más se lee igual que el `.xlsx`.
-- `datos/pet-paradise.gs` corre en Google, adentro del [Google Sheets del local](#el-google-sheets-del-local). `armarLista_` hace las mismas cuentas que las fórmulas del Excel de la lista. La lista se arma con `onEdit`, que Google llama sola y no necesita permiso; los precios los pasa `revisar`, cada 5 minutos, y solo si la lista quedó igual que en la vuelta anterior. Cuando contesta a la página (`doGet` y `doPost`), Google no da ninguna planilla por abierta: se busca por el código que guardó `preparar`.
+- `datos/pet-paradise.gs` corre en Google, adentro del [Google Sheets del local](#el-google-sheets-del-local). `armarLista_` hace las mismas cuentas que las fórmulas del Excel que se usaba para la lista. La lista se arma con `onEdit`, que Google llama sola y no necesita permiso; los precios los pasa `revisar`, cada 5 minutos, y solo si la lista quedó igual que en la vuelta anterior. Cuando contesta a la página (`doGet` y `doPost`), Google no da ninguna planilla por abierta: se busca por el código que guardó `preparar`.
 - `src/lib/planilla-workbook.ts` reparte las pestañas entre `planilla.ts` (productos), `planilla-local.ts` (datos del local) y `planilla-banners.ts`. Ninguno lee archivos, así que sirven igual para el Excel de esta carpeta o la planilla de Google. Aceptan varios títulos de columna para cada dato (por ejemplo "Precio", "Precio de venta" o "PVP"), y montos escritos como `38.900` o `$ 38.900,50`, si la celda es texto. El precio más bajo que se publica es `MIN_AMOUNT`, en `planilla.ts`: si el local vende algo más barato, hay que bajarlo ahí y en la validación de la columna Precio.
-- La página no sabe nada de la lista de precios: lee la columna Precio, como siempre. El que la cambia es `datos/lista-de-precios.gs`, que corre en Google, adentro de la planilla. Al Excel lo lee por dentro (un `.xlsx` es un `.zip` con un archivo de texto por hoja), con los valores que dejó guardados Excel, porque al abrirlo Google rehace las cuentas y no tiene `SORTBY`. Los productos se buscan por el nombre, sin mirar tildes, espacios, mayúsculas ni signos (`clave_`).
+- La página no sabe nada de la lista de precios: lee la columna Precio, como siempre. El que la cambia es ese programa (`pasarPrecios_`), que busca los productos por el nombre, sin mirar tildes, espacios, mayúsculas ni signos (`clave_`).
 - Las promos se resuelven al leer la planilla (`parsePromo`, en `planilla.ts`), con el día de hoy en la Argentina (`argentinaToday`, en `src/lib/dates.ts`): fuera de sus fechas, el producto queda con su precio y sin `promo`. Por eso la lectura del archivo se renueva cada hora (`cacheLife("hours")`), y la de Google, que se renueva cada minuto, cambia de versión cuando una promo empieza o termina: las páginas se arman de nuevo como con cualquier cambio de la planilla. `new Date()` se puede usar ahí porque corre dentro de `"use cache"` o de `unstable_cache`. `planilla-workbook.ts` saca los banners que llevan a Promociones cuando no hay ninguna. Las fechas se escriben con funciones propias (`shortDate` y `longDate`), sin `Intl`, para que salgan iguales en el servidor y en el navegador.
 - El buscador (`src/lib/search.ts`) compara raíces de palabras: "perros" y "perra" son "perr". Cada búsqueda recorre todos los productos (unos 10 ms). Si una palabra no está en ninguno, prueba con la que más se le parece por cómo suena y por cuántas letras cambian. Nunca muestra algo para otra mascota. Lo que devuelve además de los productos (`corrected`, `similar`, `missing`, `partial`) es para que `/buscar` aclare qué está mostrando.
 - `src/lib/seo.ts` arma lo que se ve afuera de la página: la imagen y los textos de los enlaces compartidos (Open Graph) y los datos para Google (JSON-LD). Todas las direcciones salen de `store.website`. `sitemap.ts` y `robots.ts`, en `src/app`, también.
@@ -396,6 +353,6 @@ Cómo se lee la planilla:
 - El logo Data Fiscal (`store.dataFiscal`) va en el pie. De lo que pegan en la planilla se toma solo el enlace, y solo si es de `arca.gob.ar` o `afip.gob.ar`. La imagen sale del sitio de ARCA, como en el código que ellos dan.
 - `store.onlineShop` (de "Compras en la página") prende el carrito, y `pointsEnabled()` (de `src/lib/puntos-source.ts`), los puntos. Lo que está apagado no aparece en el encabezado, los menús, el pie, el inicio ni los productos; `/carrito` o `/puntos` muestran `ShopComingSoon`, y `planilla-workbook.ts` saca los banners que llevan ahí (`isOffLink`, en `src/lib/shop.ts`).
 - `src/config/store.ts` y `src/data/banners.ts` tienen los datos de respaldo, que se usan cuando la planilla no trae ese dato. Los de contacto de `store.ts` ya son los del local, salvo el email y el Facebook, que están en `null` y no se muestran. Los banners siguen siendo de ejemplo.
-- Los puntos: `src/lib/puntos-source.ts` le hace un POST con `{ "dni": "…" }` a la aplicación web de Apps Script (`doPost`, en `datos/puntos.gs`), que contesta `{ valor, premios, puntos }`, o `{ error }`. Sin DNI contesta solo la parte pública, que se guarda 5 minutos para armar `/puntos`. La consulta de un DNI (`src/app/api/puntos/route.ts`) nunca se guarda, y el DNI viaja en el cuerpo del pedido, no en la dirección, para que no quede en registros ni en historiales. Los puntos los calculan las fórmulas de la planilla: el programa solo suma la columna Puntos de ese DNI. El freno de 30 consultas vive en la memoria de cada servidor, así que complica las pruebas masivas pero no las impide.
+- Los puntos: `src/lib/puntos-source.ts` le hace un POST con `{ "dni": "…" }` a la aplicación web de Apps Script (`doPost`, en `datos/pet-paradise.gs`), que contesta `{ valor, premios, puntos }`, o `{ error }`. Sin DNI contesta solo la parte pública, que se guarda 5 minutos para armar `/puntos`. La consulta de un DNI (`src/app/api/puntos/route.ts`) nunca se guarda, y el DNI viaja en el cuerpo del pedido, no en la dirección, para que no quede en registros ni en historiales. El total de cada DNI está en **Cargar puntos**: lo actualiza el programa en cada carga (`cargarPuntos_`), y `doPost` solo lo lee. El freno de 30 consultas vive en la memoria de cada servidor, así que complica las pruebas masivas pero no las impide.
 - `src/components/product/ProductPhoto.tsx` muestra las `.webp` de `public/productos` tal cual, sin el optimizador de imágenes: son cientos, y el plan gratis de Vercel incluye 5.000 transformaciones por mes (al pasarse, las fotos nuevas no se ven). Por eso tienen que estar ya livianas: las cargadas miden hasta 800 px y pesan 36 KB en promedio. Las `.jpg` y `.png` sí pasan por el optimizador. `next.config.ts` hace que el navegador las guarde una hora.
 - `scripts/recortar_fotos.py` (Python, aparte de Next): saca el fondo con ISNet por ONNX Runtime, corrige el balance de blancos, el contraste y la luz, saca el color del fondo de los bordes y arma un `.webp` de 900 × 900 con transparencia, el producto al 84 % y una sombra suave. Anota lo que ya procesó en `fotos-originales/.procesadas.json` (tamaño y fecha del archivo, y si va entera).

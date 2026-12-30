@@ -3,7 +3,7 @@
  * Va adentro de esa planilla, en Extensiones → Apps Script. Hace cuatro cosas:
  * - Cuando pegan la lista de un proveedor en "marco para listas", arma "Lista ordenada" con los precios de venta.
  * - A los pocos minutos pasa esos precios a los productos de la página (la hoja Productos).
- * - Le pone la fecha a lo que cargan en "Cargar puntos".
+ * - En "Cargar puntos", suma los puntos de lo que pagó cada cliente y los anota en "Historial de puntos".
  * - Le contesta a la página lo que le pregunta: los productos, los datos del local, los banners y los puntos de un DNI.
  *
  * La planilla es privada, porque tiene los costos, las ganancias y los DNI. De ahí la página recibe solo lo que dice
@@ -17,6 +17,7 @@ const LISTA = 'Lista ordenada';
 const PRODUCTOS = 'Productos';
 const AVISOS = 'Avisos de la lista';
 const PUNTOS = 'Cargar puntos';
+const HISTORIAL = 'Historial de puntos';
 
 /** Con qué se arma la lista: la hoja, desde qué renglón y cuántas columnas. Si cambia algo de ahí, se arma de nuevo. */
 const ENTRADAS = [
@@ -36,6 +37,16 @@ const PARA_LA_PAGINA = {
   Banners: ['Título chico', 'Título', 'Texto', 'Botón', 'Enlace', 'Foto', 'Publicar'],
 };
 
+/** En "Cargar puntos" se escribe en el renglón 2. Desde el 4 hay un renglón por cliente: ahí también se puede cargar. */
+const CARGA = 2;
+const CLIENTES = 4;
+/** Las columnas de esa hoja, contadas desde 0. */
+const [DNI, PAGO, TIENE, GASTA, FECHA, AVISO] = [0, 1, 2, 3, 4, 5];
+const AYUDA = '← Escribí el DNI y cuánto pagó, y apretá Enter. Si canjea un premio, poné los puntos que gasta.';
+const DNI_MAL = 'Revisá el DNI: tiene 7 u 8 números.';
+/** Una compra de más que esto, en pesos, seguro es un error. Por ejemplo, si escriben el DNI donde va cuánto pagó. */
+const MAXIMO = 3000000;
+
 /** Si un precio pasa a más del doble o a menos de la mitad, lo más probable es que la lista tenga un error. */
 const SALTO = 2;
 /** El precio más bajo que acepta la página (MIN_AMOUNT, en web/src/lib/planilla.ts). */
@@ -53,6 +64,7 @@ function preparar() {
   // Lista ordenada se arma sola: si alguien escribe ahí, Google le avisa antes.
   const lista = hoja_(LISTA);
   if (lista.getProtections(SpreadsheetApp.ProtectionType.SHEET).length === 0) lista.protect().setWarningOnly(true);
+  prepararPuntos_();
   for (const reloj of ScriptApp.getProjectTriggers()) ScriptApp.deleteTrigger(reloj);
   ScriptApp.newTrigger('revisar').timeBased().everyMinutes(5).create();
   console.log(pasarALaPagina_());
@@ -71,7 +83,7 @@ function onOpen() {
 /** Google la llama sola cada vez que alguien escribe o pega algo en la planilla. */
 function onEdit(e) {
   const nombre = e.range.getSheet().getName();
-  if (nombre === PUNTOS) ponerFecha_(e.range);
+  if (nombre === PUNTOS) avisando_(PUNTOS, () => cargarPuntos_(e.range));
   if (ENTRADAS.some(([entrada]) => entrada === nombre)) ordenarAhora();
 }
 
@@ -100,6 +112,11 @@ function pasarAhora() {
  * mientras la están pegando, los nombres y los costos pueden no coincidir.
  */
 function revisar() {
+  try {
+    cargarPuntos_();
+  } catch (error) {
+    console.error(error.message); // Un problema en los puntos no frena los precios.
+  }
   const datos = PropertiesService.getDocumentProperties();
   const entradas = entradas_();
   const huella = huella_(entradas);
@@ -111,11 +128,12 @@ function revisar() {
 }
 
 /** Que dos personas a la vez, o el menú y el reloj, no escriban en la misma hoja al mismo tiempo. */
-function deAUno_(hacer) {
-  const turno = LockService.getDocumentLock();
+function deAUno_(hacer, turno = LockService.getDocumentLock()) {
   turno.waitLock(20000);
   try {
-    return hacer();
+    const resultado = hacer();
+    SpreadsheetApp.flush(); // Que quede escrito antes de darle el turno al que sigue.
+    return resultado;
   } finally {
     turno.releaseLock();
   }
@@ -433,43 +451,160 @@ function anotar_(renglones, avisos) {
 
 // ------------------------------------------------------------------------------------------------ Los puntos por DNI
 
-/** Le pone la fecha a lo que cargaron, y repone las fórmulas si se borraron. */
-function ponerFecha_(rango) {
-  const hoja = rango.getSheet();
-  const desde = Math.max(2, rango.getRow());
-  const cantidad = rango.getLastRow() - desde + 1;
-  if (cantidad < 1) return;
+/**
+ * Suma los puntos de lo que pagaron, descuenta los que gastan y borra esos dos números, así queda listo para el que sigue.
+ * Mira los renglones que tocaron. Si no le dicen cuáles, todos, por si Google no avisó de alguno.
+ */
+function cargarPuntos_(tocado) {
+  const hoja = hoja_(PUNTOS);
+  const arriba = hoja.getRange(CARGA, 1, 1, 6);
+  // Se mira antes de esperar el turno, por si mientras tanto ya escriben el DNI del que sigue.
+  const [escrito] = arriba.getValues();
+  const cargar = () => {
+    if (hoja.getLastRow() === hoja.getMaxRows()) hoja.insertRowsAfter(hoja.getMaxRows(), 500);
+    // Con uno vacío de más, para un cliente nuevo.
+    const filas = hoja.getRange(1, 1, Math.max(CLIENTES, hoja.getLastRow() + 1), 6).getValues();
+    const antes = filas.map((fila) => [...fila]);
+    const carga = filas[CARGA - 1];
+    const clientes = filas.slice(CLIENTES - 1);
+    const falta = (fila) => fila[PAGO] !== '' || fila[GASTA] !== '';
+    const [desde, hasta] = tocado ? [tocado.getRow(), tocado.getLastRow()] : [1, filas.length];
+    const tocadas = filas.slice(desde - 1, hasta).filter((fila) => fila === carga || clientes.includes(fila));
+    if (!tocado && !tocadas.some(falta)) return '';
 
-  // Columnas: DNI, Pagó, Premio | Puntos, Le quedan, Aviso | Fecha.
-  const cargado = hoja.getRange(desde, 1, cantidad, 3).getValues();
-  const fechas = hoja.getRange(desde, 7, cantidad, 1);
-  const ahora = new Date();
-  fechas.setValues(fechas.getValues().map(([fecha], i) => [cargado[i].join('') === '' ? '' : fecha || ahora]));
+    const historial = hoja_(HISTORIAL);
+    const valor = valorDeHoy_();
+    const anotaciones = [];
+    const resultados = [];
+    for (const fila of tocadas) {
+      const esElMismo = tocado && fila === carga && escrito[PAGO] === fila[PAGO] && escrito[GASTA] === fila[GASTA];
+      const dni = dni_(esElMismo ? escrito[DNI] : fila[DNI]);
+      // Escrito con puntos o espacios, puede quedar como texto. Las fórmulas lo buscan como número.
+      if (dni_(fila[DNI])) fila[DNI] = Number(dni_(fila[DNI]));
+      if (falta(fila)) {
+        const { aviso, anotacion } = cargarUno_(fila, dni, clientes, valor);
+        if (anotacion) anotaciones.push(anotacion);
+        // Si salió bien, el aviso queda arriba. En la lista ya se ven los puntos.
+        fila[AVISO] = anotacion && fila !== carga ? '' : aviso;
+        resultados.push(aviso);
+      } else if (fila[DNI] !== '' && !dni) {
+        fila[AVISO] = DNI_MAL;
+      } else if (fila !== carga) {
+        fila[AVISO] = '';
+      } else if (!dni || !String(fila[AVISO]).startsWith(`Listo: ${miles_(dni)} `)) {
+        fila[AVISO] = AYUDA; // Si es el que se acaba de cargar, sigue diciendo cuántos puntos sumó.
+      }
+    }
 
-  // Si alguien borró una fórmula, o se terminaron los renglones preparados, se copian del renglón de al lado.
-  const formulas = hoja.getRange(desde, 4, cantidad, 3).getFormulas();
-  const completas = (fila) => fila.every((formula) => formula !== '');
-  const faltan = formulas.flatMap((fila, i) => (completas(fila) ? [] : [desde + i])).slice(0, 100);
-  if (faltan.length === 0) return;
-  const modelo = [desde - 1, desde + cantidad].find(
-    (fila) => fila >= 2 && fila <= hoja.getMaxRows() && completas(hoja.getRange(fila, 4, 1, 3).getFormulas()[0]),
-  );
-  if (!modelo) return;
-  const { PASTE_FORMAT, PASTE_DATA_VALIDATION, PASTE_FORMULA } = SpreadsheetApp.CopyPasteType;
-  for (const fila of faltan) {
-    hoja.getRange(modelo, 1, 1, 7).copyTo(hoja.getRange(fila, 1, 1, 7), PASTE_FORMAT, false);
-    hoja.getRange(modelo, 1, 1, 7).copyTo(hoja.getRange(fila, 1, 1, 7), PASTE_DATA_VALIDATION, false);
-    hoja.getRange(modelo, 4, 1, 3).copyTo(hoja.getRange(fila, 4, 1, 3), PASTE_FORMULA, false);
-  }
+    // Escribe solo lo que cambió, para no pisar lo que estén escribiendo en otra celda.
+    filas.forEach((fila, i) =>
+      fila.forEach((dato, j) => {
+        if (dato !== antes[i][j]) hoja.getRange(i + 1, j + 1).setValue(dato);
+      }),
+    );
+    for (const anotacion of anotaciones) historial.appendRow(anotacion);
+    if (tocadas.includes(carga)) {
+      ponerFormulas_(arriba);
+      // Vuelve al DNI, para cargar al que sigue sin usar el mouse.
+      if (tocado && anotaciones.length > 0) hoja.getRange(CARGA, DNI + 1).activate();
+    }
+    return resultados.length > 1 ? `${resultados.length} cargas. La última: ${resultados.pop()}` : resultados[0] || '';
+  };
+  // Tiene su propio turno: no espera a que se ordene la lista de precios.
+  return deAUno_(cargar, LockService.getScriptLock());
 }
 
-/** La suma de la columna Puntos en los renglones de ese DNI. */
+/**
+ * Carga lo que dice un renglón en el cliente que corresponde, o en uno nuevo. Devuelve qué pasó y, si salió bien, lo que se
+ * anota en el historial. Con un menos adelante es al revés: sirve para corregir una carga o si devuelven la compra.
+ */
+function cargarUno_(fila, dni, clientes, valor) {
+  if (!dni) return { aviso: fila[DNI] === '' ? 'Falta el DNI.' : DNI_MAL };
+  const monto = typeof fila[PAGO] === 'number' ? fila[PAGO] : costo_(fila[PAGO]) || 0;
+  if (fila[PAGO] !== '' && (Math.abs(monto) < MINIMO || Math.abs(monto) > MAXIMO)) {
+    return { aviso: 'Revisá cuánto pagó: va el monto completo, solo con números. Por ejemplo, 38900.' };
+  }
+  const gasto = fila[GASTA] === '' ? 0 : fila[GASTA];
+  if (!Number.isInteger(gasto)) return { aviso: 'Revisá los puntos que gasta: va solo el número. Por ejemplo, 500.' };
+
+  const suyos = clientes.filter((cliente) => dni_(cliente[DNI]) === dni);
+  const tenia = suyos.reduce((total, cliente) => total + (Number(cliente[TIENE]) || 0), 0);
+  const suma = Math.trunc(monto / valor);
+  const tiene = tenia + suma - gasto;
+  if (tiene < 0) {
+    // Se borran, para que no se le descuenten al que sigue.
+    fila[GASTA] = '';
+    if (monto < 0) fila[PAGO] = '';
+    return { aviso: `No le alcanzan los puntos: ${miles_(dni)} tiene ${miles_(tenia)}. No se descontó nada.` };
+  }
+
+  // Los puntos de cada uno están en un solo renglón, aunque hayan escrito el DNI en otro.
+  const vacio = (cliente) => cliente.every((dato) => dato === '');
+  const cliente = suyos.find((uno) => uno[TIENE] !== '') || suyos[0] || clientes.find(vacio);
+  for (const otro of suyos) if (otro !== cliente) otro.fill('');
+  fila[PAGO] = fila[GASTA] = '';
+  const ahora = new Date();
+  [cliente[DNI], cliente[TIENE], cliente[FECHA]] = [Number(dni), tiene, ahora];
+  return {
+    aviso: `Listo: ${miles_(dni)} ${contar_(suma, gasto)}. Ahora tiene ${miles_(tiene)}.`,
+    anotacion: [ahora, Number(dni), monto || '', suma || '', gasto || '', tiene],
+  };
+}
+
+/** "sumó 1.000 puntos y gastó 500 puntos" */
+function contar_(suma, gasto) {
+  const cuantos = (numero) => (Math.abs(numero) === 1 ? '1 punto' : `${miles_(Math.abs(numero))} puntos`);
+  const partes = [];
+  if (suma !== 0 || gasto === 0) partes.push(`${suma < 0 ? 'perdió' : 'sumó'} ${cuantos(suma)}`);
+  if (gasto !== 0) partes.push(`${gasto < 0 ? 'recuperó' : 'gastó'} ${cuantos(gasto)}`);
+  return partes.join(' y ');
+}
+
+/** Los puntos de un DNI, como los ve en la página. */
 function puntosDe_(dni) {
   let total = 0;
-  for (const [numero, , , puntos] of leer_(PUNTOS, 4)) {
-    if (String(numero).replace(/\D/g, '') === dni && typeof puntos === 'number') total += puntos;
+  for (const [numero, , puntos] of leer_(PUNTOS, 3, CLIENTES)) {
+    if (dni_(numero) === dni && typeof puntos === 'number') total += puntos;
   }
   return Math.max(0, total);
+}
+
+/** Los números de un DNI, escrito con puntos o sin ellos. '' si no son 7 u 8. */
+function dni_(dato) {
+  const digitos = typeof dato === 'number' ? String(dato) : String(dato).replace(/[\s.-]/g, '');
+  return /^[1-9]\d{6,7}$/.test(digitos) ? digitos : '';
+}
+
+/** 1650 → "1.650" */
+function miles_(numero) {
+  return String(numero).replace(/\B(?=(\d{3})+$)/g, '.');
+}
+
+/** Lo que hace falta una sola vez en las hojas de los puntos. */
+function prepararPuntos_() {
+  const hoja = hoja_(PUNTOS);
+  ponerFormulas_(hoja.getRange(CARGA, 1, 1, 6));
+  hoja.getRange(CARGA, AVISO + 1).setValue(AYUDA);
+  // Si alguien escribe por error donde se completa solo, Google le avisa antes.
+  const { SHEET } = SpreadsheetApp.ProtectionType;
+  if (hoja.getProtections(SHEET).length === 0) {
+    const seEscribe = ['A2:B2', 'D2', 'B4:B', 'D4:D'].map((celdas) => hoja.getRange(celdas));
+    hoja.protect().setWarningOnly(true).setUnprotectedRanges(seEscribe);
+  }
+  const historial = hoja_(HISTORIAL);
+  if (historial.getProtections(SHEET).length === 0) historial.protect().setWarningOnly(true);
+}
+
+/** En el renglón de arriba, los puntos que tiene ese DNI y cuándo vino. Las pone de nuevo si alguien las borró. */
+function ponerFormulas_(arriba) {
+  const [puestas] = arriba.getFormulas();
+  const formulas = [
+    [TIENE, '=IF(A2="";"";SUMIF(A4:A;A2;C4:C))'],
+    [FECHA, '=IF(A2="";"";IFERROR(VLOOKUP(A2;A4:E;5;0);"Cliente nuevo"))'],
+  ];
+  for (const [columna, formula] of formulas) {
+    if (!puestas[columna]) arriba.getCell(1, columna + 1).setFormula(formula);
+  }
 }
 
 /** Cada cuántos pesos se suma 1 punto hoy: el último renglón cuya fecha ya llegó. */
@@ -562,11 +697,11 @@ function hoja_(nombre) {
   return hoja;
 }
 
-/** Las primeras columnas de una hoja, sin los renglones vacíos. El primero son los títulos. */
-function leer_(nombre, columnas) {
+/** Las primeras columnas de una hoja, sin los renglones vacíos. Si no le dicen desde cuál, el primero son los títulos. */
+function leer_(nombre, columnas, desde = 1) {
   const hoja = hoja_(nombre);
   return hoja
-    .getRange(1, 1, hoja.getLastRow(), columnas)
+    .getRange(desde, 1, Math.max(1, hoja.getLastRow() - desde + 1), columnas)
     .getValues()
     .filter((fila) => fila[0] !== '');
 }

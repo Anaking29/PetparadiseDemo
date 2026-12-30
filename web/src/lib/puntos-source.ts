@@ -1,7 +1,7 @@
 // De dónde salen los puntos:
-// - Si está la variable PUNTOS_GOOGLE_URL, de la planilla de puntos del local. Es privada, porque tiene DNI de clientes:
-//   la página no la puede abrir. Le pregunta al programa que tiene adentro (datos/puntos.gs), que contesta solo los
-//   puntos del DNI consultado.
+// - Si está la variable PUNTOS_GOOGLE_URL, del Google Sheets del local. Es privado, porque tiene DNI de clientes:
+//   la página no lo puede abrir. Le pregunta al programa que tiene adentro (datos/pet-paradise.gs), que contesta solo
+//   los puntos del DNI consultado.
 // - Si no, en la compu, de datos/puntos-ejemplo.xlsx, con clientes inventados. En la página publicada, sin la variable,
 //   los puntos están apagados.
 // Los DNI que se consultan no se guardan ni aparecen en los registros.
@@ -19,7 +19,7 @@ const SAMPLE = path.join(process.cwd(), "datos", "puntos-ejemplo.xlsx");
 const MINUTE = 60;
 const DAY = 24 * 60 * MINUTE;
 
-/** Lo que contesta el programa de la planilla (doPost en datos/puntos.gs). */
+/** Lo que contesta el programa de la planilla (doPost en datos/pet-paradise.gs). */
 type SheetAnswer = { valor?: unknown; premios?: unknown; puntos?: unknown; error?: unknown };
 
 /** Si hay puntos para mostrar. Sin puntos, la página no los nombra en ningún lado. */
